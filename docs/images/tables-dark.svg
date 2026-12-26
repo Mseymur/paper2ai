@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" role="img" aria-label="Share of right tables for six ways of reading them, in two tests">
+<text x="30" y="34" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#efefef" text-anchor="start" xml:space="preserve">Tables that are right, in papers nobody had opened before</text>
+<text x="330" y="78" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#efefef" text-anchor="start" xml:space="preserve">First test: 176 tables, 59 papers</text>
+<text x="720" y="78" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#a3a9b1" text-anchor="end" xml:space="preserve">silent errors</text>
+<line x1="330" x2="330" y1="92" y2="392" stroke="#343a42"/>
+<text x="770" y="78" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#efefef" text-anchor="start" xml:space="preserve">Second test: 173 tables, 60 papers</text>
+<text x="1160" y="78" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#a3a9b1" text-anchor="end" xml:space="preserve">silent errors</text>
+<line x1="770" x2="770" y1="92" y2="392" stroke="#343a42"/>
+<text x="314" y="115" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#efefef" text-anchor="end" xml:space="preserve">paper2ai, Claude Sonnet</text>
+<path d="M330 98h231.8q4 0 4 4v16q0 4 -4 4h-231.8z" fill="#338ced"/>
+<text x="573.75" y="116" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#efefef" text-anchor="start" xml:space="preserve">94.3%</text>
+<text x="720" y="116" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#efefef" text-anchor="end" xml:space="preserve">5</text>
+<path d="M770 98h244.5q4 0 4 4v16q0 4 -4 4h-244.5z" fill="#338ced"/>
+<text x="1026.5" y="116" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#efefef" text-anchor="start" xml:space="preserve">99.4%</text>
+<text x="1160" y="116" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#efefef" text-anchor="end" xml:space="preserve">1</text>
+<text x="314" y="164" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#efefef" text-anchor="end" xml:space="preserve">paper2ai, Claude Haiku</text>
+<path d="M330 147h230.5q4 0 4 4v16q0 4 -4 4h-230.5z" fill="#338ced"/>
+<text x="572.5" y="165" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#efefef" text-anchor="start" xml:space="preserve">93.8%</text>
+<text x="720" y="165" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#efefef" text-anchor="end" xml:space="preserve">4</text>
+<path d="M770 147h240.2q4 0 4 4v16q0 4 -4 4h-240.2z" fill="#338ced"/>
+<text x="1022.25" y="165" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#efefef" text-anchor="start" xml:space="preserve">97.7%</text>
+<text x="1160" y="165" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#efefef" text-anchor="end" xml:space="preserve">3</text>
+<text x="314" y="203" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="end" xml:space="preserve">The PDF given to Claude Sonnet,</text>
+<text x="314" y="225" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="end" xml:space="preserve">one table a question</text>
+<path d="M330 196h241.8q4 0 4 4v16q0 4 -4 4h-241.8z" fill="#666d76"/>
+<text x="583.75" y="214" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="start" xml:space="preserve">98.3%</text>
+<text x="720" y="214" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="end" xml:space="preserve">3</text>
+<path d="M770 196h244.5q4 0 4 4v16q0 4 -4 4h-244.5z" fill="#666d76"/>
+<text x="1026.5" y="214" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="start" xml:space="preserve">99.4%</text>
+<text x="1160" y="214" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="end" xml:space="preserve">1</text>
+<text x="314" y="262" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="end" xml:space="preserve">MinerU 4.4.6</text>
+<path d="M330 245h212.0q4 0 4 4v16q0 4 -4 4h-212.0z" fill="#666d76"/>
+<text x="554.0" y="263" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="start" xml:space="preserve">86.4%</text>
+<text x="720" y="263" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="end" xml:space="preserve">24</text>
+<path d="M770 245h192.5q4 0 4 4v16q0 4 -4 4h-192.5z" fill="#666d76"/>
+<text x="974.5" y="263" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="start" xml:space="preserve">78.6%</text>
+<text x="1160" y="263" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="end" xml:space="preserve">37</text>
+<text x="314" y="311" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="end" xml:space="preserve">Marker 2.2.1</text>
+<path d="M330 294h123.8q4 0 4 4v16q0 4 -4 4h-123.8z" fill="#666d76"/>
+<text x="465.75" y="312" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="start" xml:space="preserve">51.1%</text>
+<text x="720" y="312" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="end" xml:space="preserve">86</text>
+<path d="M770 294h121.8q4 0 4 4v16q0 4 -4 4h-121.8z" fill="#666d76"/>
+<text x="903.75" y="312" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="start" xml:space="preserve">50.3%</text>
+<text x="1160" y="312" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="end" xml:space="preserve">86</text>
+<text x="314" y="360" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="end" xml:space="preserve">MarkItDown 0.1.10</text>
+<path d="M330 343h24.5q4 0 4 4v16q0 4 -4 4h-24.5z" fill="#666d76"/>
+<text x="366.5" y="361" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="start" xml:space="preserve">11.4%</text>
+<text x="720" y="361" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="end" xml:space="preserve">156</text>
+<path d="M770 343h42.2q4 0 4 4v16q0 4 -4 4h-42.2z" fill="#666d76"/>
+<text x="824.25" y="361" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="start" xml:space="preserve">18.5%</text>
+<text x="1160" y="361" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#efefef" text-anchor="end" xml:space="preserve">141</text>
+<text x="30" y="424" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#a3a9b1" text-anchor="start" xml:space="preserve">Judged against the printed page and the authors&#x27; LaTeX, without names of tools. Silent errors: wrong tables that the file does not mark.</text>
+</svg>

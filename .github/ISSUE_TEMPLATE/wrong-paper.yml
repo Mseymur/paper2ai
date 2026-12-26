@@ -1,0 +1,23 @@
+name: A paper came out wrong
+description: Something in the converted file is missing, wrong or misleading
+labels: [wrong output]
+body:
+  - type: input
+    id: paper
+    attributes: {label: Link to the paper, description: A DOI or arXiv link. Please do not attach copyrighted PDFs}
+    validations: {required: true}
+  - type: input
+    id: page
+    attributes: {label: Page of the PDF}
+    validations: {required: true}
+  - type: textarea
+    id: shows
+    attributes: {label: What the page shows}
+    validations: {required: true}
+  - type: textarea
+    id: says
+    attributes: {label: What the converted file says, description: Copy the lines}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: The "converter" line at the top of the file}

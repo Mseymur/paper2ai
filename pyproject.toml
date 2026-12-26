@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "paper2ai"
+description = "Turn academic papers (PDF) into files an AI can read instead of the PDF: exact text, checked tables, described figures."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "onnxruntime>=1.18", "pillow>=10.1", "pypdfium2>=5"]
+dynamic = ["version"]
+keywords = ["pdf", "markdown", "academic papers", "table extraction", "llm", "ai"]
+classifiers = ["Intended Audience :: Science/Research", "Programming Language :: Python :: 3", "Topic :: Text Processing"]
+
+[project.scripts]
+paper2ai = "paper2ai.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.8"]
+
+[tool.hatch.version]
+path = "src/paper2ai/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "NOTICE"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "PL"]
+ignore = ["PLR2004", "PLR0913", "B023", "B905", "SIM114", "SIM905", "PLC0415", "PLW2901"]
+
+[tool.ruff.lint.pylint]
+max-positional-args = 6
+max-returns = 8
+
+[tool.ruff.lint.per-file-ignores]
+"src/paper2ai/prompts.py" = ["E501"]
+"tests/*" = ["E501"]
+"evaluation/ask_library.py" = ["E501"]          # prompts
+"evaluation/library_questions.py" = ["E501"]    # prompts
+"evaluation/ask_paragraphs.py" = ["E501"]       # prompts
+"evaluation/ask_doubts.py" = ["E501"]           # prompts
+"evaluation/score_new_papers.py" = ["E501"]     # a prompt
+"evaluation/new_papers_convert.py" = ["E501"]   # a prompt
+"evaluation/new_papers_by_eye.py" = ["E501"]    # a prompt
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["evaluation"]
+addopts = "-q"

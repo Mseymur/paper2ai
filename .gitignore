@@ -1,0 +1,24 @@
+# Never published: copyrighted papers, transcriptions of them, and the old pipeline
+/private/
+/converted/
+*.pdf
+!/docs/paper/paper.pdf
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+/dist/
+/build/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Computer and editor
+.DS_Store
+.claude/settings.local.json
+.env
+
+# Local working notes, not published
+/_project/
+CLAUDE.local.md

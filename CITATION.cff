@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use paper2ai in your work, please cite it."
+title: "paper2ai: Making Academic Papers Readable for AI Assistants"
+type: software
+authors:
+  - name: "The paper2ai authors"
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/Mseymur/paper2ai"

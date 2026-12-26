@@ -1,0 +1,19 @@
+paper2ai uses, but does not contain, the work of others:
+
+PP-DocLayoutV4 (layout model), PaddlePaddle, Apache License 2.0
+  https://huggingface.co/PaddlePaddle/PP-DocLayoutV4_onnx
+  Downloaded once, on first use, from the address and with the hash written in src/paper2ai/layout.py.
+
+pypdfium2 (Apache-2.0 or BSD-3-Clause) with PDFium (BSD-3-Clause / Apache-2.0), The PDFium Authors
+ONNX Runtime (MIT), Microsoft Corporation
+NumPy (BSD-3-Clause), the NumPy Developers
+Pillow (MIT-CMU), Jeffrey A. Clark and contributors
+  Installed by pip as separate packages under their own licences.
+
+The Codex, Claude Code and Antigravity apps are separate products of OpenAI, Anthropic and Google. paper2ai is not
+affiliated with them; it starts the copy you installed, under your own account and its terms.
+
+Two published papers are quoted and shown in part, cropped, in docs/paper and docs/images, both under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/):
+  Pini, Orso, Pluchino, Gamberini: Augmented grocery shopping. Virtual Reality 27 (2023). https://doi.org/10.1007/s10055-023-00792-1
+  Wolniak, Stecula, Aydin: Digital Transformation of Grocery In-Store Shopping. Foods 13 (2024) 2948. https://doi.org/10.3390/foods13182948

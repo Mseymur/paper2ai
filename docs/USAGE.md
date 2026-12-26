@@ -1,0 +1,118 @@
+# Using paper2ai
+
+How to install it stands in the [README](../README.md#quick-start).
+
+## Which AI reads the pictures
+
+To read tables, figures, formulas and scans, paper2ai uses an AI you already have. Any one of these will do:
+
+| AI | What you need | Where parts of the paper go |
+|---|---|---|
+| [Antigravity](https://antigravity.google) (Gemini), [Claude Code](https://claude.com/claude-code) or [Codex](https://github.com/openai/codex) | the command-line app, installed and signed in | that company, under your own account |
+| Ollama, LM Studio or llama.cpp on your computer, or any server with an OpenAI-style API | a model that can see pictures; those on your computer are found by the page and by `paper2ai models` | that server; with a local one, nothing leaves your computer |
+| none | nothing | nowhere |
+
+Claude and Gemini models were measured and read tables about equally well; Codex has not been tried in this version. Models on
+your own computer were tried on 48 pages with tables: Qwen 3.5 with 9 or 4 billion parameters passed 88% and 87% of the tests (Claude Sonnet 5.6: 92%), with 2 billion only 66%. We had studied these pages before, so expect less on others.
+They needed close to a minute a page on a Mac with 24 GB of memory. How well they describe figures was not measured.
+
+What is sent: pictures of tables, figures, formulas, scanned pages and paragraphs with symbols the PDF cannot name, each with
+its text and caption. With a figure go the title, the abstract (or the first long paragraph) and the sentences that mention
+the figure. Other paragraphs stay on your computer. Think of this before converting an unpublished paper.
+
+What it costs: 107 papers with 2,683 pages used what Claude Sonnet 5.6 sells for $43, about $0.40 a paper. With a subscription you pay nothing extra, but it
+uses up part of your allowance. Up to 12 requests run at once.
+
+## Use
+
+In your browser: this opens a page on your own computer where you can drop papers. It shows which AIs are ready, helps you sign
+in, lets you pick the model, and tries it on a small test table. For a model on your own computer it lists the steps.
+
+```bash
+paper2ai app
+```
+
+Or on the command line:
+
+```bash
+paper2ai paper.pdf
+```
+
+The result is `converted/paper.md`: give it to the AI. Its pictures and `report.json` go to `converted/files/paper/`.
+Converting the same paper again replaces these files; another paper with the same name gets `paper (2)`.
+
+| Option | What it does |
+|---|---|
+| `paper2ai folder/ another.pdf` | converts several papers, also those in folders inside the folder, as Zotero keeps them |
+| `-o results` | writes to another folder |
+| `--reader claude` | picks the AI: `agy` (Antigravity), `claude`, `codex` or `none`; without it, the first one installed, in this order |
+| `--server http://localhost:11434/v1 --model NAME` | uses your own server; a key, if it needs one, goes in `PAPER2AI_API_KEY` |
+| `paper2ai models` | lists the AIs and models you can use, whether you are signed in, and what to do if not |
+| `--model NAME` | picks the model; `paper2ai models` lists the names. For Claude we recommend `claude-sonnet-5-6:low` |
+| `--log` | also writes `log.md` beside the pictures: every step from question to finished table, to find out why something came out wrong |
+| `--no-figures` | keeps figures as pictures only, for about half the price. Good when your AI can open the pictures in `files/`; not when you upload the one Markdown file to a chat |
+| `paper2ai app --port 8800` | opens the page on another port |
+
+Converting a paper a second time is free: replies are kept in `~/.cache/paper2ai/replies`. Delete that folder to forget them.
+
+## Many papers: a thesis, a review, a comparison
+
+```bash
+paper2ai my-papers/ -o converted
+```
+
+From the second paper on you also get `converted/00-START-HERE.md`. It tells an AI how to search, cite and trust the files, and lists title, authors, place of
+publication and abstract of every paper in that folder, also of those you converted earlier. On the page in your browser, "Save all papers in one folder" gives you the same. All of it is copied from the papers; check
+the authors and the year before you cite, because some papers print them in unusual places. Open the folder with an AI that can search files, such as Claude Code, and ask, for example:
+
+> Start with 00-START-HERE.md. Which of these studies measured cognitive load, with how many participants, and what did they find? Make
+> a table and name paper and printed page for every value. Say so when a paper does not report it.
+
+> Here is a paragraph of my text. Check every claim in it against the papers it cites, and quote the sentence or table row with its page.
+
+As a reviewer of one paper:
+
+> Compare every number in the abstract and the conclusion with the tables. List each one that differs or that no table supports, with the page.
+
+> Which tables and figures does the text never explain? Which results are reported without a measure of uncertainty?
+
+Look up what the AI quotes before you rely on it.
+
+## What the file tells the AI
+
+The file begins with how many tables were verified and what an AI wrote: the quote blocks (`>`) that describe figures and
+tables, the LaTeX of formulas, pages marked as scans, and symbols the PDF could not name. The rest is the paper's own words.
+`<!-- page 5, printed 2121 -->` marks let the AI name the page: 5 in the PDF, 2121 in the journal. When no page numbers can be found,
+the file says so. Each sentence stands on its own line, so that an AI's search finds the sentence and not a whole paragraph.
+
+A table that goes on over the page stays in its pieces, and each piece names the columns it continues. "Looked at twice, and left as the AI read it" means
+that the program suspected something, such as two rows in one, but the printed words alone cannot settle it. Running heads, page numbers and stamps such as
+"Downloaded from" are taken out; `report.json` lists every line that was (not on scanned pages, where the AI leaves out such stamps by itself).
+
+| Word in the report | Meaning |
+|---|---|
+| verified | a table: every word and number is printed in that row and column (but see "Limits" on merged rows and columns) |
+| matching | a formula: same letters, digits and signs as the printed text; how they are arranged is not checked. A figure: every value the AI calls printed stands in the PDF's text; whether it sits at the right bar or line is not checked |
+| doubtful | something did not match, twice; the file names the cells and adds the printed text. A scan: the AI found it hard to read and wrote [?] after what it was not sure of |
+| unchecked | little or nothing to compare with: figures, scans, some formulas, and tables that are pictures |
+| failed | the AI gave no usable answer, or none was used; the picture and any printed text are there |
+| left out | hidden text: text nobody can see on the page: invisible, white on white, tiny or cut away. It could be an instruction meant for your AI, so it is not in the file |
+
+## Limits
+
+- Made and tested on macOS. Linux should behave the same; Windows is untested.
+- Values read off a chart's axis are estimates, and marked as such. Do not put them into a meta-analysis.
+- Figures, scans and tables that are pictures cannot be checked against printed text. Look at them before you quote them. Where a scan is called hard to read, numbers and names without a [?] can be wrong too.
+- Antigravity's app can open other files on your computer and has no setting against it. paper2ai tells it to open only the
+  picture, and throws an answer away if it opened anything else.
+- For papers in English. Others are converted too, but nothing was tested or tuned for them; Arabic and Indian scripts often come out with letters in a wrong order.
+- Notes, comments and signature stamps laid over a PDF afterwards are not read, only what belongs to the page.
+- Some AIs decline to read certain scans. The file then says so and falls back to the text stored in the PDF, if any.
+- "Verified" says a table matches the PDF. It says nothing about whether the paper is right.
+- A paper can contain instructions aimed at AIs in plain sight too. paper2ai copies them like any other sentence.
+- A value printed once beside several rows may be shown as belonging to all of them, because paper does not say which is meant.
+- Two rows or columns printed close together can occasionally end up as one, in a "verified" table too; their values are all
+  there.
+- Marks the PDF stores under a wrong name are copied as stored: "p < 0:05" for 0.05, "Buttner € et al." for Büttner.
+- Some fonts store a symbol as an ordinary letter, so that the PDF says "20 lg" where the page shows "20 μg". Known fonts of
+  this kind are translated and others are read by the AI; one with an unknown name would go unnoticed.
