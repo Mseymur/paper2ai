@@ -4,13 +4,16 @@ Processes, because PDFium must not be used by two threads.
 """
 import multiprocessing
 import os
+import queue
 import signal
 import sys
 import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from concurrent.futures.process import BrokenProcessPool
 from multiprocessing.connection import wait as wait_for
 
+LOOK = 0.2               # seconds between two looks whether somebody cancelled
 PARTING = 5              # seconds for the AI apps to end once the main program is gone
 _mine = {}               # in each process: what it converts with
 
@@ -37,6 +40,47 @@ def run(work, begin, papers, at_once):
         raise last
 
 
+class Aside:
+    """A process of its own for a thread of the app: it does one job after the other, says how far it is, and can be cancelled."""
+
+    def __init__(self, begin):
+        self._begin, self._pool = begin, None
+
+    def run(self, work, job, cancelled, told):
+        """What `work(tools, cancel, tell, *job)` returns. `told` gets everything `tell` is called with."""
+        if self._pool is None:
+            context = multiprocessing.get_context("spawn")
+            self._cancel, self._said = context.Event(), context.Queue()
+            self._pool = ProcessPoolExecutor(1, context, _begin_aside, (self._begin, self._cancel, self._said))
+        future = self._pool.submit(_work_aside, work, job)
+        while True:
+            if cancelled.is_set():
+                self._cancel.set()
+            try:
+                told(*self._said.get(timeout=LOOK))
+            except queue.Empty:
+                if future.done():
+                    break
+        try:
+            return future.result()
+        except BaseException as error:                       # what a failed or cancelled job left running must not reach the next
+            self._cancel.set()
+            self._pool.shutdown(wait=False)
+            self._pool = None
+            if isinstance(error, BrokenProcessPool):
+                raise RuntimeError("the program that reads this paper ended by itself, perhaps for lack of memory") from error
+            raise
+
+
+def _begin_aside(begin, cancel, said):
+    _mine.update(stop=cancel, said=said)
+    _begin(begin)
+
+
+def _work_aside(work, job):
+    return work(_mine["tools"], _mine["stop"], lambda *words: _mine["said"].put(words), *job)
+
+
 def _begin(begin):
     signal.signal(signal.SIGINT, lambda *_: sys.exit(130))        # Ctrl+C reaches every process: end without a word
     threading.Thread(target=_end_with_parent, daemon=True).start()
@@ -48,6 +92,8 @@ def _end_with_parent():
     wait_for([multiprocessing.parent_process().sentinel])
     if cancel := getattr(_mine.get("tools"), "cancel", None):
         cancel()
+    if stop := _mine.get("stop"):
+        stop.set()
     time.sleep(PARTING)
     os._exit(1)
 

@@ -75,7 +75,7 @@ let state = {
   open: "reader", offers: null, way: "app", offer: "", base: "", effort: "", steps: null, result: null, problem: "", isBusy: false,
   reader: remembered("chosen reader"), hasFigures: remembered("figures") ?? true, isCheaper: remembered("cheaper") ?? false, hasLog: false,
   made: { place: "", place_id: "", suggested: "", groups: [] }, wanted: null, isMoving: false, isSwitching: false,
-  jobs: [], fresh: [], find: "",
+  jobs: [], batch: [], fresh: [], find: "",
 };
 function change(next) {
   state = { ...state, ...next };
@@ -111,8 +111,8 @@ function render() {
   const { open, reader, made, jobs } = state, isLater = { reader: !reader, papers: !reader, place: !made.place && !hasFinished() };
   $("#path").dataset.open = open;
   for (const id of ["reader", "papers", "place"]) $(`#${id}`).className = `box ${open === id ? "open" : isLater[id] ? "later" : "set"}`;
-  draw("reader", [open === "reader", state.offers, state.way, state.offer, state.base, state.effort, state.steps, state.result, state.problem, state.isBusy, reader, state.hasFigures, state.isCheaper, state.hasLog], readerBox);
-  draw("papers", [open === "papers", reader, made.place, running()?.id, openJobs().length], papersBox);
+  draw("reader", [open === "reader", state.offers, state.way, state.offer, state.base, state.effort, state.steps, state.result, state.problem, state.isBusy, reader, state.hasFigures, state.isCheaper, state.hasLog, isSaving()], readerBox);
+  draw("papers", [open === "papers", reader, made.place, running().map((job) => job.id), batchOf()], papersBox);
   draw("place", [open === "place", made, state.wanted, state.isMoving, hasFinished()], placeBox);
   draw("asking", [made.has_search, state.isSwitching], askingParts);
   draw("library", [jobs.map(({ percent, message, ...job }) => job), made, state.find, state.fresh], libraryParts);

@@ -21,7 +21,12 @@ const SHOW = IS_MAC ? "Open in Finder" : "Show in folder";
 
 const isOpenJob = (job) => job.state === "waiting" || job.state === "running";
 const openJobs = () => state.jobs.filter(isOpenJob);
-const running = () => state.jobs.find((job) => job.state === "running");
+const running = () => state.jobs.filter((job) => job.state === "running");
+/* The papers added since nothing was left to do. One that was stopped does not count. */
+function batchOf() {
+  const jobs = state.jobs.filter((job) => state.batch.includes(job.id) && job.state !== "cancelled"), left = jobs.filter(isOpenJob).length;
+  return { total: jobs.length, done: jobs.length - left, left };
+}
 const hasFinished = () => state.made.groups.some((group) => !group.is_saved);
 const hasPapers = () => state.made.groups.length > 0 || state.jobs.some((job) => job.state !== "done");
 const many = (word) => ({ "picture of text": "pictures of text", "unknown symbols": "unknown symbols", "hidden text": "hidden texts" })[word] ?? `${word}s`;
@@ -29,13 +34,19 @@ const count = (n, word) => `${n} ${n === 1 ? word : many(word)}`;
 
 /* ---- Going in ---- */
 
+const NO_READER = "First choose an AI in the first box, or “No AI at all”.";
+/* What is chosen now, as it is sent with each paper, also when one is tried again. */
+function choices() {
+  const { reader, hasFigures, hasLog } = state, flag = (isOn) => (isOn ? "1" : "0");
+  return { "X-Reader": reader.id, "X-Model": reader.model, "X-Figures": flag(hasFigures), "X-Log": flag(hasLog), "X-Cheaper": flag(isSaving()) };
+}
 let timesStopped = 0;
 async function upload(files) {
-  const { reader, hasFigures, hasLog } = state, before = timesStopped, problems = [];
+  const before = timesStopped, problems = [];
   if (!files.length) return;
-  if (!reader) return complain("First choose who reads tables and figures. You can also go without an AI.");
+  if (!state.reader) return complain(NO_READER);
   complain("");
-  const headers = { "X-Reader": reader.id, "X-Model": reader.model, "X-Figures": hasFigures ? "1" : "0", "X-Log": hasLog ? "1" : "0", "X-Cheaper": state.isCheaper ? "1" : "0" };
+  const headers = choices();
   for (const file of files) {
     if (timesStopped !== before) break;
     try {
@@ -82,7 +93,8 @@ async function poll() {
   try {
     const before = new Map(state.jobs.map((job) => [job.id, job.state])), jobs = await askJson("api/jobs");
     const ended = jobs.filter((job) => before.has(job.id) && before.get(job.id) !== job.state && !isOpenJob(job));
-    change({ jobs });
+    const open = jobs.filter(isOpenJob).map((job) => job.id), wasBusy = openJobs().length > 0;
+    change({ jobs, batch: open.length ? [...new Set([...(wasBusy ? state.batch : []), ...open])] : state.batch });
     if (ended.length) await arrived(ended);
     if (jobs.some(isOpenJob)) nextPoll = setTimeout(poll, POLL_MS);
   } catch (error) {
@@ -102,23 +114,34 @@ async function arrived(ended) {
 const refresh = async () => change({ made: await askJson("api/papers") });
 
 function showProgress() {
-  const now = running();
-  if (!now) return;
-  const bar = $("#papers progress"), doing = $("#doing"), page = now.message.match(/page (\d+)/i)?.[1];
-  if (bar) bar.value = now.percent;
-  if (doing) doing.textContent = now.message === "Starting" ? "Starting. The very first time, this downloads a model (137 MB)." : `${titleOf(now)}${page ? `, page ${page}` : ""}`;
-  $(`[data-key="${now.id}"]`)?.style.setProperty("--left", `${100 - now.percent}%`);
+  const now = running(), { total, done } = batchOf(), bar = $("#papers progress"), doing = $("#doing");
+  if (bar) bar.value = (100 * done + now.reduce((sum, job) => sum + job.percent, 0)) / Math.max(total, 1);
+  const lines = now.map((job) => [titleOf(job), job.message.match(/page \d+/i)?.[0].toLowerCase() ?? (job.percent === 100 ? "saving" : "starting")]);
+  if (doing && doing.dataset.said !== String(lines)) {
+    doing.dataset.said = String(lines);
+    const isStart = now.length > 0 && now.every((job) => job.message === "Starting");
+    doing.replaceChildren(...lines.map(([title, at]) => el("li", {}, el("b", { textContent: title }), el("span", { textContent: at }))),
+      ...(isStart ? [el("li", { textContent: "The very first time, a model that finds tables and figures is downloaded (137 MB)." })] : []));
+  }
+  for (const job of now) $(`[data-key="${job.id}"]`)?.style.setProperty("--left", `${100 - job.percent}%`);
 }
 
 /* ---- One paper ---- */
 
 const titleOf = (job) => job.name.replace(/\.pdf$/i, "");
 const colourOf = (key, before) => { const at = parseInt(key.slice(0, 6), 16) % COLOURS.length; return COLOURS[at] === before ? COLOURS[(at + 1) % COLOURS.length] : COLOURS[at]; };
-const isDoubt = (check) => /^page \d+: .*? (doubtful|failed),/.test(check);
+/* Without an AI every table and figure counts as "failed" in the report. That was chosen, so it is no doubt: `withoutAi` says what it means. */
+const isChosen = (check) => /, no AI was used/.test(check);
+const isDoubt = (check) => /^page \d+: .*? (doubtful|failed),/.test(check) && !isChosen(check);
 const doubtsOf = (paper) => [...new Set(paper.checks.filter(isDoubt).map((check) => check.match(/^page (\d+)/)[1]))];
 
 function countsOf(paper) {
   return KINDS.flatMap((kind) => Object.entries(paper.counts).filter(([name]) => name.startsWith(`${kind} `)).map(([name, n]) => `${count(n, kind)} ${name.slice(kind.length + 1)}`)).join(", ");
+}
+function withoutAi(paper) {
+  const sums = KINDS.map((kind) => [kind, Object.entries(paper.counts).filter(([name]) => name.startsWith(`${kind} `)).reduce((sum, [, n]) => sum + n, 0)]).filter(([kind, n]) => n && kind !== "hidden text");
+  const tables = sums.find(([kind]) => kind === "table")?.[1], others = sums.filter(([kind]) => kind !== "table").map(([kind, n]) => count(n, kind));
+  return ["Converted without an AI.", tables && `${count(tables, "table")} lined up as printed, not checked.`, others.length && `${others.join(", ")}: only the text that the PDF holds.`].filter(Boolean).join(" ");
 }
 function face(tag, title, by, props = {}) {
   return el(tag, { className: `face ${title.length > LONG_TITLE ? "long" : ""}`, ...props }, el("h4", { textContent: title }), el("span", { className: "by", textContent: by }));
@@ -142,8 +165,8 @@ function jobCard(job, colour) {
   const title = titleOf(job), cover = face("div", title, "");
   /* The same words once more in the card's colours, uncovered from below: readable at every moment. */
   if (job.state === "running") cover.append(el("span", { className: "fill", ariaHidden: "true" }, el("b", { textContent: title })));
-  const said = { waiting: "Waiting", running: "Reading", cancelled: "Stopped", failed: "Could not be read" }[job.state];
-  const again = () => state.reader ? post(`api/jobs/${job.id}/again`, "", { "X-Reader": state.reader.id, "X-Model": state.reader.model }).then(poll) : complain("First choose who reads.");
+  const said = { waiting: "Waiting", running: "Converting", cancelled: "Stopped", failed: "Not converted" }[job.state];
+  const again = () => (state.reader ? post(`api/jobs/${job.id}/again`, "", choices()).then(poll) : complain(NO_READER));
   return card(job.id, colour, job.state, cover, el("p", { className: job.state === "failed" ? "doubt" : "", textContent: said }),
     job.state === "failed" && el("p", { className: "why", textContent: job.message.replace(/`([^`]+)`/g, "“$1”") }),
     !isOpenJob(job) && button("Try again", trying(again), "plain save"),
@@ -165,22 +188,30 @@ async function remove(paper, group) {
   $("#toast button")?.focus();
 }
 
-/* "agy gemini-helium-low" is what the program calls it; people chose "Gemini Helium". */
+/* "agy gemini-helium-low" is what the program calls it; people chose "Gemini Helium". In save mode two of them, ", then " between. */
 function readerOf({ reader }) {
-  const [, id, model] = reader.match(/^(\S+) (\S+)/) ?? [], found = (state.offers ?? []).find((offer) => offer.id === id)?.models.find((one) => one.id === model);
-  return found ? `${found.base}${found.effort ? `, ${EFFORTS[found.effort].toLowerCase()} effort` : ""}` : reader;
+  return reader.split(", then ").map((one) => {
+    const [, id, model] = one.match(/^(\S+) (\S+)/) ?? [], found = (state.offers ?? []).find((offer) => offer.id === id)?.models.find((other) => other.id === model);
+    const [name, effort] = found ? [found.base, found.effort] : spelled(model ?? one);
+    return `${name}${EFFORTS[effort] ? ` (${EFFORTS[effort].toLowerCase()} effort)` : ""}`;
+  }).join(" and ");
+}
+/* A model that is not on the list any more: "claude-haiku-5-5:low" is Claude Haiku 5.5, low effort. */
+function spelled(model) {
+  const [name, effort] = model.split(":"), parts = name.split("-");
+  return [`${parts.filter((part) => /\D/.test(part)).map((part) => part[0].toUpperCase() + part.slice(1)).join(" ")} ${parts.filter((part) => part && !/\D/.test(part)).join(".")}`.trim(), effort];
 }
 function openPaper(paper, group) {
   const close = () => $("#paper").close(), job = state.jobs.find((one) => one.paper === paper.sha && one.state === "done" && !one.log), copyButton = button("Copy the text", () => copy(copyButton, async () => (await ask(`api/papers/${paper.id}/text`)).text()));
-  const doubts = paper.checks.filter(isDoubt), others = paper.checks.filter((check) => !isDoubt(check));
-  const counts = countsOf(paper), used = Object.keys(WORDS).filter((word) => counts.includes(word));
+  const doubts = paper.checks.filter(isDoubt), others = paper.checks.filter((check) => !isDoubt(check) && !isChosen(check));
+  const isPlain = paper.reader === "none", counts = isPlain ? "" : countsOf(paper), used = Object.keys(WORDS).filter((word) => counts.includes(word));
   openWindow("paper",
     el("h2", { id: "paper-title", textContent: paper.title }),
     el("p", { className: "by", textContent: [paper.by, count(paper.pages, "page")].filter(Boolean).join(", ") }),
     doubts.length > 0 && el("div", { className: "look" }, el("p", { textContent: doubts.length === 1 ? "Look at this place yourself before you rely on it:" : "Look at these places yourself before you rely on them:" }), el("ul", {}, ...doubts.map((check) => el("li", { textContent: check })))),
     counts && el("p", { textContent: `${counts}.` }), others.length > 0 && el("p", { className: "small", textContent: `Good to know: ${others.join("; ")}.` }),
     used.length > 0 && el("details", {}, el("summary", { textContent: "What these words mean" }), el("dl", {}, ...used.flatMap((word) => [el("dt", { textContent: word }), el("dd", { textContent: WORDS[word] })]))),
-    el("p", { textContent: paper.reader === "none" ? "Read without an AI." : `Read by ${readerOf(paper)}.` }),
+    el("p", { textContent: isPlain ? withoutAi(paper) : `Converted by ${readerOf(paper)}.` }),
     el("p", { className: "where" }, ...(group.is_saved ? [el("b", { textContent: "Saved in " }), group.label] : [el("b", { textContent: "Not saved yet. " }), "Choose a folder and its files go there."])),
     el("div", { className: "end" }, group.is_saved ? button(SHOW, trying(async () => { await post(`api/papers/${paper.id}/show`); close(); }), "press") : button("Save in a folder", () => saveFrom(paper.id), "press"), copyButton,
       job && button("Run again with a log", trying(async () => { close(); await post(`api/jobs/${job.id}/again`, "", { "X-Log": "1" }); await poll(); })),
@@ -204,39 +235,39 @@ const paperOf = (fits) => state.made.groups.flatMap((group) => group.papers.map(
 function groupPart(name, about, actions, cards, className = "") {
   return el("section", { className: `group ${className}` }, el("div", { className: "head" }, el("h3", { textContent: name }), el("p", { textContent: about }), ...actions), cards.length > 0 && el("ul", {}, ...cards));
 }
-/* ---- How your AI uses them: reading whole papers, or looking up passages. It belongs to no setup, so it has a place of its own ---- */
+/* ---- Search: for the AI you ask later, not for converting. It belongs to no setup, so it has a place of its own ---- */
 
-const SEARCH_ASK = "Read 00-START-HERE.md first, and search the papers the way it describes.";
 async function setSearch(isOn) {
   if (state.isSwitching) return;
   change({ isSwitching: true });
   try {
     await post(`api/search/${isOn ? "on" : "off"}`);
     await refresh();
-    say(isOn ? "Your AI can search now." : "Search is off. Your papers did not change.");
+    say(isOn ? "Search is on. It is used in folders with 20 or more papers." : "Search is off. Your papers did not change.");
   } catch (error) {
     complain(error.message);
   }
   change({ isSwitching: false });
 }
-/* What it is, for whom, and what it costs: the same words before it is turned on and in "Compare setups". */
-const searchFacts = () => el("dl", {},
-  el("dt", { textContent: "What it does" }), el("dd", { textContent: "Your AI looks up the passages it needs instead of reading whole papers. Used in folders with 20 or more papers." }),
-  el("dt", { textContent: "For whom" }), el("dd", { textContent: "You ask through an AI that works in folders on this computer, such as Claude Code. It does nothing for files you upload to a chat." }),
-  el("dt", { textContent: "You gain" }), el("dd", { textContent: "Drafts checked against 72 papers cost a third less with Haiku and a seventh less with Sonnet, with as many right answers." }),
-  el("dt", { textContent: "It costs" }), el("dd", { textContent: "No money. But an AI can miss a passage that uses other words." }));
-function offerSearch() {
-  const close = () => $("#search").close();
-  openWindow("search", el("h2", { id: "search-title", textContent: "Let your AI search?" }), searchFacts(),
-    el("div", { className: "end" }, button("Turn it on", () => { close(); setSearch(true); }, "press"), button("Leave it off", close)));
+/* Numbers of evaluation/RESULTS.md, 29 December 2026. */
+const SEARCHED = [["", "Tokens", "Price", "Right, of 190"], ["Haiku, reading files", "408,000", "$0.018", "188"], ["Haiku, with search", "157,000", "$0.012", "188"], ["Sonnet, reading files", "276,000", "$0.31", "187"], ["Sonnet, with search", "211,000", "$0.27", "187"]];
+function openSearch() {
+  const [head, ...rows] = SEARCHED;
+  openWindow("search", el("h2", { id: "search-title", textContent: "What search does" }),
+    el("p", { textContent: "In a folder with 20 or more papers, your AI looks up the passages it needs instead of reading whole files. With fewer papers this saves nothing, so it is not used." }),
+    el("p", { textContent: "It works with an AI that can run commands on this computer, such as Claude Code or Codex. For files you upload to a chat it does nothing." }),
+    el("div", { className: "scroll" }, el("table", {}, el("caption", { textContent: "Asking an AI to check a draft against 72 papers, for each of 39 drafts" }),
+      el("thead", {}, el("tr", {}, ...head.map((cell) => el(cell ? "th" : "td", { textContent: cell, scope: "col" })))),
+      el("tbody", {}, ...rows.map(([name, ...cells]) => el("tr", {}, el("th", { textContent: name, scope: "row" }), ...cells.map((cell) => el("td", { textContent: cell }))))))),
+    el("p", { textContent: "Prices are list prices. The risk: an AI can overlook a passage that uses other words than the question." }));
 }
 function askingParts() {
-  const isOn = state.made.has_search, copyButton = button("Copy the sentence", () => copy(copyButton, () => SEARCH_ASK));
-  const flip = el("button", { type: "button", id: "switch", className: "switch", role: "switch", ariaChecked: String(isOn), ariaDisabled: String(state.isSwitching), onclick: () => (isOn ? setSearch(false) : offerSearch()) }, el("span", { textContent: state.isSwitching ? "Wait" : isOn ? "On" : "Off" }));
+  const isOn = state.made.has_search;
+  const flip = el("button", { type: "button", id: "switch", className: "switch", role: "switch", ariaChecked: String(isOn), ariaDisabled: String(state.isSwitching), onclick: () => setSearch(!isOn) }, el("span", { textContent: state.isSwitching ? "Wait" : isOn ? "On" : "Off" }));
   flip.setAttribute("aria-labelledby", "asking-title");
-  return [flip, el("div", {}, el("h2", { id: "asking-title", textContent: "Let your AI search your papers" }),
-    isOn ? el("p", {}, "Used in folders with 20 or more papers. Begin your question with: ", el("q", { textContent: SEARCH_ASK }))
-      : el("p", { textContent: "In folders with 20 or more papers it looks up passages instead of reading whole papers, and uses fewer tokens. For Claude Code and other AIs that work in folders on this computer." })), isOn && copyButton];
+  return [flip, el("div", {}, el("h2", { id: "asking-title", textContent: "Search in large folders" }),
+    el("p", { textContent: isOn ? "From 20 papers on, your AI looks up passages instead of reading whole files. This works by itself." : "Your AI reads whole files, also in folders with 20 or more papers. That takes more tokens." })),
+  button("What it does", openSearch)];
 }
 function libraryParts() {
   if (!hasPapers()) return [];
@@ -253,6 +284,6 @@ function libraryParts() {
   }).filter(Boolean);
   const search = el("input", { type: "search", id: "find", placeholder: "Find a paper", ariaLabel: "Find a paper", value: find, oninput: () => { const at = search.selectionStart; change({ find: search.value }); $("#find")?.setSelectionRange(at, at); } });
   return [el("div", { className: "title" }, el("h2", { textContent: "Your papers" }), (total >= FIND_FROM || find) && search),
-    added.length > 0 && groupPart("Just added", made.place ? `Go to ${made.place} when they are read` : "Choose a folder above", [], added), ...folders,
+    added.length > 0 && groupPart("Just added", made.place ? `Saved in ${made.place} when they are converted` : "Choose a folder above", [], added), ...folders,
     find && !added.length && !folders.length && el("p", { className: "none", textContent: "No paper with these words." })];
 }

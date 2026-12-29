@@ -258,13 +258,13 @@ def list_all(folder):
 
 
 def set_search(is_on):
-    """Turn search on or off for all folders of the page and for later ones. A folder that is gone or closed is left out."""
+    """On: folders with many papers get a search, now and later. Off: none has one. One that is gone or closed is left out."""
     _change(lambda kept: {**kept, "search": is_on})
     for folder in _read()["folders"]:
         try:
             if os.path.isdir(folder) and _in(folder):
                 if is_on:
-                    index.turn_on(folder)
+                    index.allow(folder)
                 else:
                     index.turn_off(folder)
                 list_all(folder)

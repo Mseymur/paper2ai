@@ -68,7 +68,7 @@ paper2ai app
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/app-dark.png">
-  <img src="docs/images/app-light.png" alt="The page of the app: three boxes say who reads, where to drop papers and where they are saved. Below, the finished papers as colour cards, by folder">
+  <img src="docs/images/app-light.png" alt="The page of the app: three boxes say which AI converts, where to drop papers and where they are saved. Below, the finished papers as colour cards, by folder">
 </picture>
 
 Or in the terminal, for one paper or a folder of them:
@@ -177,7 +177,7 @@ Of 9,129 errors we planted in 399 tables, 80 got past this check (0.9%).
 
 ## Good to know
 
-- **Save mode:** `paper2ai my-papers/ --reader claude --first claude-haiku-5-5:low`, or "Small model first" on the page. `--no-figures` also saves about half, but the figures then stay pictures.
+- **Save mode:** `paper2ai my-papers/ --reader claude --first claude-haiku-5-5:low`, or "Save mode" on the page. `--no-figures` also saves about half, but the figures then stay pictures.
 - **Speed:** about half a minute for one paper. Ten papers took a little over two minutes together, in the terminal with Claude Sonnet.
 - **Privacy:** pictures of tables, figures, formulas and scans go to the AI you choose, with their text. Other paragraphs stay on your computer. With a local model nothing leaves it.
 - **Limits:** made for English papers and used on macOS; its tests also pass on Linux, Windows is untested. Look at a figure before you quote its values. Very blurred scans are read with mistakes. [All limits](docs/USAGE.md#limits)

@@ -738,8 +738,13 @@ def _refused(folder):
     return Path(folder) / "files" / "search-is-off"
 
 
-def turn_on(folder):
+def allow(folder):
+    """Let the number of papers decide again."""
     _refused(folder).unlink(missing_ok=True)
+
+
+def turn_on(folder):
+    allow(folder)
     return sync(folder)
 
 

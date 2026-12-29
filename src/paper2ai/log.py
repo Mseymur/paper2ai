@@ -19,8 +19,8 @@ LONG = 60                # characters: longer facts get a block of their own in 
 
 
 class Log:
-    def __init__(self):
-        self.events, self._lock, self._start = [], threading.Lock(), time.monotonic()
+    def __init__(self, events=()):
+        self.events, self._lock, self._start = list(events), threading.Lock(), time.monotonic()
 
     def add(self, step, code, facts):
         event = {"seconds": round(time.monotonic() - self._start, 2), "step": step, "code": code, **(_about.get() or {}), **facts}

@@ -3,9 +3,14 @@ import threading
 import time
 
 import pytest
+from conftest import FakeLayout, pdf_bytes, put
 
-from paper2ai import app, apps, cli, readers
+from paper2ai import app, apps, cli, library, readers
 from paper2ai.pdf import PdfError
+
+
+def one_page(_):
+    return FakeLayout(*[[("text", (0, 0, 600, 700))]] * 3)
 
 
 @pytest.fixture
@@ -79,3 +84,28 @@ def test_papers_behind_a_forgotten_one_are_still_read(tmp_path, monkeypatch):
             return
         time.sleep(0.02)
     raise AssertionError("the paper behind it was never read")
+
+
+def test_apps_get_several_papers_at_once_and_a_key_one_after_the_other(jobs):
+    by_app = [jobs.add(f"{n}.pdf", b"%PDF", "claude", "") for n in range(2)]
+    by_key = [jobs.add(f"key {n}.pdf", b"%PDF", "google-key", "") for n in range(2)]
+    begun = [jobs._next()["id"] for _ in range(3)]
+    assert begun == [*by_app, by_key[0]] and jobs._next() is None
+    jobs.jobs[by_key[0]]["state"] = "done"
+    assert jobs._next()["id"] == by_key[1]
+
+
+def test_papers_read_side_by_side_are_all_saved_in_one_folder(tmp_path, monkeypatch):
+    monkeypatch.setenv("PAPER2AI_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(app, "model_path", lambda: None)
+    monkeypatch.setattr(app, "_quiet_layout", one_page)
+    library.settle(tmp_path / "Papers")
+    jobs = app.Jobs(tmp_path, 2)
+    for name in "abc":
+        jobs.add(f"{name}.pdf", pdf_bytes(put(f"Paper {name}.", 50, 100)), "none", "", log=name == "c")
+    until = time.monotonic() + 30
+    while any(job["state"] in ("waiting", "running") for job in jobs.show()) and time.monotonic() < until:
+        time.sleep(0.05)
+    assert [job["state"] for job in jobs.show()] == ["done"] * 3, [job["message"] for job in jobs.show()]
+    assert {p.name for p in (tmp_path / "Papers").glob("?.md")} == {"a.md", "b.md", "c.md"}
+    assert (tmp_path / "Papers/files/c/log.md").exists() and (tmp_path / "Papers/00-START-HERE.md").exists()

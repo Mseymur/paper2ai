@@ -313,3 +313,16 @@ def test_a_start_that_fails_throws_nothing_away(tmp_path, monkeypatch):
     with pytest.raises(OSError, match="in use"):
         app.serve(server.server_port)
     server.server_close()
+
+
+def test_trying_again_takes_the_choices_made_since(ask, monkeypatch):
+    used = []
+
+    def convert(*_, **ways):
+        used.append(ways["figures"])
+        raise readers.ReaderError("no")
+    monkeypatch.setattr(app, "convert", convert)
+    key = add(ask)["id"]
+    ask("POST", f"/api/jobs/{key}/again", b"", {**OURS, "X-Figures": "0"})
+    finished(ask, key)
+    assert used == [True, False]

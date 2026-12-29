@@ -242,6 +242,15 @@ def test_the_switch_of_the_page_reaches_all_folders_and_later_papers(tmp_path, m
     assert not library.has_search() and not index.is_on(one) and not index.is_on(two)
 
 
+def test_the_switch_leaves_small_folders_without_a_search(tmp_path, monkeypatch):
+    monkeypatch.setenv("PAPER2AI_HOME", str(tmp_path / "home"))
+    small = _write_library(tmp_path / "small")
+    library.note(small)
+    library.set_search(False)
+    library.set_search(True)
+    assert library.has_search() and not index.is_on(small)
+
+
 def test_the_page_turns_search_on_and_off(tmp_path, monkeypatch):
     monkeypatch.setenv("PAPER2AI_HOME", str(tmp_path / "home"))
     server, jobs, address = app.make_server(tmp_path, 0)

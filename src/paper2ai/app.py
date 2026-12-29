@@ -19,17 +19,18 @@ from importlib.resources import files
 from pathlib import Path
 from urllib.parse import unquote
 
-from . import desktop, keys, library, overview, readers, trial
+from . import desktop, keys, library, overview, readers, together, trial
 from .apps import stop
-from .cli import names_for, plain_name, summary
+from .cli import PAPERS_AT_ONCE, names_for, plain_name, summary
 from .convert import convert, files_of, save
-from .layout import Layout
+from .layout import Layout, model_path
 from .log import Log
 from .pdf import PdfError
 
 MAX_UPLOAD = 300 * 1024 * 1024
 MAX_JOBS = 200
 PRIVATE = {"reader", "figures", "cheaper", "cancel", "target", "finished"}      # of a job, not sent to the page
+SIDE_BY_SIDE = {"none", *readers.APPS}      # several papers at the same time
 HERE = re.compile(r"http://127\.0\.0\.1:\d{2,5}/v1")
 SECURITY = {"Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
                                        "img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; "
@@ -48,14 +49,16 @@ ACTIONS = ((f"/api/jobs/{ID}/(cancel|again|forget)", "_change"), ("/api/jobs", "
 
 
 class Jobs:
-    """Papers waiting, running and done. One worker: PDFium must stay on one thread, and the AI requests of a paper
-    already run side by side."""
+    """Papers waiting, running and done. `at_once` papers are read at the same time, each in a process of its own, because
+    PDFium must stay on one thread; with 1, in this process."""
 
-    def __init__(self, folder):
-        self.folder, self.jobs, self.order = Path(folder), {}, []
+    def __init__(self, folder, at_once=1):
+        self.folder, self.jobs, self.order, self.at_once = Path(folder), {}, [], at_once
+        self._download = threading.Lock()
         self.changed = threading.Condition()
         self.signing_in = {}
-        threading.Thread(target=self._work, daemon=True).start()
+        for _ in range(at_once):
+            threading.Thread(target=self._work, daemon=True).start()
 
     def add(self, name, data, reader, model, figures=True, **ways):
         key = secrets.token_hex(8)
@@ -69,7 +72,7 @@ class Jobs:
                               "figures": figures, "log": False, "cheaper": False, **ways,
                               "cancel": threading.Event()}
             self.order.append(key)
-            self.changed.notify()
+            self.changed.notify_all()
         return key
 
     def show(self):
@@ -86,7 +89,7 @@ class Jobs:
                 job.update(state="waiting", percent=0, message="Waiting", log=job["log"] or has_log, cancel=threading.Event(),
                            **chosen)
                 self.order.append(key)
-                self.changed.notify()
+                self.changed.notify_all()
 
     def sign_in(self, name):
         """Open the app's own sign-in; a second click while it waits changes nothing."""
@@ -115,45 +118,87 @@ class Jobs:
         for process in self.signing_in.values():
             stop(process)
 
+    def _next(self):
+        """The first paper in the line that may begin. A key or a model on this computer gets one paper at a time.
+        Those cancelled, or in the line twice, leave it."""
+        busy = {job["reader"] for job in self.jobs.values() if job["state"] == "running"}
+        self.order = [key for key in dict.fromkeys(self.order) if self.jobs[key]["state"] == "waiting"]
+        for key in self.order:
+            job = self.jobs[key]
+            if job["reader"] in SIDE_BY_SIDE or job["reader"] not in busy:
+                job.update(state="running", message="Starting")
+                return job
+        return None
+
     def _work(self):
-        layout = None
+        convert_one = self._in_process() if self.at_once > 1 else self._here()
         while True:
             with self.changed:
-                self.changed.wait_for(lambda: self.order)
-                job = self.jobs[self.order.pop(0)]
-                if job["state"] != "waiting":            # cancelled, or already done because it was in the line twice
-                    continue
-                job.update(state="running", message="Starting")
+                job = self.changed.wait_for(self._next)
             try:
-                layout = layout or Layout()
-                self._run(job, layout)
+                self._run(job, convert_one)
             except readers.Cancelled:
                 _ended(job, "cancelled", "Cancelled")
             except (PdfError, readers.ReaderError) as error:
                 _ended(job, "failed", str(error))
             except Exception as error:                    # one bad paper must not stop the others
                 _ended(job, "failed", f"Unexpected problem: {type(error).__name__}: {error}")
+            with self.changed:                            # one with the same key may begin now
+                self.changed.notify_all()
 
-    def _run(self, job, layout):
+    def _here(self):
+        made = []
+
+        def convert_one(paper, cancel, progress):
+            if not made:
+                made.append(Layout())
+            return _converted(made[0], cancel, progress, *paper)
+        return convert_one
+
+    def _in_process(self):
+        aside = together.Aside(partial(_quiet_layout, self.at_once))
+
+        def convert_one(paper, cancel, progress):
+            with self._download:                          # the very first time: once, not in each process
+                model_path()
+            return aside.run(_converted, paper, cancel, progress)
+        return convert_one
+
+    def _run(self, job, convert_one):
         def progress(done, total, message):
             job.update(percent=100 * done // max(total, 1), message=message)
 
         source = self.folder / job["id"] / job["name"]
-        reader = pick(job["reader"], job["model"], job["cancel"])
-        history = Log() if job["log"] else None
+        paper = source, {name: job[name] for name in ("reader", "model", "figures", "cheaper", "log")}
         try:
-            first = readers.beside(reader) if reader and job["cheaper"] else None
-            result = convert(source, reader, layout, progress, job["cancel"], history=history, figures=job["figures"],
-                             first=first)
+            result, events = convert_one(paper, job["cancel"], progress)
         finally:
-            if history:
-                history.save(files_of(source.stem, source.parent / "result"))
+            if job["log"]:
                 job.update(target=source.parent / "result" / f"{source.stem}.md")
+        history = Log(events) if job["log"] else None
         with library.lock:                               # a folder chosen in this moment must not miss the paper
             target, trouble = _saved(result, source, history)
+        who = [f"Read by {result.report['reader']}"] if job["reader"] != "none" else []
         job.update(state="done", percent=100, target=target, finished=target,
-                   message="\n".join([trouble] * bool(trouble) + [f"Read by {result.report['reader']}"] * bool(reader)
-                                     + summary(result.report)))
+                   message="\n".join([trouble] * bool(trouble) + who + summary(result.report)))
+
+
+def _quiet_layout(at_once):
+    layout = Layout()
+    layout.at_once = max(1, layout.at_once // at_once)
+    return layout
+
+
+def _converted(layout, cancel, progress, source, ways):
+    """One paper: its result, and the steps of its log, which is also kept beside it when it fails."""
+    reader, history = pick(ways["reader"], ways["model"], cancel), Log() if ways["log"] else None
+    first = readers.beside(reader) if reader and ways["cheaper"] else None
+    try:
+        result = convert(source, reader, layout, progress, cancel, history=history, figures=ways["figures"], first=first)
+    finally:
+        if history:
+            history.save(files_of(source.stem, source.parent / "result"))
+    return result, [json.loads(line) for line in history.lines().split("\n") if line] if history else []      # plain facts
 
 
 def _saved(result, source, history):
@@ -404,7 +449,7 @@ class Handler(BaseHTTPRequestHandler):
         elif action == "forget":
             self.jobs.forget(key)
         else:
-            chosen = dict(zip(("reader", "model"), self._choice())) if "X-Reader" in self.headers else {}
+            chosen = {**dict(zip(("reader", "model"), self._choice())), **self._ways()} if "X-Reader" in self.headers else {}
             self.jobs.again(key, self.headers.get("X-Log") == "1", **chosen)
         return self._send(HTTPStatus.OK, {})
 
@@ -412,6 +457,11 @@ class Handler(BaseHTTPRequestHandler):
         """(reader, model) as chosen on the page. Raises ReaderError for anything that is not on offer."""
         chosen = self.headers.get("X-Reader", "none"), self.headers.get("X-Model", "")
         return *chosen, pick(*chosen)
+
+    def _ways(self):
+        """How to read, as far as the page says it."""
+        return {way: self.headers[name] == "1" for way, name in (("figures", "X-Figures"), ("cheaper", "X-Cheaper"))
+                if name in self.headers}
 
     def _try(self):
         reader = self._choice()[2]
@@ -429,16 +479,15 @@ class Handler(BaseHTTPRequestHandler):
             return self._refuse(HTTPStatus.BAD_REQUEST, "This is not a PDF file")
         try:
             key = self.jobs.add(safe_name(self.headers.get("X-Name", "")), data, reader, model,
-                                figures=self.headers.get("X-Figures") != "0", log=self.headers.get("X-Log") == "1",
-                                cheaper=self.headers.get("X-Cheaper") == "1")
+                                log=self.headers.get("X-Log") == "1", **self._ways())
         except ValueError as error:
             return self._refuse(HTTPStatus.TOO_MANY_REQUESTS, str(error))
         return self._send(HTTPStatus.CREATED, {"id": key})
 
 
-def make_server(folder, port):
+def make_server(folder, port, at_once=1):
     """The server, its jobs, and the address of the page."""
-    jobs, key = Jobs(folder), secrets.token_urlsafe(16)
+    jobs, key = Jobs(folder, at_once), secrets.token_urlsafe(16)
     server = ThreadingHTTPServer(("127.0.0.1", port), partial(Handler, jobs, key))
     server.first = secrets.token_urlsafe(16)
     return server, jobs, f"http://127.0.0.1:{server.server_address[1]}/{key}/"
@@ -447,7 +496,7 @@ def make_server(folder, port):
 def serve(port):
     with tempfile.TemporaryDirectory(prefix="paper2ai-app-") as folder:
         try:
-            server, jobs, address = make_server(folder, port)
+            server, jobs, address = make_server(folder, port, PAPERS_AT_ONCE)
         except OSError as error:
             raise OSError(f"Port {port} is in use, perhaps by another `paper2ai app`. Try --port {port + 1}") from error
         library.tidy()

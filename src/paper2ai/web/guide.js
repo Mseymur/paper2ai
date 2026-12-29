@@ -1,29 +1,33 @@
-/* Two setups to choose from, compared line by line, and search, which works with either of them.
+/* Two setups for converting, compared line by line. The AI that is asked later is another matter: see search in papers.js.
    The numbers are those of evaluation/RESULTS.md, 29 December 2026. */
 "use strict";
 const SETUPS = [
-  { id: "best", need: "Best result", isCheaper: false, rows: [
-    ["Reads", "Claude Sonnet reads every table and figure."],
-    ["Right in our test", "All 209 facts of tables, 315 of 319 of figures."],
-    ["Price", "$0.57 to $0.80 a paper at list prices. With a subscription, part of your allowance."],
-    ["Choose it for", "Everything you will quote."]] },
-  { id: "cheap", need: "Lower price", isCheaper: true, rows: [
-    ["Reads", "Claude Haiku reads tables and formulas. Sonnet reads figures and what our check doubts."],
-    ["Right in our test", "The same: all 209 facts of tables, 315 of 319 of figures."],
-    ["Price", "$0.28 to $0.51 a paper at list prices."],
-    ["Choose it for", "Many papers."]] },
+  { id: "best", need: "Standard", isCheaper: false, rows: [
+    ["AI", "Claude Sonnet reads everything."],
+    ["Right in our test", "209 of 209 facts in tables, 315 of 319 in figures."],
+    ["Tokens a paper", "276,000 to 335,000"],
+    ["Price a paper", "$0.57 to $0.80"],
+    ["Choose it", "To be on the safe side. Most of our tests used it."]] },
+  { id: "cheap", need: "Save mode", isCheaper: true, rows: [
+    ["AI", "Claude Haiku reads tables and formulas. Sonnet reads the figures and what our check doubts."],
+    ["Right in our test", "209 of 209 facts in tables, 315 of 319 in figures."],
+    ["Tokens a paper", "Sonnet 112,000 to 240,000, Haiku 112,000 to 195,000"],
+    ["Price a paper", "$0.28 to $0.51"],
+    ["Choose it", "For many papers."]] },
 ];
+const CLAUDES = ["claude", "anthropic-key"];                                   // through the app, or with a key
 const isInUse = ({ isCheaper }) => {
-  const offer = state.offers?.find((one) => one.id === "claude");
-  return state.reader?.id === "claude" && state.reader.model === offer?.recommended && state.hasFigures && state.isCheaper === isCheaper;
+  const offer = state.offers?.find((one) => one.id === state.reader?.id);
+  return CLAUDES.includes(offer?.id) && state.reader.model === offer.recommended && state.hasFigures && state.isCheaper === isCheaper;
 };
 
 /* Sets everything as described. What is still missing, such as signing in, is then asked in the first box. */
 function useSetup({ isCheaper }) {
+  const offer = CLAUDES.includes(state.reader?.id) ? state.reader.id : "claude";
   $("#guide").close();
   remember("figures", true);
   remember("cheaper", isCheaper);
-  change({ way: "app", offer: "claude", base: "", effort: "", hasFigures: true, isCheaper, steps: null, result: null, problem: "" });
+  change({ way: offer === "claude" ? "app" : "key", offer, base: "", effort: "", hasFigures: true, isCheaper, steps: null, result: null, problem: "" });
   goTo("reader");
   if (state.offers && isUsable(chosen())) connect(chosen());
 }
@@ -33,9 +37,9 @@ function setupCard(setup) {
     isInUse(setup) ? el("p", { className: "now", textContent: "You use this one" }) : button("Use this", () => useSetup(setup), "press"));
 }
 function openGuide() {
-  const isOn = state.made.has_search, turn = () => { $("#guide").close(); setSearch(!isOn); };
   openWindow("guide", el("h2", { id: "guide-title", textContent: "Compare setups" }),
-    el("div", { className: "setups" }, ...SETUPS.map(setupCard),
-      el("section", { className: "extra" }, el("h3", { textContent: "With either: let your AI search" }), searchFacts(), button(isOn ? "Turn search off" : "Turn search on", turn, "press second"))));
+    el("p", { textContent: "Two ways to convert a paper with Claude, once for each paper. Which AI you ask about it later does not depend on this." }),
+    el("div", { className: "setups" }, ...SETUPS.map(setupCard)),
+    el("p", { textContent: "Measured on 16 papers in December 2026. Papers with many figures cost most. Prices are list prices, for an API key; a subscription costs nothing extra, but the tokens use up part of its allowance. How much a token of each model takes from it, we do not know." }));
 }
 $("#to-guide").onclick = openGuide;
