@@ -160,6 +160,8 @@ def _facts(report, _changed):
 def _in(folder):
     """[(name, facts, when it was made)] of the papers converted into `folder`, the newest first."""
     found = []
+    if not os.path.isdir(folder):                        # older Pythons raise in glob for a folder that may not be opened
+        return []
     for report in Path(folder).glob("files/*/report.json"):
         name = report.parent.name
         try:

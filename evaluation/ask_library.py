@@ -13,6 +13,7 @@ import os
 import random
 import re
 import subprocess
+import sys
 import tempfile
 import time
 from collections import defaultdict
@@ -94,7 +95,7 @@ def run(question, folder, model):
     schema = {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
     with tempfile.TemporaryDirectory(prefix="library-") as place:
         copy = Path(place) / "library"
-        subprocess.run(["cp", "-c", "-R", f"{Path(folder).resolve()}", copy], check=True)         # resolved: a link would be copied as a link, and the AI would write into the original
+        subprocess.run(["cp", *["-c"] * (sys.platform == "darwin"), "-R", f"{Path(folder).resolve()}", copy], check=True)         # resolved: a link would be copied as a link, and the AI would write into the original
         (copy / WORK).mkdir()
         if other_apps.app_of(model):
             turn = other_apps.converse([TASKS[question["task"]].format(question=question["question"]) + SPACE], copy, model, SETUP, schema, Limit)[0]

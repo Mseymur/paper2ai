@@ -12,6 +12,7 @@ import os
 import random
 import re
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -81,7 +82,7 @@ def talk(questions, folder, model, setup):
     """A whole conversation: what was answered to each question, and what it had taken until then."""
     with tempfile.TemporaryDirectory(prefix="library-") as place:
         copy, turns = Path(place) / "library", []
-        subprocess.run(["cp", "-c", "-R", Path(folder).resolve(), copy], check=True)              # resolved: a link would be copied as a link, and the AI would write into the original
+        subprocess.run(["cp", *["-c"] * (sys.platform == "darwin"), "-R", Path(folder).resolve(), copy], check=True)              # resolved: a link would be copied as a link, and the AI would write into the original
         (copy / WORK).mkdir()
         if other_apps.app_of(model):
             words = [*(q["question"] for q in questions), *([] if NO_END else [END])]
