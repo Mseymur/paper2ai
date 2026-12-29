@@ -9,7 +9,7 @@ import urllib.request
 from . import keys
 from .apps import EFFORTS, MODEL_NAME
 from .reader import USED, ReaderError, explain, parsed
-from .servers import Server
+from .servers import BUSY, SPENT, TODAY, Server, _NoRedirect
 
 LONGEST_ANSWER = 24_000      # tokens, with what the AI thinks before it answers
 LIST_TIMEOUT = 8             # seconds
@@ -66,10 +66,10 @@ class Company(Server):
         """[(name for --model, name for people)] of the models this key may use. ReaderError when the key is not accepted."""
         request = urllib.request.Request(cls.url + "/models?limit=200", headers=cls.signed(key or cls.key()))
         try:
-            with urllib.request.build_opener().open(request, timeout=LIST_TIMEOUT) as reply:
+            with urllib.request.build_opener(_NoRedirect).open(request, timeout=LIST_TIMEOUT) as reply:
                 listed = json.loads(reply.read()).get("data")
         except urllib.error.HTTPError as error:
-            raise refused(cls.short, error.code, error.read(2000).decode("utf-8", "replace")) from error
+            raise refused(cls.short, error.code, error.read(8000).decode("utf-8", "replace")) from error
         except (OSError, ValueError, AttributeError) as error:
             raise ReaderError(f"{cls.short} could not be reached. Are you online?") from error
         found = [(f"{name}:{effort}", f"{title}, {SPOKEN.get(effort, effort)} effort") if effort else (name, title)
@@ -154,8 +154,14 @@ def refused(short, code, said, model=""):
     text = said.lower()
     if code in (401, 403) or "api key not valid" in text or "api_key_invalid" in text:
         return ReaderError(f"{short} did not accept this key. Check that you copied all of it", stop=True)
-    if "credit balance" in text or "billing" in text or "insufficient_quota" in text:
+    if SPENT.search(text) or (code not in BUSY and "billing" in text):
         return ReaderError(f"Your {short} account has no credit left for this. Add some, or choose another reader", stop=True)
+    if TODAY.search(text):
+        return ReaderError(f"Your {short} account has no requests left for today. Go on tomorrow; what was read is kept",
+                           stop=True)
+    if code in BUSY:
+        return ReaderError(f"{short} gets too many requests just now. Try again in a few minutes; what was read is kept",
+                           stop=True)
     if code == 404:
         return ReaderError(f"{short} does not offer the model {model} to your key. Choose another", stop=True)
     return explain(short, f"{code} {said}")

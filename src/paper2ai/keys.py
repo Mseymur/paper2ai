@@ -3,7 +3,6 @@ or a report. Where there is no store, a key lives only until the program ends.""
 import os
 
 import keyring
-import keyring.errors
 
 SERVICE = "paper2ai"
 LONGEST = 500                # characters; a key is much shorter
@@ -16,7 +15,7 @@ def get(name, variable=""):
         return _until_the_end[name]
     try:
         kept = keyring.get_password(SERVICE, name)
-    except keyring.errors.KeyringError:
+    except Exception:                                   # some stores raise errors of their own when they are locked
         kept = None
     return kept or os.environ.get(variable, "")
 
@@ -27,16 +26,17 @@ def keep(name, key):
         keyring.set_password(SERVICE, name, key)
         _until_the_end.pop(name, None)
         return True
-    except keyring.errors.KeyringError:
+    except Exception:
         _until_the_end[name] = key
         return False
 
 
 def forget(name):
-    _until_the_end.pop(name, None)
+    """Until the program ends, not even a key from the environment is used, so that another one can be given."""
+    _until_the_end[name] = ""
     try:
         keyring.delete_password(SERVICE, name)
-    except keyring.errors.KeyringError:                 # there was none, or there is no store
+    except Exception:                                   # there was none, or there is no store
         return
 
 

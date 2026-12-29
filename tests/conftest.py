@@ -78,6 +78,7 @@ def own_cache(tmp_path, monkeypatch):
     monkeypatch.setenv("PAPER2AI_CACHE", str(tmp_path / "cache"))
     monkeypatch.setenv("PAPER2AI_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(servers, "PATIENCE", (0, 0, 0))
+    monkeypatch.setattr(keys, "_until_the_end", {})
     kept = {}                                                    # never the key store of this computer
     monkeypatch.setattr(keys.keyring, "get_password", lambda service, name: kept.get(name))
     monkeypatch.setattr(keys.keyring, "set_password", lambda service, name, key: kept.update({name: key}))

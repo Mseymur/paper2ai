@@ -1,7 +1,8 @@
 """Asking a company with a key of your own, with a pretend company on this computer."""
 import json
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
+import time
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 
 import pytest
 from PIL import Image
@@ -45,7 +46,7 @@ def company(monkeypatch):
             pass
 
     web = HTTPServer(("127.0.0.1", 0), Web)
-    threading.Thread(target=web.serve_forever, daemon=True).start()
+    threading.Thread(target=web.serve_forever, args=(0.01,), daemon=True).start()
     for one in companies.COMPANIES.values():
         monkeypatch.setattr(one, "url", f"http://127.0.0.1:{web.server_port}/v1")
         keys.keep(one.name, "right")
@@ -85,11 +86,99 @@ def test_a_busy_company_is_asked_again(company, dot):
     assert readers.choose("anthropic-key").ask("q", dot, SCHEMA) == {"html": "hi"} and len(seen) == 3
 
 
+GOOGLE_MINUTE = {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", "message": "You exceeded your current quota, please check your "
+                 "plan and billing details. Please retry in 45.6s.",
+                 "details": [{"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}}
+GOOGLE_DAY = json.loads(json.dumps(GOOGLE_MINUTE).replace("PerMinute", "PerDay"))
+OPENAI_SPENT = {"error": {"message": "You exceeded your current quota, please check your plan and billing details.",
+                          "code": "insufficient_quota"}}
+
+
+def test_a_limit_for_the_minute_is_waited_for(company, dot):
+    seen, replies = company
+    replies[:] = [(429, GOOGLE_MINUTE), (200, OTHERS)]
+    assert readers.choose("google-key").ask("q", dot, SCHEMA) == {"html": "hi"} and len(seen) == 2
+
+
+@pytest.mark.parametrize(("name", "model", "body", "message"), [
+    ("google-key", "gemini-helium:low", GOOGLE_DAY, "for today"), ("openai-key", "gpt-5:low", OPENAI_SPENT, "no credit left")])
+def test_a_limit_that_waiting_does_not_lift_is_said_at_once(company, dot, name, model, body, message):
+    seen, replies = company
+    replies[:] = [(429, body)]
+    with pytest.raises(readers.ReaderError, match=message) as error:
+        readers.choose(name, model).ask("q", dot, SCHEMA)
+    assert error.value.stop and len(seen) == 1
+
+
+def test_a_key_is_never_sent_on_to_another_address(company, monkeypatch):
+    asked = []
+
+    class Web(BaseHTTPRequestHandler):
+        def do_GET(self):
+            asked.append(self.path)
+            self.send_response(302)
+            self.send_header("Location", "/elsewhere")
+            self.end_headers()
+
+        def log_message(self, *_):
+            pass
+    web = HTTPServer(("127.0.0.1", 0), Web)
+    threading.Thread(target=web.serve_forever, args=(0.01,), daemon=True).start()
+    monkeypatch.setattr(companies.Google, "url", f"http://127.0.0.1:{web.server_port}/v1")
+    with pytest.raises(readers.ReaderError):
+        companies.Google.models("right")
+    web.shutdown()
+    web.server_close()
+    assert asked == ["/v1/models?limit=200"]
+
+
+def test_stop_does_not_wait_for_an_answer(dot):
+    go_on, stopped = threading.Event(), threading.Event()
+
+    class Slow(BaseHTTPRequestHandler):
+        def do_POST(self):
+            threading.Timer(0.1, stopped.set).start()
+            go_on.wait(20)
+
+        def log_message(self, *_):
+            pass
+    web = ThreadingHTTPServer(("127.0.0.1", 0), Slow)
+    web.daemon_threads = True
+    threading.Thread(target=web.serve_forever, args=(0.01,), daemon=True).start()
+    start = time.monotonic()
+    with pytest.raises(readers.Cancelled):
+        readers.choose("auto", "m", f"http://127.0.0.1:{web.server_port}/v1", stopped).ask("q", dot, SCHEMA)
+    assert time.monotonic() - start < 5
+    go_on.set()
+    web.shutdown()
+
+
+def test_another_key_can_be_given_when_the_first_came_from_outside(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "from outside")
+    keys.forget("google-key")
+    assert keys.get("google-key", "GEMINI_API_KEY") == ""
+    keys.keep("google-key", "new")
+    assert keys.get("google-key", "GEMINI_API_KEY") == "new"
+
+
+def test_a_key_store_that_breaks_is_like_none(monkeypatch):
+    def broken(*_):
+        raise RuntimeError("locked")
+    for name in ("get_password", "set_password", "delete_password"):
+        monkeypatch.setattr(keys.keyring, name, broken)
+    assert keys.get("google-key") == "" and keys.keep("google-key", "k") is False and keys.get("google-key") == "k"
+    keys.forget("google-key")
+    assert keys.get("google-key") == ""
+
+
 @pytest.mark.parametrize(("status", "body", "message", "stop"), [
     (401, {"error": "invalid x-api-key right"}, "did not accept this key", True),
     (400, {"error": "Your credit balance is too low"}, "no credit left", True),
     (404, {"error": "model"}, "does not offer the model claude-sonnet-5-6", True),
-    (429, {"error": "rate limit"}, "usage limit", True),
+    (429, {"error": "rate limit"}, "too many requests", True),
+    (429, {"error": {"message": "You have reached your API usage limits", "details": {"error_code": "enforced_spend_limit_reached"}}},
+     "no credit left", True),
+    (402, {"error": {"type": "billing_error"}}, "no credit left", True),
     (200, {**CLAUDE, "stop_reason": "refusal"}, "declined", False),
     (200, {**CLAUDE, "stop_reason": "max_tokens"}, "too long", False),
     (200, {**CLAUDE, "stop_reason": "schema_enforcement_failed"}, "no usable answer", False)])
@@ -147,6 +236,6 @@ def test_a_key_is_kept_even_without_a_key_store(monkeypatch):
         monkeypatch.setattr(keys.keyring, name, refuse)
     assert keys.keep("google-key", "k") is False and keys.get("google-key") == "k"
     keys.forget("google-key")
-    monkeypatch.setenv("GEMINI_API_KEY", "from outside")
-    assert keys.get("google-key", "GEMINI_API_KEY") == "from outside"
+    monkeypatch.setenv("OPENAI_API_KEY", "from outside")
+    assert keys.get("openai-key", "OPENAI_API_KEY") == "from outside"
     assert keys.is_plausible("sk-1") and not any(map(keys.is_plausible, ("", "a b", "a\nb", "ü", "x" * 501)))

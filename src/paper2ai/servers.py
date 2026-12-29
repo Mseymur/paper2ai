@@ -5,6 +5,7 @@ import json
 import os
 import re
 import socket
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -15,10 +16,13 @@ from .reader import MAX_REPLY, USED, Cancelled, Reader, ReaderError, explain, pa
 TIMEOUT = 240            # seconds
 SLOW_TIMEOUT = 900       # seconds: a model on this computer takes its time
 LONGEST_REPLY = 8000     # tokens: small models can repeat themselves without end
+LOOK_UP = 0.25           # seconds: how often to see whether somebody pressed "Stop"
 LOOK_TIMEOUT = 2         # seconds: for asking which models a program on this computer has
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
 BUSY = {429, 503, 529}     # too many requests in this minute, or too many people: works again soon
 PATIENCE = (5, 20, 60)   # seconds to wait before asking again
+SPENT = re.compile(r"insufficient_quota|enforced_spend_limit|credit balance|usage limits")    # waiting a minute does not help
+TODAY = re.compile(r"per ?day")                                                              # nor does it here
 
 
 class Server(Reader):
@@ -89,14 +93,35 @@ class Server(Reader):
             try:
                 return self._opened(request)
             except urllib.error.HTTPError as error:
-                said = error.read(2000).decode("utf-8", "replace")
-                if error.code not in BUSY or wait is None or "quota" in said.lower():
+                said = error.read(8000).decode("utf-8", "replace")
+                is_over = SPENT.search(said.lower()) or TODAY.search(said.lower())
+                if error.code not in BUSY or wait is None or is_over:
                     raise self._explained(error, said) from error
             if self.cancel.wait(wait):
                 raise Cancelled("Cancelled")
         raise AssertionError("the last try returns or raises")
 
     def _opened(self, request):
+        """The answer to one request. "Stop" does not wait for it: the request is left to itself, on a thread of its own."""
+        found = []
+
+        def fetch():
+            try:
+                found.append(self._fetched(request))
+            except Exception as error:                    # raised again below, where somebody waits for it
+                found.append(error)
+        asking = threading.Thread(target=fetch, daemon=True)
+        asking.start()
+        while asking.is_alive():
+            asking.join(LOOK_UP)
+            if asking.is_alive() and self.cancel.is_set():
+                raise Cancelled("Cancelled")
+        (answer,) = found
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    def _fetched(self, request):
         try:
             with self._opener().open(request, timeout=SLOW_TIMEOUT if self.is_here else TIMEOUT) as reply:
                 answer = json.loads(reply.read(MAX_REPLY))
