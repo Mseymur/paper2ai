@@ -48,7 +48,7 @@ def test_each_cell_of_a_table_is_judged_and_a_missing_row_is_not_found():
         ("Paper A: design", "within subjects"), ("Paper B: design", "not found")]
 
 
-def test_a_question_without_an_answer_after_all_tries_is_kept_as_not_found(tmp_path, monkeypatch):
+def test_a_question_without_an_answer_is_asked_again_and_only_after_five_starts_kept_as_not_found(tmp_path, monkeypatch):
     asked = []
 
     def run(question, folder, model):
@@ -56,9 +56,17 @@ def test_a_question_without_an_answer_after_all_tries_is_kept_as_not_found(tmp_p
         raise RuntimeError("too long")
 
     monkeypatch.setattr(ask_library, "run", run)
-    ask_library.ask(tmp_path, tmp_path / "out", [{"id": "1", "task": "find"}], ["pdf"], "haiku:low", 1)
+    question = [{"id": "1", "task": "find"}]
+    with pytest.raises(SystemExit, match="broke 3 times at once"):                              # the network is gone: that says nothing about the question
+        ask_library.ask(tmp_path, tmp_path / "out", question, ["pdf"], "haiku:low", 1)
+    monkeypatch.setattr(ask_library, "AT_ONCE_BROKEN", -1)
+    for _ in range(4):
+        with pytest.raises(SystemExit, match="got no answer, run again"):
+            ask_library.ask(tmp_path, tmp_path / "out", question, ["pdf"], "haiku:low", 1)
+        assert not ask_library.records(tmp_path / "out")
+    ask_library.ask(tmp_path, tmp_path / "out", question, ["pdf"], "haiku:low", 1)
     record, = ask_library.records(tmp_path / "out")
-    assert len(asked) == ask_library.TRIES == len(record["failures"]) and record["answer"] == "not found"
+    assert len(asked) == 6 * ask_library.TRIES and len(record["failures"]) == ask_library.TRIES and record["answer"] == "not found"
 
 
 def test_a_usage_limit_stops_and_is_not_scored(tmp_path, monkeypatch):

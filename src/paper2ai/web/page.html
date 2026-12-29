@@ -5,139 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>paper2ai</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b62c9'/%3E%3Crect x='5' y='6' width='22' height='20' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Ctext x='16' y='22.500' font-family='Helvetica,Arial' font-weight='700' font-size='17' fill='%23fff' text-anchor='middle'%3E2%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffd836'/%3E%3Ctext x='16' y='24' font-family='Helvetica,Arial' font-weight='800' font-size='23' fill='%23121212' text-anchor='middle'%3E2%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="font-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="page.css">
 </head>
 <body>
-<header class="field"><div class="wide bar">
-  <span class="mark" role="img" aria-label="paper2ai"><span>paper</span><span>2</span><span>ai</span></span>
-  <p>Turn academic papers into files your AI can read, search and cite.</p>
-</div></header>
-<main>
-  <div class="field"><div class="wide desk" id="desk">
-    <details class="settings" id="settings" open>
-      <summary><span id="chosen">Who reads tables and figures</span></summary>
-      <fieldset>
-        <legend class="unseen">Who reads tables and figures</legend>
-        <div id="readers"></div>
-      </fieldset>
-      <label class="tick"><input type="checkbox" id="figures" checked> Describe figures and read their values</label>
-      <label class="tick"><input type="checkbox" id="log"> Keep a detailed log of every step, to study mistakes</label>
-    </details>
-
-    <div>
-      <section class="off sheet" id="sheet" aria-labelledby="title">
-        <p class="head"><span id="now"></span><span id="page" hidden></span></p>
-        <h1 id="title">Looking for AIs on this computer</h1>
-        <div class="choose">
-          <input type="file" id="files" accept="application/pdf,.pdf" multiple aria-describedby="privacy" disabled><label for="files" class="main">Choose PDF files</label>
-          <input type="file" id="folder" webkitdirectory disabled><label for="folder">Choose a folder</label>
-        </div>
-        <div class="print">
-          <div><h2>What leaves this computer</h2><p id="privacy">Nothing until you add a paper. This page first looks which AIs are ready here.</p></div>
-          <table>
-            <caption>What gets into the file</caption>
-            <tbody id="kinds"></tbody>
-          </table>
-        </div>
-      </section>
-      <p id="problem" role="alert" hidden></p>
-    </div>
-  </div></div>
-
-  <section class="wide part" aria-labelledby="papers">
-    <div class="side">
-      <h2 id="papers">Papers</h2>
-      <p id="count" hidden></p>
-      <div id="all" hidden>
-        <a class="button main" href="api/zip" download>Save all papers in one folder</a>
-        <p>It starts with a list that tells your AI what is there and how to cite it.</p>
-      </div>
-      <button type="button" id="rest" hidden>Cancel the rest</button>
-    </div>
-    <div>
-      <p id="empty">Your papers will appear here. The very first one takes longer: the program then downloads the model that finds tables and figures on a page (137 MB).</p>
-      <ul id="jobs" aria-labelledby="papers"></ul>
-      <details id="words" hidden>
-        <summary>What “verified”, “doubtful” and the other words mean</summary>
-        <dl>
-          <dt>verified</dt><dd>a table: every word and number is printed in that row and column</dd>
-          <dt>matching</dt><dd>the letters and values stand in the printed text; whether they sit at the right place is not checked</dd>
-          <dt>doubtful</dt><dd>something did not match, twice; the file says what</dd>
-          <dt>unchecked</dt><dd>little or nothing to compare with: look at the page before you quote it</dd>
-          <dt>failed</dt><dd>the AI gave no usable answer; the picture is kept with the file</dd>
-        </dl>
-      </details>
-      <p id="keep" hidden>This list is gone when you stop the program. Save what you need.</p>
-    </div>
-  </section>
-
-  <section class="wide part" id="ask" aria-labelledby="asking" hidden>
-    <h2 id="asking">Now ask your AI</h2>
-    <div>
-      <p class="how">Paste the copied text into a chat, or give the AI the saved file. For several papers, save them all in one folder and open it with an AI that can search files, such as Claude Code. Then ask, for example:</p>
-      <div class="job">
-        <h3>Review a paper</h3>
-        <blockquote>Compare every number in the abstract and the conclusion with the tables. List each one that differs or that no table supports, with the page.</blockquote>
-        <button type="button">Copy</button>
-      </div>
-      <div class="job">
-        <h3>Write with sources</h3>
-        <blockquote>Here is a paragraph of my text. Check every claim in it against the papers it cites, and give the sentence or table row and the page.</blockquote>
-        <button type="button">Copy</button>
-      </div>
-      <div class="job">
-        <h3>Analyse many papers</h3>
-        <p>For two or more papers saved in one folder: only that folder has the list this question begins with.</p>
-        <blockquote>Start with 00-START-HERE.md. Which of these studies measured cognitive load, with how many participants, and what did they find? Make a table and name paper and printed page for every value.</blockquote>
-        <button type="button">Copy</button>
-      </div>
-      <p>Look up what the AI quotes before you rely on it.</p>
-    </div>
-  </section>
-</main>
-<p id="news" class="unseen" role="status"></p>
-
-<template id="reader">
-  <div class="reader">
-    <label><input type="radio" name="reader"><strong></strong><span class="need"></span><span class="who"></span></label>
-  </div>
-</template>
-<div id="detail" class="detail" hidden>
-  <div id="models"><label for="model">Model</label> <select id="model"></select></div>
-  <div id="help" role="status" hidden></div>
-  <div class="actions">
-    <button type="button" id="signin" class="main" hidden>Sign in</button>
-    <button type="button" id="try" hidden>Try it on a test table</button>
-    <button type="button" id="check" hidden>Check again</button>
-  </div>
-  <p id="trial" role="status" hidden></p>
+<header><h1 class="logo" aria-label="paper2ai"><span>paper</span><span>2</span><span>ai</span></h1><nav><button type="button" class="plain" id="to-guide">Compare setups</button><a href="#agents" id="to-agents">For AI agents</a></nav></header>
+<div class="path" id="path">
+  <section class="box" id="reader" aria-labelledby="reader-title"></section>
+  <section class="box" id="papers" aria-labelledby="papers-title"></section>
+  <section class="box" id="place" aria-labelledby="place-title"></section>
 </div>
-<template id="row">
-  <li>
-    <p class="line"><span class="name"></span> <span class="state"></span></p>
-    <progress max="100"></progress>
-    <p class="message"></p>
-    <details class="look"><summary></summary><ul></ul></details>
-    <div class="actions">
-      <button type="button" class="copy main">Copy text</button>
-      <a class="zip button" download>Save with images</a>
-      <button type="button" class="again main">Try again</button>
-      <button type="button" class="logged quiet">Run again with a log</button>
-      <button type="button" class="cancel">Cancel</button>
-    </div>
-  </li>
-</template>
-<template id="local-steps">
-  <p>No program with a model of its own is running on this computer. To set one up, free and private:</p>
-  <ol>
-    <li>Install <a href="https://ollama.com/download" target="_blank" rel="noreferrer">Ollama</a> and open it.</li>
-    <li>In a terminal, run <code>ollama pull qwen3-vl:8b</code>. It downloads 6 GB; with less than 16 GB of memory take <code>qwen3-vl:4b</code> (3 GB).</li>
-    <li>Come back and press “Check again”.</li>
-  </ol>
-  <p>LM Studio works too: load a model that can see pictures and start its server on the Developer page. Models of your own are slower and make more mistakes than the large ones, and we have not measured them.</p>
-</template>
+<section class="asking" id="asking" aria-labelledby="asking-title"></section>
+<p class="problem" id="problem" role="alert" hidden></p>
+<main>
+  <div class="library" id="library"></div>
+  <div class="below" id="below"></div>
+  <section class="agents" id="agents" tabindex="-1" aria-labelledby="agents-title"></section>
+</main>
+<footer>
+  <span class="logo" role="img" aria-label="paper2ai"><span>paper</span><span>2</span><span>ai</span></span>
+  <p>Made by Seymur Mammadov<br><a href="https://mseymur.com" target="_blank" rel="noreferrer">mseymur.com</a></p>
+  <nav aria-label="About paper2ai">
+    <a href="https://github.com/Mseymur/paper2ai" target="_blank" rel="noreferrer">GitHub</a>
+    <a href="https://github.com/Mseymur/paper2ai/blob/main/docs/USAGE.md" target="_blank" rel="noreferrer">User guide</a>
+    <a href="https://github.com/Mseymur/paper2ai/issues/new/choose" target="_blank" rel="noreferrer">Report a wrong paper</a>
+  </nav>
+  <p class="last">Free and open source, MIT licence. Runs on your own computer.</p>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="paper" aria-labelledby="paper-title"></dialog>
+<dialog id="guide" aria-labelledby="guide-title"></dialog>
+<dialog id="search" aria-labelledby="search-title"></dialog>
+<dialog id="typed" aria-labelledby="typed-title"></dialog>
 <script src="page.js"></script>
+<script src="steps.js"></script>
 <script src="papers.js"></script>
+<script src="guide.js"></script>
+<script src="below.js"></script>
 </body>
 </html>

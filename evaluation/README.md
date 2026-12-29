@@ -11,6 +11,7 @@
 | `library_questions.py`, `ask_library.py` | Does an AI find the right answers in a folder of many papers, with our files, the PDFs or other programs' files? Plan: [PLAN-library.md](PLAN-library.md) |
 | `make_scans.py`, `scan_errors.py`, `score_scans.py` | How many words of a scanned page are wrong, and does the AI mark them? Pretend scans with known text, in this order; plan: [PLAN-scans.md](PLAN-scans.md) |
 | `ask_paragraphs.py` | Does an AI check a written paragraph against its sources better, or with less effort, from our files? Plan: [PLAN-writing.md](PLAN-writing.md) |
+| `long_use_questions.py`, `ask_long.py`, `ask_rows.py`, `check_draft.py`, `find_all.py`, `long_use_report.py` | The benchmark of 27 December: long conversations, tables to copy, drafts to check, all studies on a topic. `other_apps.py` lets Codex and Gemini answer. Plan: [BENCHMARK.md](BENCHMARK.md) |
 | `ask_doubts.py` | Does an AI pass on that a value is marked as uncertain? Plan: [PLAN-doubts.md](PLAN-doubts.md) |
 | `ask_papers.py` | The same with a few papers |
 | `judge_tables.py` | Is a table that fails the benchmark really wrong? Two AIs compare it with the page |

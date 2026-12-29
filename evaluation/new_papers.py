@@ -5,11 +5,13 @@
 OUT_DIR/pdf holds the papers, OUT_DIR/tables.json the drawn tables, OUT_DIR/left_out.json what did not fit the rule and why."""
 import argparse
 import gzip
+import hashlib
 import io
 import json
 import random
 import re
 import tarfile
+import tempfile
 import time
 import urllib.parse
 import urllib.request
@@ -34,10 +36,17 @@ LONGEST_MACRO = 2000     # letters: a longer one draws pictures or sets the page
 
 
 def fetch(url):
+    """What the address holds; kept for a day or so, so that a stopped draw does not ask arXiv for everything again."""
+    kept = Path(tempfile.gettempdir()) / "new-papers" / hashlib.sha256(url.encode()).hexdigest()
+    if kept.exists():
+        return kept.read_bytes()
     time.sleep(WAIT)
     request = urllib.request.Request(url, headers={"User-Agent": "table-test/1.0"})
     with urllib.request.urlopen(request, timeout=90) as reply:
-        return reply.read(BIGGEST)
+        data = reply.read(BIGGEST)
+    kept.parent.mkdir(exist_ok=True)
+    kept.write_bytes(data)
+    return data
 
 
 def newest(field, start, until=UNTIL):
@@ -115,21 +124,29 @@ def take(paper, out):
     return found
 
 
+def papers_of(folders):
+    """The papers of earlier draws, without their version."""
+    return {t["paper"].partition("v")[0] for folder in folders for t in json.loads((folder / "tables.json").read_text("utf-8"))}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("out", type=Path)
     parser.add_argument("--fields", nargs="+", default=FIELDS)          # these two only for a rehearsal on older papers
     parser.add_argument("--until", default=UNTIL, help="handed in up to YYYYMMDDhhmm")
+    parser.add_argument("--without", type=Path, nargs="*", default=[], help="earlier draws, whose papers are passed over")
     args = parser.parse_args()
-    out = args.out
+    out, known = args.out, papers_of(args.without)
     (out / "pdf").mkdir(parents=True)                    # never over an earlier draw
     draw, chosen, left_out = random.Random(SEED), [], []
     for field in args.fields:
         taken = 0
         for paper, title in (p for start in (0, 25, 50, 75) for p in newest(field, start, args.until)):
+            if paper.partition("v")[0] in known:
+                continue
             try:
                 found = take(paper, out)
-            except (OSError, pypdfium2.PdfiumError) as error:
+            except (OSError, EOFError, pypdfium2.PdfiumError) as error:          # EOFError: a source cut off or damaged
                 found = f"{type(error).__name__}: {error}"
             if isinstance(found, str):
                 left_out.append({"field": field, "paper": paper, "why": found})

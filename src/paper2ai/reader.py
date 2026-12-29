@@ -20,6 +20,7 @@ REFUSAL = re.compile(r"\W*(?:(?:i['’]m |i am )?sorry|(?:i['’]m |i am )?unabl
                      r"\b(?:transcri|read|process|assist|help|comply|provide|complet|extract|cop(?:y|ied)|convert|reproduc|generat|"
                      r"return|output|view|see|access|fulfil|picture|image|page|document|filter|polic(?:y|ies)|safety|copyright)",
                      re.I | re.S)
+HIT_LIMIT = re.compile(r"\bhit your (?:[\w-]+ ){0,2}limit\b")           # "You've hit your 5-hour limit", "... weekly limit"
 REFUSAL_LENGTH = 400     # characters: a longer text that begins like this is a page, not an excuse
 
 
@@ -41,6 +42,7 @@ class Reader:
     """Asks one AI. `ask` is safe to call from many threads."""
 
     name = ""
+    cheaper = ""                 # the model of the same AI that can read first; measured by us
     at_once = 12             # requests at the same time
 
     def __init__(self, model="", cancel=None):
@@ -100,8 +102,8 @@ class Reader:
         """The answer alone; what it took is added up."""
         used = reply.get(USED, {})
         with self._lock:
-            sums = self.used.get(used.get("model", ""), {"answers": 0, "input": 0, "output": 0})
-            more = {"answers": 1, "input": used.get("input") or 0, "output": used.get("output") or 0}
+            sums = self.used.get(used.get("model", ""), {"answers": 0, "input": 0, "output": 0, "seconds": 0})
+            more = {"answers": 1, **{k: used.get(k) or 0 for k in ("input", "output", "seconds")}}
             self.used = {**self.used, used.get("model", ""): {k: n + more[k] for k, n in sums.items()}}
         return {k: v for k, v in reply.items() if k != USED}
 
@@ -172,7 +174,7 @@ def explain(name, output, sign_in=""):
             "authentication required", "unauthorized", "invalid api key"):
         return ReaderError(f"You are not signed in to {name}. " + (f"Run `{sign_in}`" if sign_in else "Sign in there")
                            + ", then try again", stop=True)
-    if says("quota", "rate limit", "usage limit", "too many requests", "exceeded your"):
+    if says("quota", "rate limit", "usage limit", "too many requests", "exceeded your") or HIT_LIMIT.search(text):
         return ReaderError(f"The usage limit of your {name} account is reached. Try later or choose another reader", stop=True)
     if says("unknown option", "unknown flag", "unexpected argument"):
         return ReaderError(f"Your {name} app is too old for this request. Update it", stop=True)

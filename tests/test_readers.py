@@ -89,6 +89,14 @@ def test_unreadable_answers_are_errors_not_results(app, picture, body):
         readers.choose("claude").ask("x", picture, SCHEMA)
 
 
+def test_codex_tells_what_it_took(app, picture):
+    app("codex", CODEX + """\nprint(json.dumps({"type": "turn.completed", "usage": {"input_tokens": 900, "output_tokens": 30}}))""")
+    codex = readers.choose("codex", "gpt-6.1-terra")
+    codex.ask("Read it.", picture, SCHEMA)
+    used = codex.used["gpt-6.1-terra"]
+    assert used.pop("seconds") >= 0 and used == {"answers": 1, "input": 900, "output": 30}
+
+
 def test_agy_and_codex_without_an_answer(app, picture):
     app("agy", "print(json.dumps({'event': 'result', 'result': {'status': 'ERROR', 'error': 'quota exceeded'}}))")
     app("codex", "print('usage limit reached')")
@@ -270,7 +278,8 @@ print(json.dumps({"structured_output": {"html": asked}, "usage": {"input_tokens"
     chosen = readers.choose("claude", "opus:medium")
     for _ in range(2):                                    # the second answer is a kept one and counts the same
         assert chosen.ask("x", picture, SCHEMA) == {"html": "opus medium"}
-    assert chosen.calls == 1 and chosen.used == {"claude-opus-9": {"answers": 2, "input": 24, "output": 6}}
+    used = chosen.used["claude-opus-9"]
+    assert chosen.calls == 1 and used.pop("seconds") >= 0 and used == {"answers": 2, "input": 24, "output": 6}
     assert readers.choose("claude", "haiku").ask("x", picture, SCHEMA) == {"html": "haiku low"}
 
 
@@ -287,7 +296,8 @@ def test_signed_out_and_missing_apps_come_with_the_next_step(app, monkeypatch):
     monkeypatch.setattr(servers, "LOCAL", ())
     app("agy", 'print("gemini-9\\tGemini 9\\ngemini-helium-low\\tHelium\\nx-orchestrator\\tO") if sys.argv[1] == "models" else None')
     app("claude", "sys.exit(1)")
-    agy, claude, codex = readers.offers()
+    agy, claude, codex, *companies = readers.offers()
+    assert {offer["state"] for offer in companies} == {"no key"}
     assert agy["state"] == "ready" and [m["id"] for m in agy["models"]] == ["gemini-helium-low", "gemini-9"]
     assert claude["state"] == "signed out" and claude["command"] == "claude auth login" and not claude["models"]
     assert codex["state"] == "not installed" and codex["page"].startswith("https://")
@@ -335,3 +345,9 @@ def test_the_trial_tells_good_from_bad():
         wrong = html.replace(rows[0][1], "77.77", 1).replace(rows[1][1], "66.66", 1)
         assert trial.run(FakeReader(html=[{"html": wrong, "notes": ""}] * 2))["state"] == "weak"
         assert trial.run(FakeReader(html=[readers.ReaderError("no quota", stop=True)]))["message"].endswith("(no quota).")
+
+
+@pytest.mark.parametrize("said", ["You've hit your 5-hour limit · resets 12:10pm", "You've hit your weekly limit", "You've hit your limit"])
+def test_a_reached_limit_stops_the_run_and_is_not_taken_for_a_refusal(said):
+    output = json.dumps({"subagent_stats": {"refused": {}}, "result": said})          # the word "refused" stands in every reply
+    assert reader.explain("claude", output).stop

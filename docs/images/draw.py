@@ -1,79 +1,115 @@
 """Draws the pictures of the README and the paper, each for light and dark pages: python docs/images/draw.py
 
-Every number stands in evaluation/RESULTS.md. The table in the first picture is Table 3 of Pini et al. 2023 (CC BY 4.0), cropped;
-the blue boxes are the words and places its PDF stores, and the message is the program's own (docs/paper/planted_example.py)."""
+Every number stands in evaluation/RESULTS.md. The table in the picture of the check is Table 3 of Pini et al. 2023 (CC BY 4.0), cropped;
+its boxes are the words and places its PDF stores, and the message is the program's own (docs/paper/planted_example.py).
+The colours are those of the app. Its typeface is drawn as outlines (letters.json, from take_letters.py): GitHub loads no fonts."""
 import base64
 import json
+import re
 from html import escape
 from pathlib import Path
 
 HERE = Path(__file__).parent
-SANS = "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
 MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
-THEMES = {"light": {"ground": "#ffffff", "ink": "#191919", "soft": "#5f6368", "line": "#d5d8dc", "ours": "#257de0", "other": "#b4b9c0",
-                    "tint": "#eaf3fe", "pencil": "#c9302f", "good": "#006c10"},
-          "dark": {"ground": "#0d1117", "ink": "#efefef", "soft": "#a3a9b1", "line": "#343a42", "ours": "#338ced", "other": "#666d76",
-                   "tint": "#10243c", "pencil": "#ff7b72", "good": "#3fb950"}}
+GREEN, TOMATO, PINK, SKY, BUTTER, BLACK = "#00573f", "#ff5638", "#ffb5d5", "#92cfff", "#ffd836", "#121212"
+THEMES = {"light": {"ink": BLACK, "soft": "#565656", "field": "#f1f1f1", "line": "#d4d4d4", "ours": GREEN, "other": "#c6c6c6"},
+          "dark": {"ink": "#fafafa", "soft": "#b0b0b0", "field": "#262626", "line": "#444444", "ours": BUTTER, "other": "#5c5c5c"}}
 WORDS = json.loads((HERE / "pini-table-3.words.json").read_text("utf-8"))       # [word, left, top, width, height] in points
+LETTERS = json.loads((HERE / "letters.json").read_text("utf-8"))
+TIGHT = {400: 0, 700: -8, 800: -24}                                             # thousandths of the size, after a letter
 
 
-def text(x, y, words, size=20, fill="ink", weight=400, anchor="start", font=SANS):
-    return (f'<text x="{x}" y="{y}" font-family="{font}" font-size="{size}" font-weight="{weight}" fill="var(--{fill})" '
-            f'text-anchor="{anchor}" xml:space="preserve">{escape(words)}</text>')
+def places(words, weight):
+    """Where each letter begins and where the line ends, in thousandths of the size."""
+    known, found = LETTERS[str(weight)], [0]
+    for i, sign in enumerate(words):
+        found.append(found[-1] + known["letters"][sign][0] + known["pairs"].get(words[i:i + 2], 0) + TIGHT[weight] * (sign != " "))
+    return found
+
+
+def wide(words, size, weight=400):
+    return places(words, weight)[-1] * size / 1000
+
+
+def written(x, y, words, size, fill, weight=400, anchor="start"):
+    """A line in the typeface of the app. `with_letters` adds the outlines it points to."""
+    x -= {"start": 0, "middle": .5, "end": 1}[anchor] * wide(words, size, weight)
+    letters = "".join(f'<use href="#l{weight}-{ord(sign)}" x="{at}"/>' for sign, at in zip(words, places(words, weight)) if sign != " ")
+    return f'<g transform="translate({x:.1f} {y:.1f}) scale({size / 1000:g})" fill="{fill}">{letters}</g>'
+
+
+def with_letters(drawn):
+    used = sorted(set(re.findall(r'href="#l(\d+)-(\d+)"', drawn)))
+    outlines = "".join(f'<path id="l{weight}-{sign}" d="{LETTERS[weight]["letters"][chr(int(sign))][1]}"/>' for weight, sign in used)
+    return re.sub(r"(<svg[^>]*>)", lambda opening: f"{opening[0]}<defs>{outlines}</defs>", drawn, count=1)
+
+
+def text(x, y, words, size=20, fill="ink", weight=400, anchor="start"):
+    return written(x, y, words, size, fill if fill.startswith("#") else f"var(--{fill})", weight, anchor)
+
+
+def code(x, y, words, size=19, fill="var(--ink)", weight=400):
+    return (f'<text x="{x:g}" y="{y:g}" font-family="{MONO}" font-size="{size}" font-weight="{weight}" fill="{fill}" '
+            f'textLength="{len(words) * .6 * size:.1f}" xml:space="preserve">{escape(words)}</text>')
+
+
+def field(x, y, width, height, fill):
+    return f'<rect x="{x:g}" y="{y:g}" width="{width:g}" height="{height:g}" fill="{fill if fill.startswith("#") else f"var(--{fill})"}"/>'
 
 
 def picture(name, width, height, title, body):
     for theme, colours in THEMES.items():
-        drawn = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(title)}">'
-                 f"\n{body}\n</svg>\n")
+        drawn = with_letters(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:g} {height}" role="img" '
+                             f'aria-label="{escape(title)}">\n{body}\n</svg>\n')
         for colour, value in colours.items():             # not as CSS variables, which Typst does not know
             drawn = drawn.replace(f"var(--{colour})", value)
         (HERE / f"{name}-{theme}.svg").write_text(drawn, "utf-8")
 
 
 def wordmark():
-    parts, x, body = (("paper", 176), ("2", 40), ("ai", 60)), 8, []
-    for part, width in parts:
-        body.append(f'<rect x="{x}" y="14" width="{width}" height="68" fill="none" stroke="var(--ours)" stroke-width="2.5"/>'
-                    + text(x + width / 2, 64, part, 58, weight=700, anchor="middle"))
-        x += width + 8
-    picture("wordmark", x, 96, "paper2ai", "\n".join(body))
+    size, x, body = 60, 0, []
+    for part, ground, ink in (("paper", GREEN, "#ffffff"), ("2", BUTTER, BLACK), ("ai", PINK, BLACK)):
+        width = round(wide(part, size, 800) + .64 * size)
+        body.append(field(x, 0, width, 96, ground) + written(x + .33 * size, 67, part, size, ink, 800))
+        x += width + 10
+    picture("wordmark", x - 10, 96, "paper2ai", "\n".join(body))
 
 
 def check():
     """One wrong digit on its way through the check."""
-    scale, left, top = 1.56, 30, 64
+    scale, left, top = 1.5, 34, 76
     image = base64.b64encode((HERE / "pini-table-3.png").read_bytes()).decode()
-    at = lambda x, y: (left + x * scale, top + y * scale)          # noqa: E731
-    page = [f'<rect x="{left - 10}" y="{top - 8}" width="{374 * scale + 20}" height="{123 * scale + 16}" fill="#fff" stroke="var(--line)"/>',
-            f'<image href="data:image/png;base64,{image}" x="{left}" y="{top}" width="{374 * scale}" height="{123 * scale}"/>']
+    page = [field(left - 14, top - 14, 374 * scale + 28, 123 * scale + 28, "#ffffff")]
+    marked = f'<rect x="{left - 14}" y="{top - 14}" width="{374 * scale + 28}" height="{123 * scale + 28}" fill="none" stroke="var(--line)" stroke-width="2"/>'
+    around = []
     for word, x, y, width, height in WORDS:
-        a, b = at(x - .8, y - .8)
-        page.append(f'<rect x="{a:.1f}" y="{b:.1f}" width="{(width + 1.6) * scale:.1f}" height="{(height + 1.6) * scale:.1f}" fill="none" '
-                    f'stroke="#257de0" stroke-width="{3 if word == "4.16" else 1}"/>')
+        box = (left + (x - 1) * scale, top + (y - 1) * scale, (width + 2) * scale, (height + 2) * scale)
+        if word == "4.16":
+            page.append(field(*(round(n, 1) for n in box), BUTTER))
+        line = f'stroke="{BLACK}" stroke-width="1.5"' if word == "4.16" else 'stroke="#a9a9a9"'
+        around.append('<rect x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="none" {}/>'.format(*box, line))
+    # multiplied, the yellow shows through the white of the picture; a viewer that cannot do this still shows the box
+    page += [f'<image href="data:image/png;base64,{image}" x="{left}" y="{top}" width="{374 * scale}" height="{123 * scale}" '
+             'style="mix-blend-mode:multiply"/>', marked, *around]
     rows = [("", "M (SD)", "Mdn", "U", "p"), ("Technology, exp.", "2.93 (0.31)", "3", "320", "0.89"),
             ("Technology, control", "2.91 (0.35)", "2.91", "320", "0.89"), ("Quality, exp.", "", "4", "352.5", "0.43"),
             ("Quality, control", "4.02 (0.63)", "4", "352.5", "0.43")]
-    columns, table = (660, 852, 992, 1062, 1136), []
+    columns, table = (660, 862, 994, 1062, 1130), []
     for i, row in enumerate(rows):
-        y = 90 + 38 * i
-        table.append(f'<line x1="660" x2="1180" y1="{y + 13}" y2="{y + 13}" stroke="var(--line)"/>')
-        table += [text(x, y, cell, 19, "soft" if not i or not j else "ink") for j, (x, cell) in enumerate(zip(columns, row)) if cell]
-    y = 90 + 38 * 3
-    table += [text(852, y, "4.18", 19), text(893, y, "(0.77)", 19),
-              f'<ellipse cx="872" cy="{y - 7}" rx="29" ry="17" fill="none" stroke="var(--pencil)" stroke-width="2.5"/>',
-              f'<line x1="848" x2="896" y1="{y - 1}" y2="{y - 13}" stroke="var(--pencil)" stroke-width="2.5"/>',
-              text(796, y, "4.16", 21, "pencil", 700)]
-    below = [text(30, 338, "The check compares every cell with the words at its place", 21, weight=600),
-             '<rect x="20" y="356" width="1160" height="50" fill="var(--tint)"/>',
-             text(36, 388, "Row 4, column 3: '4.18 (0.77)' has '4.16' in the PDF's own text", 19, font=MONO),
-             text(30, 446, "The AI reads the table again, and only what agrees with the page is called verified", 21, weight=600),
-             text(36, 484, "| Exploratory behavior: quality | Experimental group | 4.16 (0.77) | 4 | 352.5 | 0.43 |", 19, font=MONO),
-             text(36, 512, "| Exploratory behavior: quality | Control group | 4.02 (0.63) | 4 | 352.5 | 0.43 |", 19, font=MONO),
-             text(1180, 552, "Table 3 of Pini et al. 2023, CC BY 4.0, cropped. The wrong digit was planted for this picture.", 15, "soft", anchor="end")]
-    body = [text(30, 36, "The page, with the words its PDF stores", 21, weight=600), text(660, 36, "What the AI read in the picture", 21, weight=600),
+        table += [text(x, 92 + 40 * i, cell, 20, "soft" if not i or not j else "ink") for j, (x, cell) in enumerate(zip(columns, row)) if cell]
+    y = 92 + 40 * 3
+    table += [field(856, y - 21, 46, 29, PINK), text(862, y, "4.18", 20, BLACK), text(908, y, "(0.77)", 20)]
+    says = "Row 4, column 3: '4.18 (0.77)' has '4.16' in the PDF's own text"
+    below = [text(20, 344, "The check compares every cell with the words at its place", 24, weight=800),
+             field(20, 362, 1160, 56, BUTTER), code(38, 397, says, 20, BLACK, 600),
+             text(20, 472, "The AI reads the table again, and only what agrees with the page is called verified", 24, weight=800),
+             field(20, 490, 1160, 88, "field"),
+             code(38, 526, "| Exploratory behavior: quality | Experimental group | 4.16 (0.77) | 4 | 352.5 | 0.43 |"),
+             code(38, 556, "| Exploratory behavior: quality | Control group | 4.02 (0.63) | 4 | 352.5 | 0.43 |"),
+             text(1180, 606, "Table 3 of Pini et al. 2023, CC BY 4.0, cropped. The wrong digit was planted for this picture.", 16, "soft", anchor="end")]
+    body = [text(20, 38, "The page, with the words its PDF stores", 24, weight=800), text(660, 38, "What the AI read in the picture", 24, weight=800),
             *page, *table, *below]
-    picture("check", 1200, 566, "A table on the page, the AI's reading of it with one wrong digit, the message of the check, and the corrected rows",
+    picture("check", 1200, 620, "A table on the page, the AI's reading of it with one wrong digit, the message of the check, and the corrected rows",
             "\n".join(body))
 
 
@@ -83,53 +119,73 @@ RIGHT = (("paper2ai, Claude Sonnet", 94.3, 99.4, 5, 1), ("paper2ai, Claude Haiku
 
 
 def tables():
-    body = [text(30, 34, "Tables that are right, in papers nobody had opened before", 22, weight=600)]
-    for x, name in ((330, "First test: 176 tables, 59 papers"), (770, "Second test: 173 tables, 60 papers")):
-        body += [text(x, 78, name, 18, weight=600), text(x + 390, 78, "silent errors", 16, "soft", anchor="end"),
-                 f'<line x1="{x}" x2="{x}" y1="92" y2="392" stroke="var(--line)"/>']
+    body = [text(20, 40, "Tables that are right, in papers nobody had opened before", 28, weight=800)]
+    for x, name in ((340, "First test: 176 tables, 59 papers"), (780, "Second test: 173 tables, 60 papers")):
+        body += [text(x, 90, name, 18, weight=700), text(x + 400, 90, "silent errors", 16, "soft", anchor="end")]
     for i, (name, *shares, first, second) in enumerate(RIGHT):
-        y = 98 + 49 * i
-        ours = name.startswith("paper2ai")
-        body.append(text(314, y + 17 - (10 if name.endswith(",") else 0), name, 18, weight=600 if ours else 400, anchor="end"))
+        y, ours = 108 + 50 * i, name.startswith("paper2ai")
+        weight = 700 if ours else 400
+        body.append(text(322, y + 23 - (10 if name.endswith(",") else 0), name, 18, weight=weight, anchor="end"))
         if name.endswith(","):
-            body.append(text(314, y + 29, "one table a question", 18, anchor="end"))
-        for x, share, silent in ((330, shares[0], first), (770, shares[1], second)):
-            width = share * 2.5
-            body += [f'<path d="M{x} {y}h{width - 4:.1f}q4 0 4 4v16q0 4 -4 4h-{width - 4:.1f}z" fill="var(--{"ours" if ours else "other"})"/>',
-                     text(x + width + 8, y + 18, f"{share}%", 18, weight=600 if ours else 400),
-                     text(x + 390, y + 18, str(silent), 18, weight=600 if ours else 400, anchor="end")]
-    body.append(text(30, 424, "Judged against the printed page and the authors' LaTeX, without names of tools. Silent errors: wrong tables that the "
-                     "file does not mark.", 15, "soft"))
-    picture("tables", 1200, 440, "Share of right tables for six ways of reading them, in two tests", "\n".join(body))
+            body.append(text(322, y + 35, "one table a question", 18, anchor="end"))
+        for x, share, silent in ((340, shares[0], first), (780, shares[1], second)):
+            body += [field(x, y, round(share * 2.5, 1), 34, "ours" if ours else "other"),
+                     text(x + share * 2.5 + 10, y + 23, f"{share}%", 18, weight=weight), text(x + 400, y + 23, str(silent), 18, weight=weight, anchor="end")]
+    body.append(text(20, 444, "Judged against the printed page and the authors' LaTeX, without names of tools. Silent errors: wrong tables that the "
+                     "file does not mark.", 16, "soft"))
+    picture("tables", 1200, 460, "Share of right tables for six ways of reading them, in two tests", "\n".join(body))
+
+
+DRAFTS = (("paper2ai", 365, 134, "start", -12), ("paper2ai with search, first version", 198, 131, "start", 28), ("The PDFs", 461, 131, "start", 6),
+          ("MinerU, agent mode", 640, 128, "end", 2), ("MinerU, files", 595, 126, "end", 10), ("MarkItDown", 486, 110, "end", 6), ("Marker", 594, 109, "start", 6))          # thousand tokens a draft, right claims, where the label stands
+
+
+def work():
+    """Right work against what it takes: evaluation/BENCHMARK-RESULTS.md, A2."""
+    left, bottom, wide_, high = 90, 450, 1050, 330
+    at = lambda tokens, right: (left + tokens / 700 * wide_, bottom - (right - 104) / 30 * high)          # noqa: E731
+    body = [text(20, 40, "Checking a draft: right verdicts, and what they take", 28, weight=800), text(20, 72, "Right verdicts on 134 claims, Claude Haiku", 18, "soft")]
+    for right in (104, 114, 124, 134):
+        y = at(0, right)[1]
+        body += [f'<line x1="{left}" x2="{left + wide_}" y1="{y:.1f}" y2="{y:.1f}" stroke="var(--line)"/>', text(left - 14, y + 6, str(right), 17, "soft", anchor="end")]
+    for tokens in (0, 200, 400, 600):
+        body.append(text(at(tokens, 104)[0], bottom + 28, f"{tokens},000" if tokens else "0", 17, "soft", anchor="middle"))
+    body.append(text(left + wide_, bottom + 58, "tokens the AI reads for a draft of five claims", 17, "soft", anchor="end"))
+    for name, tokens, right, side, down in DRAFTS:
+        (x, y), ours = at(tokens, right), name.startswith("paper2ai")
+        fill = "none" if "first version" in name else f"var(--{'ours' if ours else 'other'})"
+        body += [f'<circle cx="{x:.1f}" cy="{y:.1f}" r="10" fill="{fill}" stroke="var(--{"ours" if ours else "other"})" stroke-width="4"/>',
+                 text(x + (20 if side == "start" else -20), y + down, f"{name}, {right}", 18, weight=700 if ours else 400, anchor=side)]
+    picture("work", 1200, 520, "Right verdicts on 134 claims against tokens a draft: paper2ai 134 with 365,000 tokens, paper2ai with search 131 with 198,000, the PDFs 131 with 461,000, "
+            "MinerU's agent mode 128 with 640,000, MinerU's files 126 with 595,000, MarkItDown 110 with 486,000, Marker 109 with 594,000", "\n".join(body))
 
 
 def pipeline():
-    def box(x, y, width, height, title, *lines, main=False):
-        colours = ("tint", "ours") if main else ("ground", "line")
-        return "\n".join([f'<rect x="{x}" y="{y}" width="{width}" height="{height}" fill="var(--{colours[0]})" stroke="var(--{colours[1]})" '
-                          f'stroke-width="{2 if main else 1.5}"/>', text(x + 16, y + 32, title, 20, weight=600),
-                          *(text(x + 16, y + 60 + 25 * i, line, 17, "soft") for i, line in enumerate(lines))])
+    def box(x, y, width, height, title, *lines, ground="field", ink="ink", soft="soft"):
+        return "\n".join([field(x, y, width, height, ground), text(x + 18, y + 36, title, 23, ink, 800),
+                          *(text(x + 18, y + 63 + 25 * i, line, 18, soft) for i, line in enumerate(lines))])
 
     def arrow(*points):
         (x, y), (a, b) = points[-2:]
-        tip = f"M{a} {b}l-9 -5v10z" if a > x else f"M{a} {b}l-5 -9h10z"
-        return (f'<polyline points="{" ".join(f"{p},{q}" for p, q in points)}" fill="none" stroke="var(--soft)" stroke-width="1.5"/>'
-                f'<path d="{tip}" fill="var(--soft)"/>')
+        tip = f"M{a} {b}l-11 -7v14z" if a > x else f"M{a} {b}l-7 -11h14z"
+        way = " ".join(f"{p},{q}" for p, q in [*points[:-1], (a - 9, b)])
+        return f'<polyline points="{way}" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="{tip}" fill="var(--ink)"/>'
 
-    body = [box(20, 150, 150, 92, "PDF", "a paper"),
-            box(215, 60, 235, 118, "Printed words", "each letter and its", "place, from the PDF"),
-            box(215, 214, 235, 118, "Page picture", "a layout model finds", "tables and figures"),
-            box(500, 20, 330, 92, "Text", "copied, never retyped"),
-            box(500, 132, 330, 118, "Tables", "an AI reads the picture; every cell", "is compared with the words", main=True),
-            box(500, 270, 330, 118, "Figures, formulas, scans", "an AI reads them; compared where", "the PDF has text, and marked"),
-            box(880, 122, 300, 142, "One Markdown file", "contents, printed page numbers,", "what was verified, and what", "to doubt"),
-            arrow((170, 180), (192, 180), (192, 119), (215, 119)), arrow((170, 212), (192, 212), (192, 273), (215, 273)),
-            arrow((450, 100), (475, 100), (475, 66), (500, 66)), arrow((450, 150), (500, 150)),
-            arrow((450, 236), (500, 236)), arrow((450, 316), (500, 316)),
-            arrow((830, 66), (855, 66), (855, 152), (880, 152)), arrow((830, 191), (880, 191)), arrow((830, 330), (855, 330), (855, 236), (880, 236))]
-    picture("pipeline", 1200, 408, "How a paper is converted", "\n".join(body))
+    body = [box(20, 150, 140, 92, "PDF", "a paper"),
+            box(212, 60, 238, 122, "Printed words", "each letter and its", "place, from the PDF"),
+            box(212, 210, 238, 122, "Page picture", "a layout model finds", "tables and figures"),
+            box(502, 16, 326, 92, "Text", "copied, never retyped"),
+            box(502, 132, 326, 122, "Tables", "an AI reads the picture; every", "cell is compared with the words", ground=BUTTER, ink=BLACK, soft=BLACK),
+            box(502, 278, 326, 122, "Figures, formulas, scans", "an AI reads them; compared where", "the PDF has text, and marked"),
+            box(880, 118, 300, 150, "One Markdown file", "contents, printed page numbers,", "what was verified, and what", "to doubt",
+                ground=GREEN, ink="#ffffff", soft="#ffffff"),
+            arrow((160, 180), (186, 180), (186, 121), (212, 121)), arrow((160, 212), (186, 212), (186, 271), (212, 271)),
+            arrow((450, 96), (476, 96), (476, 62), (502, 62)), arrow((450, 157), (502, 157)),
+            arrow((450, 230), (502, 230)), arrow((450, 308), (502, 308)),
+            arrow((828, 62), (854, 62), (854, 152), (880, 152)), arrow((828, 193), (880, 193)), arrow((828, 339), (854, 339), (854, 234), (880, 234))]
+    picture("pipeline", 1200, 416, "How a paper is converted", "\n".join(body))
 
 
 if __name__ == "__main__":
-    for draw in (wordmark, check, tables, pipeline):
+    for draw in (wordmark, check, tables, work, pipeline):
         draw()

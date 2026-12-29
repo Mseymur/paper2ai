@@ -5,7 +5,7 @@ import itertools
 import pytest
 from PIL import Image
 
-from paper2ai import layout, readers
+from paper2ai import companies, keys, layout, readers, servers
 
 WIDTH, HEIGHT = 600, 800
 ALL_SPACES = ("/CIDInit /ProcSet findresource begin 12 dict begin begincmap 1 begincodespacerange <00> <FF> endcodespacerange "
@@ -45,6 +45,8 @@ def put(text, x, y, size=10, font="F1", extra=""):
 class FakeLayout:
     """Regions by page, given as (label, box)."""
 
+    at_once = 1          # the pages come in their order
+
     def __init__(self, *pages):
         self.pages = iter(pages)
 
@@ -74,6 +76,14 @@ class FakeReader(readers.Reader):
 @pytest.fixture(autouse=True)
 def own_cache(tmp_path, monkeypatch):
     monkeypatch.setenv("PAPER2AI_CACHE", str(tmp_path / "cache"))
+    monkeypatch.setenv("PAPER2AI_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(servers, "PATIENCE", (0, 0, 0))
+    kept = {}                                                    # never the key store of this computer
+    monkeypatch.setattr(keys.keyring, "get_password", lambda service, name: kept.get(name))
+    monkeypatch.setattr(keys.keyring, "set_password", lambda service, name, key: kept.update({name: key}))
+    monkeypatch.setattr(keys.keyring, "delete_password", lambda service, name: kept.pop(name, None))
+    for company in companies.COMPANIES.values():
+        monkeypatch.delenv(company.variable, raising=False)
 
 
 @pytest.fixture

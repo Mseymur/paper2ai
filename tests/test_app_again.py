@@ -1,9 +1,11 @@
 """A second run of a paper: found by a review on 23 Dec 2026."""
 import threading
+import time
 
 import pytest
 
 from paper2ai import app, apps, cli, readers
+from paper2ai.pdf import PdfError
 
 
 @pytest.fixture
@@ -27,14 +29,23 @@ def test_a_first_run_that_is_cancelled_is_cancelled(jobs):
     assert jobs.jobs[key]["state"] == "cancelled"
 
 
+def test_only_a_run_that_ended_badly_can_be_forgotten(jobs):
+    key = jobs.add("a.pdf", b"%PDF", "none", "", False)
+    jobs.forget(key)
+    assert key in jobs.jobs
+    jobs.cancel(key)
+    jobs.forget(key)
+    assert jobs.show() == []
+
+
 def test_the_log_of_a_failed_run_does_not_send_the_next_run_elsewhere(tmp_path):
     files = tmp_path / "files/paper"
     files.mkdir(parents=True)
     (files / "log.md").touch()
     (files / "log.jsonl").touch()
-    assert cli._is_free("paper", tmp_path, "paper.pdf")
+    assert cli.is_free("paper", tmp_path, "paper.pdf")
     (files / "notes.txt").touch()
-    assert not cli._is_free("paper", tmp_path, "paper.pdf")
+    assert not cli.is_free("paper", tmp_path, "paper.pdf")
 
 
 def test_an_effort_can_never_be_an_option_of_the_app(tmp_path):
@@ -46,3 +57,25 @@ def test_signing_in_to_an_app_that_was_removed_says_so(monkeypatch):
     monkeypatch.setattr(apps.Claude, "find", classmethod(lambda cls: None))
     with pytest.raises(readers.ReaderError, match="not installed"):
         apps.Claude.sign_in()
+
+
+def test_papers_behind_a_forgotten_one_are_still_read(tmp_path, monkeypatch):
+    begun, go_on = threading.Event(), threading.Event()
+
+    def convert(*_, **__):
+        begun.set()
+        go_on.wait(5)
+        raise PdfError("cannot be read")
+    monkeypatch.setattr(app, "convert", convert)
+    monkeypatch.setattr(app, "Layout", lambda: None)
+    jobs = app.Jobs(tmp_path)
+    keys = [jobs.add(f"{name}.pdf", b"%PDF", "none", "", False) for name in "abc"]
+    assert begun.wait(5)
+    jobs.cancel(keys[1])
+    jobs.forget(keys[1])
+    go_on.set()
+    for _ in range(200):
+        if [job["state"] for job in jobs.show()] == ["failed", "failed"]:
+            return
+        time.sleep(0.02)
+    raise AssertionError("the paper behind it was never read")

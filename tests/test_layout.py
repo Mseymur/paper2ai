@@ -26,6 +26,32 @@ def test_doubles_and_parts_of_figures_are_dropped():
     assert [(r.label, r.order) for r in found] == [("text", 0), ("image", 1)]
 
 
+def labels_and_tops(found):
+    return [(r.label, r.box[1]) for r in layout.with_split_votes(found)]
+
+
+def test_a_figure_with_split_votes_is_kept_whole():
+    """Every vote alone is under the limit: whole or in parts, a chart or an image."""
+    votes = [region("chart", (0, 0, 100, 100), 0.44), region("image", (0, 1, 100, 100), 0.21), region("chart", (0, 0, 48, 100), 0.4),
+             region("image", (0, 0, 48, 100), 0.3)]
+    assert labels_and_tops(votes) == [("chart", 0)]
+    assert labels_and_tops([region("chart", (0, 0, 100, 100), 0.44), region("chart", (0, 0, 48, 100), 0.4)]) == []
+
+
+def test_split_votes_only_fill_what_is_empty():
+    sure = region("chart", (0, 0, 100, 100), 0.9)
+    parts = [region("chart", (0, 0, 60, 90), 0.4), region("image", (0, 0, 60, 90), 0.4)]
+    assert labels_and_tops([sure, *parts]) == [("chart", 0)]
+    beside = [region("chart", (110, 0, 200, 100), 0.4), region("image", (110, 0, 200, 100), 0.3)]
+    assert labels_and_tops([sure, *beside]) == [("chart", 0), ("chart", 0)]
+
+
+def test_split_votes_never_swallow_running_text():
+    votes = [region("chart", (0, 0, 100, 100), 0.4), region("image", (0, 0, 100, 100), 0.3), region("text", (0, 50, 100, 90), 0.9)]
+    assert labels_and_tops(votes) == [("text", 50)]
+    assert labels_and_tops([*votes[:2], region("text", (0, 50, 100, 90), 0.4)]) == []
+
+
 def test_a_formula_inside_a_formula_is_not_said_twice():
     found = layout.tidy([region("display_formula", (0, 0, 100, 40), 0.7, 0), region("display_formula", (10, 2, 90, 20), 0.9, 1),
                          region("display_formula", (0, 50, 100, 70), 0.9, 2), region("formula_number", (90, 55, 99, 65), 0.9, 3)])

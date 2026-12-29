@@ -15,6 +15,10 @@ MODEL_URL = "https://huggingface.co/PaddlePaddle/PP-DocLayoutV4_onnx/resolve/beb
 MODEL_SHA256 = "47e158c877ba082674a00463e01a52aa84917f3ba5a2c77731688c85eb4b6e75"
 SIDE = 800               # the network's fixed input size
 MIN_SCORE = 0.5          # the model's own published threshold
+FAINT = 0.1              # a vote below this says nothing
+FILLED = 0.5             # of a box: what already stands in a found table or figure is not found again
+PROSE = 0.2              # of a box: with more running text in it, it is no figure
+PROSE_VOTE = 0.3         # and here a fair guess is enough
 SAME = 0.7               # boxes overlapping this much are one region found under two labels
 INSIDE = 0.8             # a box this far inside a table or figure is part of it
 RENDER_DPI = 108
@@ -24,6 +28,7 @@ LABELS = ("abstract algorithm aside_text chart content display_formula doc_title
           "footnote formula_number header header_image image inline_formula number paragraph_title reference "
           "reference_content seal table text vertical_text vision_footnote").split()
 VISUAL = {"table", "chart", "image"}
+RUNNING = {"abstract", "text", "reference", "reference_content"}
 
 
 @dataclass(frozen=True)
@@ -69,6 +74,9 @@ def model_path():
 
 
 class Layout:
+    at_once = 4              # pages at the same time: half the time of one after the other. More cores for each page would
+    #                          be as fast, but change the last digits of what the model says
+
     def __init__(self):
         import onnxruntime
         options = onnxruntime.SessionOptions()
@@ -83,17 +91,18 @@ class Layout:
         found, _, queries, precedence, successor, _ = self._session.run(None, {
             "image": pixels, "im_shape": np.array([[SIDE, SIDE]], np.float32),
             "scale_factor": np.array([[SIDE / height, SIDE / width]], np.float32)})
-        keep = np.flatnonzero(found[:, 1] > MIN_SCORE)
-        if not len(keep):
-            return []
-        ranks = reading_ranks(queries[0][keep], precedence[0], successor[0])
-        regions = []
-        for index, rank in zip(keep, ranks):
+        votes = []
+        for index in np.flatnonzero(found[:, 1] > FAINT):
             label, score, *corners = found[index].tolist()
             xs, ys = corners[::2], corners[1::2]
             box = (max(0.0, min(xs)), max(0.0, min(ys)), min(width, max(xs)), min(height, max(ys)))
             if box[2] > box[0] and box[3] > box[1]:
-                regions.append(Region(LABELS[int(label)], box, score, int(rank)))
+                votes.append(Region(LABELS[int(label)], box, score, int(index)))
+        regions = with_split_votes(votes)
+        if not regions:
+            return []
+        ranks = reading_ranks(queries[0][[r.order for r in regions]], precedence[0], successor[0])
+        regions = [replace(r, order=int(rank)) for r, rank in zip(regions, ranks)]
         return tidy(regions)
 
 
@@ -150,13 +159,34 @@ def overlap(a, b):
     return area((max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])))
 
 
+def _is_same(a, b):
+    shared = overlap(a.box, b.box)
+    return shared > SAME * (area(a.box) + area(b.box) - shared)
+
+
+def with_split_votes(votes):
+    """What the model is sure of, and the tables and figures it is only unsure how to name: it calls one place a chart and an
+    image, whole and in parts, each under its limit. The votes for one place are added up. The largest comes first, so a
+    figure is kept whole, and only where nothing was found."""
+    kept = [v for v in votes if v.score > MIN_SCORE]
+    prose = [v for v in votes if v.label in RUNNING and v.score > PROSE_VOTE]
+    faint = [v for v in votes if v.score <= MIN_SCORE and v.label in VISUAL]
+    for vote in sorted(faint, key=lambda v: -area(v.box)):
+        best = {}
+        for other in (v for v in votes if v.label in VISUAL and _is_same(v, vote)):
+            best[other.label] = max(other.score, best.get(other.label, 0))
+        filled = sum(overlap(vote.box, k.box) for k in kept if k.label in VISUAL)
+        text = sum(overlap(vote.box, k.box) for k in prose)
+        if sum(best.values()) > MIN_SCORE and filled < FILLED * area(vote.box) and text < PROSE * area(vote.box):
+            kept.append(replace(vote, label=max(best, key=best.get)))
+    return kept
+
+
 def tidy(regions):
     """Drop doubles and the parts of tables, figures and formulas, and number what is left in reading order."""
     kept = []
     for region in sorted((r for r in regions if r.label != "inline_formula"), key=lambda r: -r.score):
-        same = any(overlap(region.box, k.box) > SAME * (area(region.box) + area(k.box) - overlap(region.box, k.box))
-                   for k in kept)
-        if not same:
+        if not any(_is_same(region, k) for k in kept):
             kept.append(region)
     outer = [r for r in kept if r.label in VISUAL or r.label == "display_formula"]
     kept = [r for r in kept if r.label == "formula_number" or not any(

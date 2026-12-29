@@ -2,26 +2,34 @@
 import math
 import re
 from dataclasses import dataclass, replace
+from itertools import pairwise
 
 from .check import DASHES, normal
 from .layout import VISUAL, area, overlap
-from .text import LONE_LABEL, defused
+from .text import LONE_LABEL, defused, lines
 
 CAPTION_REACH = 0.15     # of the page height: a caption further away belongs to something else
 WRONG_KIND = 0.06        # a caption that begins with "Table" seldom belongs to a figure
+WRONG_COLUMN = 0.2       # nor does one beside it that has its own picture
 WRONG_SIDE = 0.03        # captions usually stand above tables and below figures
 TOUCH = 0.03             # of the page height: panels, legends and titles this close to a figure are part of it
 NEXT = 0.06              # of the page height: a caption this close stands at a picture
+AT_CAPTION = 0.015       # of the page height: nothing stands between the caption and what it names
+COLUMN_GAP = 2           # letter sizes between two headings
 LEVEL = 4                # points: two halves of a caption start on the same line
 LEGEND = 80              # characters: a longer line is running text, not a legend
+LEGEND_HEIGHT = 0.05     # of the page height: a drawn line of text, not a paragraph
+LINES = {"text", "vision_footnote", "number", "footnote"}
 LOGO = 0.01              # of the page area: smaller pictures without a caption are logos and icons
 MORE = r"(?:(?:suppl|extended|online|append)[^\W\d]*\.?\s+(?:data\s+)?)?"           # "Extended Data Table 1"
 FIGURES = "fig|abb|chart|scheme|рис|图"
-NAMED = re.compile(rf"{MORE}(?:tab|{FIGURES}|algorithm|listing)[^\W\d]*\.?\s*(?:[A-Z]?\.?\d|[IVX]+\b)",
-                   re.I)                                                               # "Fig. 3", "TABLE IV"
+NAMED = re.compile(rf"{MORE}(?:tab|{FIGURES}|algorithm|listing)[^\W\d]*\.?\s*(?:[A-Z]?\.?\d|S?[IVX]+\b)",
+                   re.I)                                                               # "Fig. 3", "TABLE IV", "TABLE SII"
 TITLE = re.compile(r"(?:tab|fig|abb)[^\W\d]*\.?\s*[A-Z]?\.?\d+[.:|]\s", re.I)          # "Table 2. ", not "Table 2 shows"
 TABLE_WORD = re.compile(rf"{MORE}tab", re.I)
 FIGURE_WORD = re.compile(rf"{MORE}(?:{FIGURES})", re.I)
+OWN_CAPTION = re.compile(rf"{MORE}tab[^\W\d]*\.?\s*(?:[A-Z]?\.?\d+|S?[IVX]+)\s*(?:[.:|]|$)", re.I)      # not "Table 2 gives"
+OWN_FIGURE = re.compile(rf"{MORE}(?:{FIGURES})[^\W\d]*\.?\s*(?:[A-Z]?\.?\d+|S?[IVX]+)\s*(?:[.:|]|$)", re.I)
 NUMBERS = re.compile(r"[-−–]?\d[\d.,]*")
 NEGATIVE = re.compile(r"-\s*(\d[\d.,]*)")
 RANGE = re.compile(r"\d\s*-\s*\d")
@@ -41,6 +49,7 @@ def group(regions, texts, width, height):
     titles = [r for r in regions if r.label == "figure_title" or (r.label not in VISUAL and TITLE.match(texts[r.order]))]
     captions = [c for c in titles if texts[c.order]] or titles                          # a scan has no texts at all
     mains = [c for c in captions if NAMED.match(texts[c.order])] or captions
+    regions = _with_drawn_legends(regions, texts, mains, height)
     panels = [c for c in titles if c not in mains]
     sides = {kind: _side(kind, regions, mains, height) for kind in ("table", "figure")}
     owned = {}
@@ -50,7 +59,8 @@ def group(regions, texts, width, height):
         def reach(caption, region=region, kind=kind, side=side):
             says = _kind_of(texts[caption.order])
             return _distance(region, caption, height) + (WRONG_KIND if says and says != kind else 0) \
-                + (WRONG_SIDE if _is_above(caption, region) != side else 0)
+                + (WRONG_SIDE if _is_above(caption, region) != side else 0) \
+                + (WRONG_COLUMN if _is_next_column(caption, region, mains, regions, height) else 0)
 
         near = min((c for c in mains if not (c.order in taken and _is_above(c, region) != side)), key=reach, default=None)
         if near is not None and reach(near) > CAPTION_REACH:
@@ -66,6 +76,52 @@ def group(regions, texts, width, height):
         elif caption or area(_around(members)) > LOGO * width * height:
             visuals.append(Visual(kind, _around(members), caption, tuple(members)))
     return visuals
+
+
+def _with_drawn_legends(regions, texts, captions, height):
+    """A legend that is part of a drawing looks like a table or a line of text. Without a word in the PDF and without a
+    table's caption, what touches a figure is part of it."""
+    drawn = [r for r in regions if r.label in VISUAL - {"table"}]
+    tables = [c for c in captions if _kind_of(texts[c.order]) == "table"]
+
+    def is_legend(r):
+        is_line = r.label in LINES and r.box[3] - r.box[1] < LEGEND_HEIGHT * height
+        return (is_line or r.label == "table" and all(_distance(r, c, height) > NEXT for c in tables)) \
+            and not texts[r.order] and any(_gap(r.box, d.box) < TOUCH * height for d in drawn)
+
+    return [replace(r, label="image") if is_legend(r) else r for r in regions]
+
+
+def with_hidden_tables(regions, texts, words, height):
+    """A table of sentences is taken for program code by the layout model. What stands right at the caption of a table, and has
+    headings set apart in its first line, is one."""
+    captions = [r for r in regions if r.label == "figure_title" and OWN_CAPTION.match(texts[r.order])]
+    return [replace(r, label="table") if r.label == "algorithm" and _has_columns(words[r.order])
+            and any(_distance(r, c, height) < AT_CAPTION for c in captions) else r for r in regions]
+
+
+def _has_columns(words):
+    first = next(iter(lines(words)), [])
+    return any(b.box[0] - a.box[2] > COLUMN_GAP * a.size for a, b in pairwise(first))
+
+
+def alone(regions, texts, groups, height):
+    """Captions of tables and figures that stand alone: no table, picture, code or formula is near that could be meant."""
+    seen = {g.caption.order for g in groups if g.caption}
+    things = [r for r in regions if r.label in VISUAL | {"algorithm", "display_formula"}]
+    return [c for c in regions if c.label == "figure_title" and c.order not in seen
+            and (OWN_CAPTION.match(texts[c.order]) or OWN_FIGURE.match(texts[c.order]))
+            and all(_distance(r, c, height) > NEXT for r in things)]
+
+
+def _is_next_column(caption, region, captions, regions, height):
+    """Whether the caption stands in the column beside, at a picture of its own there, while this column has a caption too."""
+    return not _share_column(caption, region) and any(_share_column(c, region) for c in captions) \
+        and any(r.label in VISUAL and _share_column(r, caption) and _distance(r, caption, height) < NEXT for r in regions)
+
+
+def _share_column(a, b):
+    return min(a.box[2], b.box[2]) > max(a.box[0], b.box[0])
 
 
 def _with_panel_captions(caption, members, panels, height):

@@ -1,7 +1,7 @@
 """Which caption goes with which picture."""
 import pytest
 
-from paper2ai import figures
+from paper2ai import figures, pdf
 from paper2ai.figures import group, join_captions
 from paper2ai.layout import Region
 
@@ -72,6 +72,52 @@ def test_rows_of_panels_become_one_figure_and_an_empty_caption_is_none():
     assert found(("image", 50, 200, ""), ("image", 330, 500, ""), ("figure_title", 505, 525, "Fig. 1.")) == [(1, ""), (1, "Fig. 1.")]
 
 
+def test_a_drawn_legend_is_part_of_its_figure_but_a_table_with_words_is_not():
+    parts = [("image", 50, 200, ""), ("table", 206, 230, ""), ("figure_title", 240, 260, "Fig. 1. One.")]
+    assert found(*parts) == [(2, "Fig. 1. One.")]
+    assert len(found(parts[0], ("table", 206, 230, "a b c"), parts[2])) == 2
+    assert found(parts[0], ("vision_footnote", 206, 218, ""), parts[2]) == [(2, "Fig. 1. One.")]
+    assert found(parts[0], ("vision_footnote", 206, 218, "Source: us"), parts[2]) == [(1, "Fig. 1. One.")]
+    assert len(found(parts[0], ("figure_title", 201, 205, "Table 1. Two."), parts[1])) == 2
+
+
+def test_a_picture_belongs_to_the_caption_of_its_own_column():
+    assert found(("image", 50, 160, "", 50, 290), ("figure_title", 170, 290, "FIG. 1. One.", 50, 290), ("chart", 50, 160, "", 310, 550),
+                 ("chart", 168, 288, "", 310, 550), ("figure_title", 304, 500, "FIG. 2. Two.", 310, 550)) == [(1, "FIG. 1. One."), (2, "FIG. 2. Two.")]
+
+
 def test_a_loose_panel_goes_to_the_nearest_figure():
     assert found(("image", 50, 200, ""), ("figure_title", 205, 215, "Fig. 8. One."), ("image", 240, 400, "", 50, 290),
                  ("image", 240, 400, "", 300, 550), ("figure_title", 405, 425, "Fig. 9. Two.", 50, 290))[1] == (2, "Fig. 9. Two.")
+
+
+# ---- Tables that the layout model does not see ----
+
+def _row(y, *starts):
+    return [pdf.Word("word", (x, y, x + 30, y + 10), 10, 0, False, False, False) for x in starts]
+
+
+def _hidden(caption, first_line):
+    regions = [Region("figure_title", (0, 100, 300, 110), 0.9, 0), Region("algorithm", (0, 112, 300, 300), 0.9, 1)]
+    words = {0: [], 1: [*first_line, *_row(140, 0, 33, 66)]}
+    return [r.label for r in figures.with_hidden_tables(regions, {0: caption, 1: "text"}, words, 1000)]
+
+
+def test_a_table_of_sentences_taken_for_code_is_a_table():
+    assert _hidden("TABLE SII. Profiles used in the calculations.", _row(115, 0, 100, 220)) == ["figure_title", "table"]
+
+
+@pytest.mark.parametrize(("caption", "first_line"), [
+    ("Table 5: Response of the model", _row(115, 0, 33, 66)),              # one column of text
+    ("Algorithm 1: Search", _row(115, 0, 100, 220)),
+    ("Table 2 gives the steps", _row(115, 0, 100, 220))])                  # a sentence, not a caption
+def test_code_stays_code(caption, first_line):
+    assert _hidden(caption, first_line) == ["figure_title", "algorithm"]
+
+
+@pytest.mark.parametrize(("label", "y", "is_lost"), [("text", 112, True), ("table", 112, False), ("image", 112, False), ("table", 500, True)])
+def test_a_caption_without_its_table_is_noticed(label, y, is_lost):
+    regions = [Region("figure_title", (0, 100, 300, 110), 0.9, 0), Region(label, (0, y, 300, y + 90), 0.9, 1)]
+    for caption in ("Table 7. Loss weights.", "Fig. 7. Loss."):
+        assert bool(figures.alone(regions, {0: caption, 1: "x"}, [], 1000)) == is_lost
+    assert not figures.alone(regions, {0: "Figure 7 shows the loss", 1: "x"}, [], 1000)

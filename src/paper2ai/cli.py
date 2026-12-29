@@ -1,22 +1,26 @@
 """The `paper2ai` command."""
 import argparse
 import json
+import os
 import re
 import sys
 import time
 import unicodedata
+from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
-from . import __version__, overview, readers
+from . import __version__, commands, index, library, overview, readers, together
 from .convert import convert, files_of, fingerprint, save
 from .layout import Layout, is_model_here
 from .log import Log
-from .pdf import PdfError
+from .pdf import PdfError, page_count
 
 SENT = ("Pictures of tables, figures, formulas, scanned pages and paragraphs with unknown symbols go to {}, with their text. "
         "With a figure go the title, the abstract and the sentences about it.")
 
 
+PAPERS_AT_ONCE = max(1, min(3, (os.cpu_count() or 1) // 4))      # each takes about 3 GB with the AI apps it starts
 LOCAL_STEPS = ("For a model of your own, install Ollama (https://ollama.com/download), run `ollama pull qwen3-vl:8b` (6 GB), "
                "then this command again")
 
@@ -25,19 +29,30 @@ def _parser():
     parser = argparse.ArgumentParser(
         prog="paper2ai", description="Turn academic papers (PDF) into files an AI can read instead of the PDF.",
         epilog="`paper2ai app` opens a page in your browser instead. `paper2ai models` lists the AIs you can use and what "
-               "each still needs.")
+               "each still needs. `paper2ai papers` lists the papers converted so far, with their files.")
     parser.add_argument("papers", nargs="+", metavar="PDF",
-                        help="PDF files, or folders with PDF files; or the word `app` or `models`")
+                        help="PDF files, or folders with PDF files; or the word `app`, `models` or `papers`")
     parser.add_argument("-o", "--output", default="converted", help="folder for the results (default: %(default)s)")
-    parser.add_argument("--reader", default="auto", choices=["auto", *readers.APPS, "none"],
-                        help="the AI that reads tables, figures and formulas; auto takes the first one installed, none sends "
-                             "nothing anywhere (default: %(default)s)")
+    parser.add_argument("--reader", default="auto", choices=["auto", *readers.APPS, *readers.COMPANIES, "none"],
+                        help="the AI that reads tables, figures and formulas; auto takes the first app installed, those with "
+                             "-key are paid with your API key, none sends nothing anywhere (default: %(default)s)")
     parser.add_argument("--server", default="", metavar="URL",
                         help="use an OpenAI-style server instead, such as http://localhost:11434/v1 for Ollama")
     parser.add_argument("--model", default="", help="another model, by its name in `paper2ai models`; needed with --server")
+    parser.add_argument("--first", default="", metavar="MODEL",
+                        help="a cheaper model of the same AI that reads first, such as claude-haiku-5-5:low; the one of "
+                             "--model is then asked only where the check finds a problem")
+    parser.add_argument("--together", type=int, default=0, metavar="N",
+                        help=f"papers converted at the same time (default: {PAPERS_AT_ONCE}, or 1 with a key or a server); 1 is "
+                             "quieter")
+    parser.add_argument("--search", action="store_true",
+                        help="let an AI search these papers instead of reading whole files, which saves tokens; it must be one "
+                             "that can run commands on this computer. `paper2ai index FOLDER --off` turns it off")
     parser.add_argument("--no-figures", action="store_true", help="keep figures as images only, without an AI reading them")
     parser.add_argument("--log", action="store_true",
                         help="also write a detailed history of every step (log.md), to find out where something went wrong")
+    parser.add_argument("--unlisted", action="store_true",
+                        help="do not list the results on the page of `paper2ai app` and in `paper2ai papers`")
     parser.add_argument("--port", type=int, default=8765, help="port for `paper2ai app` (default: %(default)s)")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return parser
@@ -52,6 +67,10 @@ def _list_models():
             print(f"  Get it at {offer['page']}")
         elif offer["state"] == readers.SIGNED_OUT:
             print(f"  Sign in with: {offer['command']}")
+        elif offer["state"] == readers.NO_KEY:
+            print(f"  Add a key on the page of `paper2ai app`, or set {offer['variable']}; get one at {offer['page']}")
+        elif offer.get("why"):
+            print(f"  {offer['why']}")
         way = f"--server {offer['id']}" if offer["id"].startswith("http") else f"--reader {offer['id']}"
         for model in offer["models"]:
             mark = "  (recommended)" if model["id"] == offer["recommended"] else ""
@@ -60,6 +79,18 @@ def _list_models():
             print(f"  {offer['blind']} more cannot see pictures")
     if not any(offer["id"].startswith("http") for offer in found):
         print(f"On this computer: nothing is running\n  {LOCAL_STEPS}")
+
+
+def _list_papers():
+    """The papers converted so far, by folder, so that nobody and no AI converts one twice."""
+    groups = [group for group in library.groups() if group["papers"]]
+    if not groups:
+        print("No papers yet. Convert some with: paper2ai PDF-OR-FOLDER -o RESULTS")
+    for group in groups:
+        folder = library.folder_of(group["id"]) or library.unsaved()
+        print(folder if group["is_saved"] else f"{folder}  (no folder chosen yet on the page)")
+        for paper in group["papers"]:
+            print(f"  {paper['name']}.md  {paper['title']}")
 
 
 def find_papers(names):
@@ -91,21 +122,23 @@ def names_for(papers, output):
         # a file called "...pdf" must not lead to the folder above; "ü" can be written as one sign or as two
         stem = plain_name(re.sub(r"\.pdf$", "", paper.name, flags=re.I)) or "paper"
         name, n = stem, 2
-        while name.casefold() in taken or not _is_free(name, output, paper):
+        while name.casefold() in taken or not is_free(name, output, paper):
             name, n = f"{stem} ({n})", n + 1
         taken.add(name.casefold())
         names.append(name)
     return names
 
 
-def _is_free(name, output, paper):
-    """True for a new name, one with nothing but the log of a failed run, and the one of this same paper."""
+def is_free(name, output, paper):
+    """True for a new name, one with nothing but the log of a failed run, and the one of this same paper. `paper` is the PDF, or
+    its fingerprint."""
     files = files_of(name, output)
     if not (Path(output) / f"{name}.md").exists() and (
             not files.exists() or files.is_dir() and {p.name for p in files.iterdir()} <= {"log.md", "log.jsonl", ".DS_Store"}):
         return True
     try:
-        return json.loads((files / "report.json").read_text("utf-8"))["sha256"] == fingerprint(paper)
+        same = json.loads((files / "report.json").read_text("utf-8"))["sha256"]
+        return same == paper or same == fingerprint(paper)
     except (OSError, ValueError, KeyError, TypeError):
         return False
 
@@ -132,45 +165,146 @@ def _show_progress(done, total, message):
         print(f"\r\033[K  {100 * done // max(total, 1):3}%  {message}", end="", file=sys.stderr, flush=True)
 
 
-def _convert_all(papers, names, reader, layout, options):
-    failed = 0
-    for paper, name in zip(papers, names):
-        start, history = time.monotonic(), Log() if options.log else None
-        try:
-            result = convert(paper, reader, layout, _show_progress, history=history, figures=not options.no_figures)
-            target = save(result, options.output, name)
-        except Exception as error:                        # one bad paper must not stop the others
-            if getattr(error, "stop", False):
-                raise
-            why = error if isinstance(error, (PdfError, OSError, readers.ReaderError)) else f"{type(error).__name__}: {error}"
-            print(f"\r\033[K{paper.name}: {why}" if sys.stderr.isatty() else f"{paper.name}: {why}", file=sys.stderr)
-            failed += 1
-            continue
-        finally:
-            if history:
-                history.save(files_of(name, options.output))
+def _convert_all(papers, names, reader, options):
+    """How many failed. Those that are finished are listed also when the run has to stop."""
+    saved = []
+    try:
+        _convert_each(papers, names, reader, options, saved)
+    finally:
+        if saved:
+            _list_saved(saved, options)
+    return len(papers) - len(saved)
+
+
+def _list_saved(names, options):
+    try:
+        if options.search:
+            index.turn_on(options.output)
+        elif index.is_on(options.output) or index.is_wanted(options.output):
+            index.sync(options.output)
+        if listed := overview.write(options.output):
+            print(f"{listed}  (all papers in this folder, for the AI to choose from)")
+    except OSError as error:
+        print(f"{overview.NAME} could not be written: {error.strerror or error}", file=sys.stderr)
+    try:
+        if not options.unlisted:
+            library.note(options.output, names)
+    except OSError as error:
+        print(f"The papers are saved, but not listed for `paper2ai papers`: {error.strerror or error}", file=sys.stderr)
+
+
+def _convert_each(papers, names, reader, options, saved):
+    """Convert all papers, and add the name of each finished one to `saved`."""
+    several = min(options.together or _at_once(reader), len(papers))
+    pairs = list(zip(papers, names))
+    done = together.run(_one, partial(_tools, Layout, options, several), _long_first(pairs), several) if several > 1 \
+        else _one_by_one(pairs, reader, options)
+    for count, ((paper, name), outcome) in enumerate(done, 1):
         if sys.stderr.isatty():
             print("\r\033[K", end="", file=sys.stderr)
-        print(f"{target}  ({result.report['pages']} pages, {time.monotonic() - start:.0f} s)")
-        lines = summary(result.report)
-        for line in lines:
-            print(f"  {line}")
-        if len(lines) > 1 and not history:
-            print("  To see how these came about, run it again with --log. The AI's answers are kept, so it asks nothing new.")
-    return failed
+        if isinstance(outcome, Exception):                # one bad paper must not stop the others
+            is_known = isinstance(outcome, (PdfError, OSError, readers.ReaderError))
+            print(f"{paper.name}: {outcome if is_known else f'{type(outcome).__name__}: {outcome}'}", file=sys.stderr)
+        else:
+            saved.append(name)
+            _tell(*outcome, options.log)
+        if several > 1:
+            _show_progress(count, len(papers), f"{count} of {len(papers)} papers")
+    saved.sort(key=names.index)
+
+
+def _long_first(pairs):
+    """So that no long paper is left to run alone at the end."""
+    return sorted(pairs, key=lambda pair: -page_count(pair[0]))
+
+
+def _at_once(reader):
+    """How many papers. A model on this computer, or an account paid by key, gets no more requests than one paper makes."""
+    return PAPERS_AT_ONCE if reader is None or reader.name in readers.APPS else 1
+
+
+@dataclass(frozen=True)
+class _Tools:
+    reader: object
+    first: object
+    layout: object
+    options: object
+    progress: object = None
+
+    def cancel(self):
+        if self.reader:
+            self.reader.cancel.set()
+
+
+def _tools(make_layout, options, several):
+    """What one of several processes converts with."""
+    reader, layout = readers.choose(options.reader, options.model, options.server), make_layout()
+    layout.at_once = max(1, layout.at_once // several)
+    return _Tools(reader, readers.beside(reader, options.first) if reader and options.first else None, layout, options)
+
+
+def _one_by_one(pairs, reader, options):
+    first = readers.beside(reader, options.first) if reader and options.first else None
+    tools = _Tools(reader, first, Layout(), options, _show_progress)
+    for pair in pairs:
+        try:
+            outcome = _one(tools, *pair)
+        except Exception as error:
+            if getattr(error, "stop", False):
+                raise
+            outcome = error
+        yield pair, outcome
+
+
+def _one(tools, paper, name):
+    """Convert and save one paper: (its file, its report, seconds)."""
+    start, options = time.monotonic(), tools.options
+    history = Log() if options.log else None
+    try:
+        result = convert(paper, tools.reader, tools.layout, tools.progress, history=history, figures=not options.no_figures,
+                         first=tools.first)
+        return save(result, options.output, name), result.report, time.monotonic() - start
+    finally:
+        if history:
+            history.save(files_of(name, options.output))
+
+
+def _tell(target, report, seconds, has_log):
+    print(f"{target}  ({report['pages']} pages, {seconds:.0f} s)")
+    lines = summary(report)
+    for line in lines:
+        print(f"  {line}")
+    if len(lines) > 1 and not has_log:
+        print("  To see how these came about, run it again with --log. The AI's answers are kept, so it asks nothing new.")
+
+
+def _tell_reader(reader, server):
+    """Who reads, and what leaves this computer."""
+    if reader is None:
+        print("No AI: text is exact, tables are lined up as printed, figures stay images.", file=sys.stderr)
+    else:
+        print(f"Read by {reader.name} {reader.model}".rstrip() + ".", file=sys.stderr)
+        print(SENT.format(getattr(reader, "company", server)), file=sys.stderr)
+
+
+LISTS = {"models": _list_models, "papers": _list_papers}
 
 
 def main(arguments=None):
-    options = _parser().parse_args(arguments)
+    given = sys.argv[1:] if arguments is None else list(arguments)
+    options = None if given and given[0] in commands.HANDLERS and not Path(given[0]).exists() else _parser().parse_args(given)
     try:
+        if options is None:
+            return commands.dispatch(given[0], given[1:])
         if options.papers[0] == "app" and not Path("app").exists():
             if len(options.papers) > 1:
                 raise PdfError("`paper2ai app` takes no files; drop them on the page it opens")
             from .app import serve
             serve(options.port)
             return 0
-        if options.papers == ["models"] and not Path("models").exists():
-            _list_models()
+        (word, *others) = options.papers
+        if word in LISTS and not others and not Path(word).exists():
+            LISTS[word]()
             return 0
         papers = find_papers(options.papers)
         if not papers:
@@ -180,16 +314,13 @@ def main(arguments=None):
         reader = readers.choose(options.reader, options.model, options.server)
         if isinstance(reader, readers.Server):
             reader.check()
-        if reader is None:
-            print("No AI: text is exact, tables are lined up as printed, figures stay images.", file=sys.stderr)
-        else:
-            print(f"Read by {reader.name} {reader.model}".rstrip() + ".", file=sys.stderr)
-            print(SENT.format(getattr(reader, "company", options.server)), file=sys.stderr)
+        _tell_reader(reader, options.server)
+        if options.first and reader:
+            print(f"{options.first} reads first.", file=sys.stderr)
         if not is_model_here():
             print("First run: downloading the page-layout model (137 MB).", file=sys.stderr)
-        failed = _convert_all(papers, names_for(papers, options.output), reader, Layout(), options)
-        if failed < len(papers) and (listed := overview.write(options.output)):
-            print(f"{listed}  (all papers in this folder, for the AI to choose from)")
+        names = names_for(papers, options.output)
+        failed = _convert_all(papers, names, reader, options)
     except (PdfError, readers.ReaderError, OSError, RuntimeError) as error:
         print(f"paper2ai: {error}", file=sys.stderr)
         return 2

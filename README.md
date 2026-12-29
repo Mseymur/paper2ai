@@ -2,22 +2,24 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.svg">
-  <img src="docs/images/wordmark-light.svg" alt="paper2ai" height="64">
+  <img src="docs/images/wordmark-light.svg" alt="paper2ai" height="52">
 </picture>
 
 **Turn academic papers into files your AI can read, search and cite.**
 
-[What it is for](#what-it-is-for) · [Quick start](#quick-start) · [Results](#results) · [User guide](docs/USAGE.md) · [Paper](docs/paper/paper.pdf)
+[What it is for](#what-it-is-for) · [Quick start](#quick-start) · [Results](#results) · [User guide](docs/USAGE.md) · [For AI agents](docs/FOR-AI-AGENTS.md) · [Paper](docs/paper/paper.pdf)
 
-![Licence: MIT](https://img.shields.io/badge/licence-MIT-257de0) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-257de0)
+![Licence: MIT](https://img.shields.io/badge/licence-MIT-00573f) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-00573f)
 
 </div>
 
 <picture>
-  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/hero-phone-dark.svg">
-  <source media="(max-width: 640px)" srcset="docs/images/hero-phone-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.svg">
-  <img src="docs/images/hero-light.svg" alt="Two pages of a real paper, with a table, two columns of text and a chart. Their words become lines of a file that an AI reads, with the printed page numbers. The AI answers a question from it and names pages 2124 and 2125">
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/hero-phone-dark.svg">
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 640px)" srcset="docs/images/hero-phone-light.svg">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/images/hero-dark.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/hero-light.svg">
+  <source media="(max-width: 640px)" srcset="docs/images/film-phone.svg">
+  <img src="docs/images/film.svg" alt="A film about two pages of a real paper. Its text is copied word by word. The AI reads 27 in a table where the PDF says 22, reads again, and the 22 is verified. A chart becomes numbers. An AI answers a question from the file and names page 2124, and the page shows the sentence">
 </picture>
 
 A PDF is made for printing. An AI that gets one loses columns, tables and charts, or has to look at every page again for each question.
@@ -27,9 +29,10 @@ paper2ai converts a paper once into a Markdown file made for AIs:
 - **Tables** are read by an AI, then compared cell by cell with the words the PDF stores. What does not agree is marked, and in our test the AI passed such a mark on in 73 of 80 answers.
 - **Charts and diagrams** become values, labels and arrows. Estimated values carry a `~`.
 - **Pages can be cited:** the page number printed in the journal stands before the text of each page.
-- **A whole library** gets one first file that tells an AI what is there and how to search, cite and trust it.
+- **A whole folder** gets a guide that tells an AI what is there and how to use and cite it. Claude Code and Codex read it by themselves.
+- **From 20 papers on** your AI can search the folder, and reads passages instead of whole papers.
 
-It uses the AI you already have: Claude or Gemini through their own apps and your subscription, without an API key, or a free model on your own computer.
+It uses the AI you already have: Claude or Gemini through their own apps and your subscription. An API key works too, or a free model on your own computer, or no AI at all.
 
 ## What it is for
 
@@ -45,9 +48,7 @@ It uses the AI you already have: Claude or Gemini through their own apps and you
 
 > Here is a paragraph of my text. Check every claim in it against the papers it cites, and give the sentence or table row and the page.
 
-How much it helps, measured with a library of 107 papers: an AI finds and checks things **as accurately as with the PDFs, in half to two thirds of the time**. Checking a paragraph with five cited claims took 38 to 44% fewer tokens and cost 21 to 25% less, the conversion (about $0.40 a paper) not counted. With free converters, questions about figures mostly went wrong.
-
-For one table in one paper you do not need this: a strong AI reads it from the PDF just as well.
+Convert once, and every new chat starts ready: the text, the tables, what the charts show, and the page to cite. How much that helps, and where it does not: [results](#results).
 
 ## Quick start
 
@@ -59,7 +60,7 @@ source paper2ai-env/bin/activate
 pip install https://github.com/Mseymur/paper2ai/archive/refs/heads/main.zip
 ```
 
-In your browser, on a page that runs only on your computer. It shows which AIs are ready and helps you sign in:
+In your browser, on a page that runs only on your computer. Connect an AI once, drop your papers, and say in which folder they should be saved. All papers you made stay listed there, also next time:
 
 ```bash
 paper2ai app
@@ -67,7 +68,7 @@ paper2ai app
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/app-dark.png">
-  <img src="docs/images/app-light.png" alt="The page of the app: an area to drop papers, what leaves the computer, and two finished papers with buttons to copy the text or save all papers in one folder">
+  <img src="docs/images/app-light.png" alt="The page of the app: three boxes say who reads, where to drop papers and where they are saved. Below, the finished papers as colour cards, by folder">
 </picture>
 
 Or in the terminal, for one paper or a folder of them:
@@ -76,38 +77,87 @@ Or in the terminal, for one paper or a folder of them:
 paper2ai my-papers/ -o converted
 ```
 
+This way tables and figures go to the first AI app it finds; `paper2ai models` shows them, and `--reader` picks one.
 Then open the folder `converted` with your AI, or give it a single file. The first run downloads the page-layout model (137 MB).
 To try it without any AI, and without anything leaving your computer, add `--reader none`: tables and figures then stay pictures, with their printed text below.
 Models, options, privacy and costs: [user guide](docs/USAGE.md).
 
+**Or let your AI do all of it.** An agent such as Claude Code can install and use paper2ai by itself. Tell it:
+
+> Use paper2ai to turn my PDFs into files you can read. Follow https://github.com/Mseymur/paper2ai/blob/main/docs/FOR-AI-AGENTS.md
+
 ## Results
 
-**A library of 107 papers, 165 questions**, asked one by one of an AI that searches the folder:
+**Nearly every converter gets the text, and clean tables too.** The difference is the rest of a paper: figures, difficult tables, and the page to cite.
 
-| Right answers | Claude Sonnet 5.6 | Claude Haiku 5.5 | on 20 questions about figures (Haiku) | seconds a question (Haiku) |
+### What stands in the file
+
+Facts of figures and tables, compared with the printed page. 16 papers that were not used to improve the program, 29 December 2026:
+
+| | **paper2ai** | MinerU, advanced | Marker, fast | MinerU, standard |
 |---|---|---|---|---|
-| **paper2ai** | **165** | **159** | **20** | **9.8** |
-| The PDFs | **165** | 156 | 13 | 20.1 |
-| MarkItDown | 149 | 142 | 5 | 14.7 |
-| Marker, `fast` | 144 | 138 | 4 | 12.5 |
+| **Figures:** right, of 319 facts | **98.7%** | 58.0% | 38.2% | 24.1% |
+| Figures: wrong | 0 | 7.2% | 0.3% | 0 |
+| Tables: right, of 209 facts | 100% | 99.0% | 98.1% | 99.0% |
 
-**Tables of papers nobody had opened before.** Right means that nothing in the table would mislead you. "Silent errors" are wrong tables that the file does not mark.
+What is neither right nor wrong is missing or unclear. MinerU also saves the figures as pictures, and an AI that may open them can look for itself.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/tables-dark.svg">
-  <img src="docs/images/tables-light.svg" alt="Right tables in two tests. paper2ai with Claude Sonnet 94.3% and 99.4%, with Claude Haiku 93.8% and 97.7%, the PDF given to Claude Sonnet 98.3% and 99.4%, MinerU 4.4.6 86.4% and 78.6%, Marker 2.2.1 51.1% and 50.3%, MarkItDown 0.1.10 11.4% and 18.5%">
-</picture>
+### What it costs: two jobs, two bills
 
-**A public benchmark** (olmOCR-bench, 118 pages) marks more strictly, by exact wording: 89.4% of the table tests passed, MinerU 4.5.4 80.9%, Marker 2.2.1 69.1%.
+**Converting** happens once for each paper. Claude reads the tables, figures and formulas:
 
-**What these numbers do not say**
+| | Price of a paper | |
+|---|---|---|
+| **Standard:** Claude Sonnet reads everything | $0.57 to $0.80 | |
+| **Save mode:** Haiku reads tables and formulas, Sonnet the figures | $0.28 to $0.51 | as many facts right in the same 16 papers |
+| No AI | free | figures stay pictures, tables are not checked |
 
-- An AI judged the tables in the picture above, and all their papers come from arXiv; by a strict count without a judge our lead over MinerU is not certain.
-- MinerU and Marker use small models of their own on your computer, for free; ours sends pictures to a large one.
-- They have larger modes that we could not run. They also leave out page headers better, and Marker is far faster.
-- The page to cite was our weak point: checking 16 paragraphs, Claude Sonnet named the right page 47 of 54 times with our files and 52 times with the PDFs. We repaired the main cause, and with the same paragraphs it is now 54. That is not a clean score.
+These are list prices; papers with many figures cost more. With a subscription you pay nothing extra, but it uses up part of your allowance. MinerU and Marker cost nothing.
 
-How everything was measured, with all that went wrong: [results](evaluation/RESULTS.md), [comparison and prices](docs/COMPARISON.md), [paper](docs/paper/paper.pdf).
+**Asking** happens every time you work. Any AI reads the files. Here it had six papers and 12 tasks: compare studies, review a paper, write with sources. Together they are worth 102 points:
+
+| The AI reads | Claude Sonnet: right | Price of a task | Claude Haiku: right | Price of a task |
+|---|---|---|---|---|
+| **paper2ai** | **102** | **$0.30** | 98 to 101 | **$0.016** |
+| The plain PDFs | 101 | $0.44 | 99 | $0.025 |
+| MinerU, standard | 97 | $0.51 | 95 | $0.030 |
+
+Converting these six papers cost $4.80. With Sonnet asking, that comes back after about 35 such tasks against the PDFs and 23 against MinerU.
+
+### Many papers
+
+From 20 papers on, a folder gets a **search** of its own, free and on your computer. Your AI finds the paper and gets whole passages, tables and figure descriptions. 39 drafts with 190 sentences, half of them false, checked by Haiku against 72 papers:
+
+| The AI reads | Right verdicts, of 190 | Tokens for a draft | Price of a draft |
+|---|---|---|---|
+| **paper2ai with search** | **188** | **157,000** | **$0.012** |
+| paper2ai without search | 188 | 408,000 | $0.018 |
+| The plain PDFs | 188 | 524,000 | $0.018 |
+| MinerU, standard | 179 | 608,000 | $0.021 |
+
+### The larger benchmark
+
+Planned before it ran, with an earlier version of 27 December: 60 other papers from 15 fields, asked by Claude Haiku.
+
+| | **paper2ai** | MinerU 4.5.5 | Marker | MarkItDown | The plain PDFs |
+|---|---|---|---|---|---|
+| Tables and figures, only one file at hand, 75 questions | **75** | 45 | 48 | 49 | 70 |
+| Tables right in the file, of 174 | **173** | 144 | 99 | 42 | |
+| The right page to cite, 116 questions | **106** | 46 to 91 | 20 | 43 | 88 |
+| A draft checked, 134 claims | **134** | 126 to 128 | 109 | 110 | 131 |
+| The text, 41 questions | 41 | 39 to 41 | 39 | 39 | 41 |
+
+Bold: ahead of all other converters by more than chance. Ahead of the PDFs by more than chance: only the page to cite.
+
+### What speaks against it
+
+- **For one quick question about one paper** you do not need this: give your AI the PDF.
+- **Against the plain PDFs** we show lower cost and less time, not more right answers.
+- **MinerU is better** if it must be free, without an account and without anything leaving your computer, or if you have Word files or other languages.
+- **Claude judged:** it wrote the files, answered and marked, blind to whose file it was. No person has tested paper2ai in a study yet.
+- The tests are small, and most tasks ran once.
+
+[Every result, also those against us](evaluation/RESULTS.md) · [the larger benchmark](evaluation/BENCHMARK-RESULTS.md) · [comparison with other tools](docs/COMPARISON.md) · [paper](docs/paper/paper.pdf)
 
 ## How it works
 
@@ -127,9 +177,10 @@ Of 9,129 errors we planted in 399 tables, 80 got past this check (0.9%).
 
 ## Good to know
 
-- **Cost:** about $0.40 a paper at list prices. With a subscription you pay nothing extra, but it uses up part of your allowance. `--no-figures` halves it.
+- **Save mode:** `paper2ai my-papers/ --reader claude --first claude-haiku-5-5:low`, or "Small model first" on the page. `--no-figures` also saves about half, but the figures then stay pictures.
+- **Speed:** about half a minute for one paper. Ten papers took a little over two minutes together, in the terminal with Claude Sonnet.
 - **Privacy:** pictures of tables, figures, formulas and scans go to the AI you choose, with their text. Other paragraphs stay on your computer. With a local model nothing leaves it.
-- **Limits:** made for English papers and tested on macOS; Linux and Windows are untested. Look at a figure before you quote its values. Very blurred scans are read with mistakes. [All limits](docs/USAGE.md#limits)
+- **Limits:** made for English papers and used on macOS; its tests also pass on Linux, Windows is untested. Look at a figure before you quote its values. Very blurred scans are read with mistakes. [All limits](docs/USAGE.md#limits)
 
 ## What comes next
 

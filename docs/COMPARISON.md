@@ -1,21 +1,26 @@
 # How paper2ai compares with MinerU, Marker and others
 
-Measured on 24 and 26 December 2026. Every number here was either measured by us, and can be measured again with the commands at the end, or
+Measured between 24 and 29 December 2026. Every number here was either measured by us, and can be measured again with the commands at the end, or
 has a link to the page that states it. Where another tool is better, it says so.
 
 ## In short
 
-- **Tables: ours were right more often** than those of two well-known free programs in their default modes: on 118 pages of a test that neither we
-  nor they wrote, and in two tests on 349 tables of 119 new papers. In the second, 172 of our 173 tables were right, 136 of MinerU's and 87 of Marker's.
-- **Ours says which tables to doubt.** In the second test 1 of ours was wrong without a warning, 37 of MinerU's and 86 of Marker's.
-- **An AI that is given the PDF and asked for one table at a time is as good** (172 of 173 as well; in the first test it was better, 173 of 176 against our 166).
-  What our files save is reading the PDF again for every question.
-- **For questions about figures our files are clearly better** than those of Marker and MarkItDown, which had no usable figures in our test. For
-  questions about text and tables we found no sure difference: today's AIs often find the answer in a poorer file too.
-- **They are cheaper, and more private.** They use small AI models of their own (MinerU's has 1.2 billion parameters) that run on your computer, so they need no account and send nothing away; ours asks a much larger model. Marker is also much faster.
-- **They are better at leaving out page headers and footers** in this test.
+**29 December, 16 papers, facts compared with the page:** figures 98.7% right in our file, 58.0% in that of MinerU's advanced mode, 38.2% in Marker's and 24.1% in that of MinerU's standard mode. In clean tables all are level (98 to 100%). [All numbers of that day](../evaluation/RESULTS.md).
 
-## The measurement
+The other points come from the benchmark of 27 December: 60 new papers, MinerU 4.5.5, Marker 2.2.1, MarkItDown 0.1.10 and the plain PDFs. [All its numbers](../evaluation/BENCHMARK-RESULTS.md).
+
+- **Everybody gets the text; the difference is everything else** in a paper. With only one file at hand, a small AI answered 75 of 75 questions about tables and figures from ours, 45 from MinerU's, 48 from Marker's, 49 from MarkItDown's and 70 from the PDF. About the text it was 40 or 41 of 41 with every file.
+- **Figures:** ours describes them in words and numbers. MinerU keeps the pictures beside its file: an AI that can open them finds most answers (32 of 35), one that gets only the file 5 (ours 35).
+- **Work with the files, by a small AI (Claude Haiku):** better than MinerU at the page to cite (91% against 40 to 78%), with one file alone (115 against 86 of 116) and at checking a draft (134 against 126 to 128 of 134), with about 0.6 times the tokens for drafts.
+  Copying difficult tables and finding all studies on a topic: no difference shown.
+- **Tables in the file:** 99.4% of ours were right, 82.8% of MinerU's, 56.9% of Marker's, 24.1% of MarkItDown's. Wrong without a warning: 1, 30, 75 and 132 of 174. Two earlier tests with 349 tables show the same order.
+  A strict count without an AI shows no lead over MinerU (69.0% and 68.4%).
+- **With the stronger Claude Sonnet** drafts were checked equally well with ours, MinerU's and the PDFs. Ours took fewer tokens than MinerU's and less time than both.
+- **Against the plain PDFs** no gain in right answers was shown; the small AI named the right page more often (91% against 76%; the strong one 97% with both), and drafts and copied tables took about two thirds of the time.
+- **They are free, and more private.** They use small AI models of their own that run on your computer, so they need no account and send nothing away; ours asks a much larger model and costs $0.57 to $0.80 a paper at list prices, $0.28 to $0.51 in save mode. Marker is also much faster. MinerU reads more kinds of files and languages.
+- **They are better at leaving out page headers and footers.**
+
+## Earlier: a public benchmark
 
 118 pages of [olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench), a test written by Ai2, scored with Ai2's own code. For our
 program these pages were new: its code was frozen before the first look, and the first run counts. Repairs made since are not included.
@@ -58,7 +63,7 @@ benchmark. We measured 69.1% on our part of it. For MinerU 4 we found no publish
 - One run each, 118 pages, one computer. A failed test is not always a wrong table: two other AIs judged most of our failures to be right
   in the file. The rivals' failures did not get that second look, except for the cases below.
 
-## The second measurement: 120 new papers
+## Earlier: two tests with 120 new papers
 
 The benchmark is a known test, and its other half helped us to build the program. So we took 60 arXiv papers from 15 fields by a rule written down before
 ([PLAN-new-papers.md](../evaluation/PLAN-new-papers.md)), froze the program, and compared every tool's tables with the authors' own LaTeX and the printed
@@ -78,7 +83,7 @@ tables by meaning; the tables it called wrong, and a sample of the others, were 
 - **Our lead over MinerU** is 8.0 points in the first test (3.0 to 13.2) and 20.8 in the second (14.3 to 28.2). In the second, 36 tables were right only in ours and none only in MinerU's.
   Over Marker it is 43.2 and 49.1 points.
 - **The plain PDF did better than ours in the first test and as well in the second.** It costs a new reading for every table: $17.41 and 8.7 seconds each for 173 tables. A whole paper with all its
-  tables, figures and formulas costs about $0.40 with us, once.
+  tables, figures and formulas costs $0.57 to $0.80 with us, once ($0.40 on average in our first library).
 - **A score without any AI shows no sure lead over MinerU.** It asks whether all numbers of a LaTeX row stand in one row, in order, with nothing else, and gives in the second test
   65.3% of tables for ours, 60.1% for MinerU, 55.5% for Marker and 72.3% for the plain PDF, which is ahead of ours here. It also fails right tables, such as those with a merged cell written out. We looked at all 17
   tables where another tool passed and ours did not: no value was wrong.
@@ -128,7 +133,7 @@ say so. No code was taken over.
 | MinerU: joins two tables across pages if their columns are equal in number | no comparison of what the columns are | pieces stay apart, so the page can be cited; the column names are written above the second |
 | Marker: "in3", "R2" | size and height of a letter are not kept | raised and lowered letters are marked |
 
-**Where they stay ahead:** headers and footers, speed (Marker only: MinerU took 37 s a paper on the 60 papers of the second test, ours 32), no AI account, and with MinerU formulas inside a sentence, which it writes as LaTeX; ours are plain text with raised and lowered letters and simple fractions.
+**Where they stay ahead:** headers and footers, speed (Marker only: on the 60 papers of the newest test MinerU 4.5.5 and ours both took 30 s a paper), no AI account, and with MinerU formulas inside a sentence, which it writes as LaTeX; ours are plain text with raised and lowered letters and simple fractions.
 What we learnt from them helped whole papers; it did not raise our score on the benchmark.
 
 ## Why our tables come out better
@@ -165,7 +170,7 @@ The rules were written while looking at these same tables, so expect somewhat mo
 
 ## Differences at a glance
 
-| | paper2ai | MinerU 4.4 | Marker 2.2 |
+| | paper2ai | MinerU 4 | Marker 2.2 |
 |---|---|---|---|
 | Checks a table against the PDF and shows the result | **yes, beside each table** | none found | a score inside the program, not shown |
 | Figures | values, labels and arrows as text, estimates marked with ~ | charts and descriptions in `advanced` only | with an added AI |
@@ -188,7 +193,7 @@ and our program had been repaired after a look at these pages, so this is a good
 
 | | Speed | Price of 1,000 pages |
 |---|---|---|
-| paper2ai, Sonnet 5.6 | 30 s a paper on average (25 pages), half of the papers under 19 s; up to 12 requests at once | about $16 at list prices: $43.27 for our 2,683 pages, $0.40 a paper. Nothing extra within a Claude subscription, but it uses up part of its allowance |
+| paper2ai, Sonnet 5.6 | about half a minute for one paper; ten papers together in about 140 s | about $16 at list prices in our first library ($43.27 for 2,683 pages, $0.40 a paper); $0.57 to $0.80 a paper in newer tests, $0.28 to $0.51 in save mode. Nothing extra within a Claude subscription, but it uses up part of its allowance |
 | paper2ai, Haiku 5.5 | not compared under equal conditions | at most $3.60, for pages with tables |
 | MinerU `standard` | about 4 s a page on an M4 Pro laptop | free |
 | Marker `fast` | 5.4 pages a second on the same laptop | free |

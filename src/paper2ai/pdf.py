@@ -96,6 +96,7 @@ class Document:
         self.path = Path(path)
         try:
             self._pdf = pdfium.PdfDocument(str(self.path))
+            self._last = None, None         # the last page drawn: its tables and figures are cut out one after the other
         except (pdfium.PdfiumError, FileNotFoundError) as error:
             why = "It needs a password: save a copy without one" if "password" in str(error).lower() \
                 else "It is damaged, or not a PDF"
@@ -149,12 +150,26 @@ class Document:
         coordinates of the turned page."""
         page = self._pdf[number - 1]
         dpi = min(dpi, 72 * math.sqrt(MAX_PIXELS / max(1, page.get_width() * page.get_height())))
-        image = page.render(scale=dpi / 72).to_pil().convert("RGB")
-        if turn:
-            image = image.rotate(turn, expand=True)
-        if box:
-            image = image.crop(tuple(round(v * dpi / 72) for v in box))
+        image = self._drawn(page, number, dpi, turn)
+        return image.crop(tuple(round(v * dpi / 72) for v in box)) if box else image.copy()
+
+    def _drawn(self, page, number, dpi, turn):
+        what, image = self._last
+        if what != (number, dpi, turn):
+            image = page.render(scale=dpi / 72).to_pil().convert("RGB")
+            if turn:
+                image = image.rotate(turn, expand=True)
+            self._last = (number, dpi, turn), image
         return image
+
+
+def page_count(path):
+    """0 for a file that cannot be opened: what is wrong with it is said when it is converted."""
+    try:
+        with Document(path) as document:
+            return len(document)
+    except PdfError:
+        return 0
 
 
 def _to_view(page):

@@ -9,16 +9,23 @@ shell and may read, but reaches neither the internet nor anything outside; every
 """
 import argparse
 import json
+import os
 import random
+import re
 import subprocess
 import tempfile
+import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from math import comb
 from pathlib import Path
 
+import other_apps
 from ask_papers import claude, listed, tokens
 
+# hidden folders in which kept answers and logs of the AI apps lie; the others are needed to start a shell
+KEPT = (".cache", ".claude/projects", ".claude/history.jsonl", ".claude/file-history", ".claude-science", ".codex", ".gemini", ".antigravity", ".paper2ai", ".mineru", ".config", ".ssh", ".env", ".cursor", ".copilot",
+        ".zsh_history", ".bash_history", ".zsh_sessions")
 ALONE = {"sandbox": {"enabled": True, "autoAllowBashIfSandboxed": True, "allowUnsandboxedCommands": False,
                      "network": {"allowedDomains": []}, "filesystem": {"denyRead": [str(p) for p in Path.home().glob("[!.]*") if p.name != "Library"]}}}
 TASKS = {
@@ -50,13 +57,35 @@ name or direction differs or a required part is missing; `none` when it says tha
 
 {questions}"""
 VERDICTS = listed("verdicts", {"id": TEXT, "given": TEXT, "verdict": {"enum": ["right", "wrong", "none"]}})
+WORK = ".work"           # the shell's own temporary folder is shared by all chats, and what lies there cannot be opened
+SPACE = f"\n\nIf you need temporary files, put them into the folder ./{WORK}."
+SETUP = {}               # a program the AI may use: {"instructions": FILE, "environment": {...}, "sockets": [...], "read": [FOLDER], "program": [FOLDER]}
+AT_ONCE_BROKEN = 60      # seconds: when all tries break within this time, the app or the network is at fault, not the question
 TRIES = 3                # then the question counts as not answered
 TOGETHER = 8             # questions for the grader at a time
 RESAMPLED = 10_000
 
 
+def broken(target, failures, rounds=5):
+    """A question that got no answer in all tries is not written among the answers, or nobody would ask it again: it waits in failed/ for the next start. Only after so many starts it counts as failed. True: written for good."""
+    note = target.parent / "failed" / target.name
+    before = json.loads(note.read_text("utf-8"))["starts"] if note.exists() else 0
+    note.parent.mkdir(exist_ok=True)
+    note.write_text(json.dumps({"starts": before + 1, "failures": failures}, ensure_ascii=False), "utf-8")
+    return before + 1 >= rounds
+
+
 class Limit(Exception):
     """A usage limit is reached: this says nothing about the arm, so stop and go on later."""
+
+
+def tools(setup):
+    """What the AI app is told about its tools, and about a program that it may use."""
+    sandbox = {**ALONE["sandbox"], "network": {"allowedDomains": [], "allowUnixSockets": setup.get("sockets", [])},
+               "filesystem": {"denyRead": [*ALONE["sandbox"]["filesystem"]["denyRead"], *(str(Path.home() / name) for name in KEPT), *(str(p) for name in ("-Users-*", "s") for p in Path("/private/tmp").glob(f"claude-*/{name}"))], "allowRead": setup.get("program", [])}}
+    return ["--tools", "Read,Bash", "--allowedTools", "Bash", "Read(./**)", *(f"Read(/{folder}/**)" for folder in setup.get("read", [])),
+            "--settings", json.dumps({"sandbox": sandbox}),
+            *(["--append-system-prompt", Path(setup["instructions"]).read_text("utf-8")] if "instructions" in setup else [])]
 
 
 def run(question, folder, model):
@@ -65,16 +94,21 @@ def run(question, folder, model):
     schema = {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
     with tempfile.TemporaryDirectory(prefix="library-") as place:
         copy = Path(place) / "library"
-        subprocess.run(["cp", "-c", "-R", folder, copy], check=True)
+        subprocess.run(["cp", "-c", "-R", f"{Path(folder).resolve()}", copy], check=True)         # resolved: a link would be copied as a link, and the AI would write into the original
+        (copy / WORK).mkdir()
+        if other_apps.app_of(model):
+            turn = other_apps.converse([TASKS[question["task"]].format(question=question["question"]) + SPACE], copy, model, SETUP, schema, Limit)[0]
+            return {**{k: turn[k] for k in fields}, "tokens": {"read": turn["tokens"], "written": turn["written"]}, "dollars": turn["dollars"], "turns": len(turn["steps"]) + 1,
+                    "seconds": round(turn["seconds"], 1), "steps": turn["steps"]}
         done = subprocess.run(
             ["claude", "--print", "--restricted", "--safe-mode", "--strict-mcp-config", "--no-session-persistence", "--no-chrome",
-             "--disable-slash-commands", "--permission-mode", "dontAsk", "--tools", "Read,Bash", "--allowedTools", "Bash", "Read(./**)", "--settings", json.dumps(ALONE),
+             "--disable-slash-commands", "--permission-mode", "dontAsk", *tools(SETUP),
              "--output-format", "stream-json", "--verbose", "--json-schema", json.dumps(schema), "--model", kind, "--effort", effort],
-            input=TASKS[question["task"]].format(question=question["question"]), cwd=copy, capture_output=True, text=True, timeout=1200,
-            check=False)
+            input=TASKS[question["task"]].format(question=question["question"]) + SPACE, cwd=copy, capture_output=True, text=True, timeout=1200,
+            env={**os.environ, **SETUP.get("environment", {})}, check=False)
     lines = [json.loads(line) for line in done.stdout.splitlines() if line.startswith("{")]
     reply = next((line for line in lines if line.get("type") == "result"), {})
-    if "limit" in str(reply.get("result", "")).lower() and reply.get("is_error"):
+    if re.search(r"limit|overloaded|out of .{0,12}usage|\b(?:429|529)\b", str(reply.get("result", "")), re.I) and reply.get("is_error"):
         raise Limit(reply["result"])
     if not reply.get("structured_output"):
         raise RuntimeError(f"no answer: {reply.get('subtype')} {str(reply.get('result'))[:200]} {done.stderr[-200:]}")
@@ -88,10 +122,11 @@ def run(question, folder, model):
 def ask(library, out, questions, arms, model, at_once):
     """The arms take turns in random order, so that a slow hour of the service meets all of them."""
     out.mkdir(parents=True, exist_ok=True)
-    mix, stopped = random.Random(1), []
+    mix, stopped, again = random.Random(1), [], []
 
     def one(job):
         question, arm = job
+        begun = time.monotonic()
         target = out / f"{arm} {model.replace(':', '-')} {question['task']} {question['id']}.json"
         if target.exists() or stopped:
             return
@@ -102,8 +137,12 @@ def ask(library, out, questions, arms, model, at_once):
             except Limit as error:
                 stopped.append(str(error))
                 return
-            except (RuntimeError, subprocess.TimeoutExpired) as error:
+            except (RuntimeError, OSError, json.JSONDecodeError, subprocess.SubprocessError) as error:
                 failures.append(str(error)[:300])
+        if not found and time.monotonic() - begun < AT_ONCE_BROKEN:
+            return stopped.append(f"{target.stem} broke {TRIES} times at once: {failures[-1]}")
+        if not found and not broken(target, failures):
+            return again.append(target.stem)
         found = {**(found or {"answer": "not found", "rows": []}), "failures": failures}
         target.write_text(json.dumps({"arm": arm, "model": model, "id": question["id"], "task": question["task"], **found},
                                      ensure_ascii=False, indent=1), "utf-8")
@@ -112,6 +151,8 @@ def ask(library, out, questions, arms, model, at_once):
         list(pool.map(one, [(q, arm) for q in questions for arm in mix.sample(arms, len(arms))]))
     if stopped:
         raise SystemExit(f"Stopped, run again later to go on: {stopped[0]}")
+    if again:
+        raise SystemExit(f"{len(again)} got no answer, run again: {again[0]}")
 
 
 def records(out):

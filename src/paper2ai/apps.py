@@ -183,7 +183,7 @@ class Codex(App):
 
     def _command(self, root, prompt, schema):
         arguments = ["exec", "--ignore-user-config", "--ignore-rules", "--ephemeral", "--skip-git-repo-check",
-                     "--sandbox", "read-only", "--color", "never", "--output-schema", str(root / "schema.json"),
+                     "--sandbox", "read-only", "--color", "never", "--json", "--output-schema", str(root / "schema.json"),
                      "--output-last-message", str(root / "reply.json"), "--image", str(root / "picture.png")]
         for option in CODEX_OFF:
             arguments += ["-c", option]
@@ -195,7 +195,24 @@ class Codex(App):
         reply = root / "reply.json"
         if not reply.exists():
             raise self._explained(output)
-        return reply.read_text("utf-8")
+        text = reply.read_text("utf-8")
+        try:
+            return {**json.loads(text), USED: {"model": self.model or "codex", **_codex_usage(output)}}
+        except (json.JSONDecodeError, TypeError):
+            return text                                 # the caller says what is wrong with it
+
+
+def _codex_usage(output):
+    """The tokens of the last finished turn, or nothing if the app does not tell."""
+    for line in reversed(output.splitlines()):
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(event, dict) and event.get("type") == "turn.completed":
+            usage = event.get("usage") or {}
+            return {"input": usage.get("input_tokens", 0), "output": usage.get("output_tokens", 0)}
+    return {}
 
 
 class Claude(App):
@@ -203,6 +220,7 @@ class Claude(App):
     company = "Anthropic (your Claude account)"
     page = "https://claude.com/product/claude-code"
     recommended = "claude-sonnet-5-6:low"
+    cheaper = "claude-haiku-5-5:low"
     first_model = "sonnet:low"
     signing_in = ("auth", "login")
     status = ("auth", "status")
@@ -211,10 +229,12 @@ class Claude(App):
     def models(cls):
         """The app has no list. These names mean the version your app takes for each kind, which need not be the newest;
         the finished file says which one answered. An exact name, like that of the measured model, works too."""
+        newest = "the newest your Claude app has, not measured by us"
         return [(cls.recommended, "Claude Sonnet 5.6, low effort"),
+                *((f"claude-sonnet-5-6:{effort}", f"Claude Sonnet 5.6, {effort} effort") for effort in EFFORTS[1:3]),
                 ("haiku:low", "Claude Haiku, low effort: cheapest, as good at tables, weaker at figures"),
-                *((f"{kind}:{effort}", f"Claude {kind.title()}, {effort} effort") for kind in ("haiku", "sonnet", "opus")
-                  for effort in EFFORTS[:3] if (kind, effort) != ("haiku", "low"))]
+                *((f"{kind}:{effort}", f"Claude {kind.title()}, {effort} effort: {newest}")
+                  for kind in ("haiku", "sonnet", "opus") for effort in EFFORTS[:3] if (kind, effort) != ("haiku", "low"))]
 
     def _command(self, root, prompt, schema):
         model, _, effort = self.model.partition(":")

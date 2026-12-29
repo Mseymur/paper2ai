@@ -55,18 +55,18 @@ def _printed(intro, words):
     return (prompts.UNKNOWN_SYMBOLS if pdf.UNKNOWN in lines else "") + intro + lines
 
 
-def read_table(reader, picture, words, vocabulary, box=None):
+def read_table(reader, picture, words, vocabulary, box=None, then=None):
     """Read a table, check it against the PDF's words, and ask once more about whatever is wrong. `box` is the part of the page
-    in the picture; with it the drawn lines are checked too."""
+    in the picture; with it the drawn lines are checked too. `then` is a stronger AI that is asked about the faults instead."""
     if reader is None:
         return _raw_table(words, "no AI was used, so the cells are only lined up as printed")
     lines = drawn.Drawn(picture, box) if box else None
     roots = prompts.ROOTS if any("√" in w.text for w in words) else ""
     first = prompts.TABLE + roots + _printed(prompts.TABLE_WORDS, words)
     best, notes, html, problem, question, asked, kept = None, "", "", "", first, (), ()
-    for _ in range(2):
+    for asked_now in (reader, then, then) if then else (reader, reader):
         try:
-            reply = reader.ask(question, fit(picture), prompts.TABLE_SCHEMA)
+            reply = asked_now.ask(question, fit(picture), prompts.TABLE_SCHEMA)
             html = reply["html"]
             table = _only(tables.parse(html))
             verdict = check.verify(table, words, vocabulary, lines)

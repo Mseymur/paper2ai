@@ -5,10 +5,11 @@ import json
 import re
 import threading
 import traceback
-from collections import Counter
+from collections import Counter, deque
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
 from dataclasses import dataclass, replace
+from itertools import islice
 from pathlib import Path
 from urllib.parse import quote
 
@@ -19,6 +20,7 @@ from . import (
     context,
     continued,
     cutoff,
+    edges,
     figures,
     fractions,
     furniture,
@@ -56,6 +58,9 @@ LINE_NUMBERS = 4         # this many lines with only a number each are the line 
 IMAGE_LINK = re.compile(r"\]\(images/(page-[\w-]+\.png)\)")
 
 
+WEAK = {"doubtful", "failed"}      # what a cheaper AI read so goes to the other one
+
+
 @dataclass(frozen=True)
 class Result:
     markdown: str
@@ -68,6 +73,7 @@ class _Paper:
 
     def __init__(self, document, reader, pool, layout, options):
         self.document, self.reader, self.pool, self.layout = document, reader, pool, layout
+        self.first = options.get("first")                # a cheaper AI, whose doubtful answers go to `reader`
         self.read_figures = options.get("figures", True)
         self.pages = [document.page(n) for n in range(1, len(document) + 1)]
         self.vocabulary = text.vocabulary(self.pages)
@@ -94,7 +100,21 @@ class _Paper:
 
     def ask(self, read, name, *rest):
         """Let the AI read a kept picture as soon as one of the workers is free."""
-        return self.submit(lambda: read(self.reader, Image.open(io.BytesIO(self.images[name])), *rest))
+        return self.submit(lambda: self.twice(read, Image.open(io.BytesIO(self.images[name])), *rest))
+
+    def twice(self, read, *given):
+        """One Reading, or a list of them for pictures that are sent together."""
+        if self.first is None or read is visuals.read_figure:   # a figure has no check that finds the faults of a small AI
+            return read(self.reader, *given)
+        if read is visuals.read_table:
+            return read(self.first, *given, then=self.reader)
+        found = read(self.first, *given)
+        if not isinstance(found, list):
+            return _surer(found, read(self.reader, *given)) if found.state in WEAK else found
+        weak = [i for i, reading in enumerate(found) if reading.state in WEAK]
+        again = read(self.reader, *([part[i] for i in weak] for part in given)) if weak else []
+        better = {i: _surer(found[i], reading) for i, reading in zip(weak, again)}
+        return [better.get(i, reading) for i, reading in enumerate(found)]
 
     def submit(self, work, *arguments):
         """Work for the pool that remembers which page and table it belongs to, for the log."""
@@ -104,6 +124,10 @@ class _Paper:
         """Note how one part of the paper came out."""
         self.checks.append((kind, page.number, reading.state, reading.detail, name))
         log.note(f"{kind}: {reading.state}", name=name, why=reading.detail, ours=reading.markdown)
+
+
+def _surer(before, after):
+    return before if after.state == "failed" else after
 
 
 def convert(path, reader=None, layout=None, progress=None, cancel=None, history=None, **options):
@@ -128,16 +152,19 @@ def _convert(path, reader, layout, progress, cancel, options):
     layout = layout or Layout()
     if reader:
         reader.start_count()
-    with pdf.Document(path) as document, ThreadPoolExecutor(reader.at_once if reader else 1) as pool:
+    if first := options.get("first"):
+        first.start_count()
+    with pdf.Document(path) as document, ThreadPoolExecutor(reader.at_once if reader else 1) as pool, \
+            ThreadPoolExecutor(layout.at_once) as looking:
         paper = _Paper(document, reader, pool, layout, options)
         try:
             pending = []
-            for page in paper.pages:
+            for page, picture, regions in _looked_at(paper, looking):
                 if cancel.is_set():
                     raise Cancelled("Cancelled")
                 progress(page.number - 1, 2 * len(document), f"Page {page.number} of {len(document)}")
                 with log.about(page=page.number):
-                    pending.append((page, _page_blocks(paper, page)))
+                    pending.append((page, _page_blocks(paper, page, picture, regions)))
             _send_queues(paper)
             blocks = []
             for page, items in pending:
@@ -150,9 +177,11 @@ def _convert(path, reader, layout, progress, cancel, options):
             if reader and not isinstance(error, Exception):      # Ctrl+C: also stop what is running
                 reader.cancel.set()
             pool.shutdown(wait=False, cancel_futures=True)
+            looking.shutdown(wait=False, cancel_futures=True)
             raise
-        if reader and reader.blocked:       # signed out or out of allowance: a file full of gaps would look finished
-            raise reader.blocked
+        for one in filter(None, (paper.first, reader)):
+            if one.blocked:                 # signed out or out of allowance: a file full of gaps would look finished
+                raise one.blocked
         blocks, left_out = furniture.settle(blocks)
         blocks = continued.name_columns(blocks)
         numbers = numbering.printed(paper.pages)
@@ -165,13 +194,25 @@ def _convert(path, reader, layout, progress, cancel, options):
     return Result(head + body, paper.images, report)
 
 
-def _page_blocks(paper, page):
+def _looked_at(paper, looking):
+    """Each page with its picture and its regions. The next pages are looked at while one is worked on; the pictures are
+    drawn here, because PDFium must not be used by two threads."""
+    ahead, pages = deque(), iter(paper.pages)
+    while True:
+        for page in islice(pages, paper.layout.at_once + 1 - len(ahead)):
+            picture = None if page.broken else paper.document.picture(page.number, dpi=RENDER_DPI, turn=page.turn)
+            ahead.append((page, picture, picture and looking.submit(paper.layout.regions, picture, page.width, page.height)))
+        if not ahead:
+            return
+        page, picture, found = ahead.popleft()
+        yield page, picture, found and found.result()
+
+
+def _page_blocks(paper, page, picture, regions):
     """The page's blocks in reading order; those that wait for the AI are functions that return their blocks."""
     if page.broken:
         paper.checks.append(("page", page.number, "failed", "it is damaged in the PDF"))
         return [Block("text", page.number, "> Missing: this page is damaged in the PDF and cannot be opened.")]
-    picture = paper.document.picture(page.number, dpi=RENDER_DPI, turn=page.turn)
-    regions = paper.layout.regions(picture, page.width, page.height)
     letters = sum(len(w.text) for w in page.words)
     log.note("page looked at", letters=letters, unknown=page.damaged, hidden=page.unseen,
              parts=[(r.order, r.label, [round(side) for side in r.box]) for r in regions])
@@ -188,7 +229,9 @@ def _page_blocks(paper, page):
     if page.number <= FIRST_PAGES:
         paper.about = max(paper.about, context.about(regions, texts), key=lambda found: found[0])
     regions, texts = figures.join_captions(regions, texts)
-    groups, loose = figures.take_strays(figures.group(regions, texts, page.width, page.height), loose, page.height)
+    regions = figures.with_hidden_tables(regions, texts, whole, page.height)
+    groups = _with_edges(picture, page, regions, figures.group(regions, texts, page.width, page.height))
+    groups, loose = figures.take_strays(groups, loose, page.height)
     numbers = _formula_numbers(regions)
     captions = {g.caption.order for g in groups if g.caption}
     absorbed = {m.order for g in groups for m in g.members} | {c for c in captions if texts[c]} | set(numbers.values())
@@ -208,9 +251,38 @@ def _page_blocks(paper, page):
             items.append((region.order, Block(region.label, page.number, texts[region.order], place=_height(page, region.box))))
         else:
             items.append((region.order, _prose(paper, page, region, words[region.order], texts[region.order])))
+    items += [(c.order + 0.5, _not_found(paper, page, texts[c.order]))
+              for c in figures.alone(regions, texts, groups, page.height)]
     items += [(_place_of(row, regions), _loose_line(paper, page, row)) for row in loose]
     items += [(_place_of(row, regions), replace(_line_block(page, row), kind="footer")) for row in margin]
     return [item for _, item in sorted(items, key=lambda pair: pair[0])]
+
+
+def _with_edges(picture, page, regions, groups):
+    """Figures with the legends, colour bars and titles that the layout model cut off."""
+    if not any(g.kind == "figure" for g in groups):
+        return groups
+    drawn, out = edges.ink(picture), []
+    for group in groups:
+        if group.kind == "figure":
+            inside = {m.order for m in group.members}
+            others = [r.box for r in regions if r.order not in inside] + [g.box for g in groups if g is not group]
+            box = edges.grown(group.box, drawn, others, page.height)
+            if box != group.box:
+                log.note("figure was cut too tight", page=page.number, before=group.box, now=box)
+                group = replace(group, box=box)
+        out.append(group)
+    return out
+
+
+def _not_found(paper, page, caption):
+    """The file must say so when a caption names a table or figure that was not found."""
+    name = re.match(r"[^\W\d]+\.?\s*[\w.]+", caption)
+    kind = "table" if figures.OWN_CAPTION.match(caption) else "figure"
+    paper.checks.append((kind, page.number, "failed", "it was not recognised on the page", name.group() if name else ""))
+    left = "Its rows may stand mixed up in the text of this page, so look" if kind == "table" \
+        else "What it shows is missing here. Look"
+    return Block("text", page.number, f"> Not recognised: no {kind} was found for this caption. {left} at the page of the PDF.")
 
 
 def _line_block(page, row):
@@ -385,7 +457,7 @@ def _send_queues(paper):
             batch = queue[start:start + size]
             with log.about(item=f"{read.__name__.removeprefix('read_')} {start + 1} to {start + len(batch)}",
                            pages=[e["page"] for e in batch]):
-                job = paper.submit(read, paper.reader, [e["picture"] for e in batch], [e["printed"] for e in batch])
+                job = paper.submit(paper.twice, read, [e["picture"] for e in batch], [e["printed"] for e in batch])
             for i, entry in enumerate(batch):
                 entry["reading"] = lambda job=job, i=i: job.result()[i]
 
@@ -502,13 +574,22 @@ def fingerprint(path):
 
 
 def _report(paper, document, reader):
+    asked = [one for one in (paper.first, reader) if one]
     counts = Counter((check[0], check[2]) for check in paper.checks)
     attention = [{"what": c[4] if len(c) > 4 and c[4] else c[0], "kind": c[0], "page": c[1], "state": c[2], "why": c[3]}
                  for c in paper.checks if c[2] in ATTENTION or (c[2] == "unchecked" and c[0] != "figure")]
     return {"source": document.path.name, "sha256": fingerprint(document.path), "pages": len(document), "version": __version__,
-            "reader": _who(reader) if reader else "none", "used": reader.used if reader else {},
-            "requests": reader.calls if reader else 0,
+            "reader": ", then ".join(map(_who, asked)) or "none", "used": _together(one.used for one in asked),
+            "requests": sum(one.calls for one in asked),
             "counts": {f"{kind} {state}": n for (kind, state), n in sorted(counts.items())}, "attention": attention}
+
+
+def _together(counts):
+    """What several AIs used, by model."""
+    out = {}
+    for model, used in (item for count in counts for item in count.items()):
+        out[model] = {key: n + out.get(model, {}).get(key, 0) for key, n in used.items()}
+    return out
 
 
 def _who(reader):
@@ -541,6 +622,8 @@ def _front(report, parts):
         " An AI wrote the quote blocks (>), which describe figures and tables, the LaTeX of formulas ($$), and the text of " \
         "pages marked as scans."
     lines.append(f"note: Running text is copied from the PDF.{ai}")
+    is_described = any(name.startswith("figure ") and name != "figure left as picture" for name in counts)
+    lines.append(f"how to use: {prompts.USE}{prompts.USE_FIGURES if is_described else ''}")
     if len(parts) >= CONTENTS_FROM:
         lines += ["contents: |  # line of this file, page of the PDF, title; read only the lines you need",
                   *(f"  {part}" for part in parts)]

@@ -6,12 +6,14 @@ Turns academic PDFs into Markdown files that an AI can analyse, review and write
 |---|---|
 | Use it | [README.md](README.md), then [docs/USAGE.md](docs/USAGE.md) |
 | Change the converter | [src/paper2ai/](src/paper2ai/), starting with `convert.py`; each file says its job in its first line. Letters come from `pdf.py`, `objects.py` and `fonts.py` (letters that are not what the PDF says), web addresses from `addresses.py`, running heads and page numbers from `furniture.py`, lines drawn on the page from `drawn.py`, printed page numbers from `numbering.py`, the first file of a folder, `00-START-HERE.md`, from `overview.py`, what the AI is told from `prompts.py` and `context.py`, the AIs themselves from `reader.py`, `apps.py` and `servers.py` |
+| Change the search or the guide an AI gets | `index.py` keeps the index, `passages.py` picks what is shown, `commands.py` holds `find`, `read` and `survey`; the guide's words stand in `prompts.py`, its files are written by `overview.py` |
 | Change how a table is checked | `check.py` compares the AI's table with the printed words, `merged.py` looks for two rows or columns in one, `continued.py` joins a table that goes on over the page, `visuals.py` asks the AI and writes the notes |
 | Find out why a paper came out wrong | convert it again with `--log` and read `log.md`: every question, answer, check and change. The kept answers make it the same run |
 | Know why it is built this way | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Read how it works and what was measured, as a paper | [docs/paper/paper.pdf](docs/paper/paper.pdf), built from `paper.typ` with `typst compile --root . docs/paper/paper.typ`; its numbers come from `evaluation/RESULTS.md` |
-| Change a picture of the README or the paper | [docs/images/draw.py](docs/images/draw.py), the opening picture [draw_hero.py](docs/images/draw_hero.py) |
-| Change the page of `paper2ai app` | [src/paper2ai/web/](src/paper2ai/web/), served by `app.py` |
+| Change a picture of the README or the paper | [docs/images/draw.py](docs/images/draw.py), the opening film [draw_film.py](docs/images/draw_film.py), and [draw_hero.py](docs/images/draw_hero.py) for readers who want no motion and for the paper; their letters are outlines, made by [take_letters.py](docs/images/take_letters.py) |
+| Use it as an AI agent | [docs/FOR-AI-AGENTS.md](docs/FOR-AI-AGENTS.md) |
+| Change the page of `paper2ai app` | [src/paper2ai/web/](src/paper2ai/web/): `page.js` what is shared, `steps.js` the three boxes, `papers.js` the papers, `below.js` the rest. Served by `app.py`; the list of papers is `library.py`, folder windows `desktop.py`, API keys `keys.py` and `companies.py` |
 | See what was read and measured before building | [docs/RESEARCH.md](docs/RESEARCH.md) |
 | Measure a change, or see current scores | [evaluation/README.md](evaluation/README.md), [evaluation/RESULTS.md](evaluation/RESULTS.md) |
 | Know how it compares with MinerU, Marker and others | [docs/COMPARISON.md](docs/COMPARISON.md) |

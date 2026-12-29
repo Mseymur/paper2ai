@@ -1,7 +1,8 @@
 import json
 import re
+from pathlib import Path
 
-from paper2ai import overview
+from paper2ai import commands, index, overview
 from paper2ai.assemble import Block
 
 
@@ -33,7 +34,8 @@ def test_all_papers_of_a_folder_are_listed_once(tmp_path):
     assert overview.write(tmp_path) == tmp_path / overview.NAME
     text = (tmp_path / overview.NAME).read_text()
     assert "| a.md | First | Ann Lee |  |\n| old.md | old.pdf |  |  |\n| b.md | Second \\| or not |  | J. 2021 |\n" in text
-    assert text.endswith("# Abstracts\n\n## First\n- file: a.md (9 pages)\n- abstract: We ask.\n")
+    assert "We ask." not in text                     # the list is read whole and carried along: the abstracts stand apart
+    assert (tmp_path / overview.ABSTRACTS).read_text().endswith("## First\n- file: a.md (9 pages)\n- abstract: We ask.\n")
     paper(tmp_path, "c", about={"title": "Third"})
     overview.write(tmp_path)
     assert (tmp_path / overview.NAME).read_text().count("| Third |") == 1
@@ -120,3 +122,13 @@ def test_a_file_name_cannot_put_active_html_into_the_list(tmp_path):
 
 def test_stray_signs_are_not_taken_for_the_title():
     assert overview.about([Block("doc_title", 1, "( )"), Block("doc_title", 1, "Extended Reality")])["title"] == "Extended Reality"
+
+
+def test_we_never_send_an_ai_to_the_pictures_by_ourselves(tmp_path):
+    """Our search once said "check image before quoting" at every figure: each picture opened costs several steps, and the
+    description under it is what the converter is for."""
+    for name in "ab":
+        paper(tmp_path, name, about={"title": name})
+    said = overview.write(tmp_path).read_text()
+    source = (Path(index.__file__).read_text("utf-8") + Path(commands.__file__).read_text("utf-8")).lower()
+    assert "Answer from that" in said and "check image" not in source and "check the image" not in source

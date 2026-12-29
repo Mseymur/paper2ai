@@ -1,7 +1,9 @@
-"""A page in your own browser: drop PDFs, watch them convert, copy or save the result. Nothing listens outside this
-computer. After the program stops, only what you saved is left, and the AI's answers in the reply cache."""
+"""A page in your own browser: choose an AI, drop PDFs, and have them saved in a folder of yours. Nothing listens outside this
+computer. What was made is listed by `library`, also the next time; the PDFs you dropped are gone when the program stops."""
+import hashlib
 import io
 import json
+import os
 import re
 import secrets
 import signal
@@ -17,9 +19,9 @@ from importlib.resources import files
 from pathlib import Path
 from urllib.parse import unquote
 
-from . import overview, readers, trial
+from . import desktop, keys, library, overview, readers, trial
 from .apps import stop
-from .cli import plain_name, summary
+from .cli import names_for, plain_name, summary
 from .convert import convert, files_of, save
 from .layout import Layout
 from .log import Log
@@ -27,12 +29,22 @@ from .pdf import PdfError
 
 MAX_UPLOAD = 300 * 1024 * 1024
 MAX_JOBS = 200
+PRIVATE = {"reader", "figures", "cheaper", "cancel", "target", "finished"}      # of a job, not sent to the page
 HERE = re.compile(r"http://127\.0\.0\.1:\d{2,5}/v1")
 SECURITY = {"Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
-                                       "img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+                                       "img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; "
+                                       "frame-ancestors 'none'",
             "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store"}
-PAGES = {"/": ("page.html", "text/html"), "/page.js": ("page.js", "text/javascript"),
-         "/papers.js": ("papers.js", "text/javascript"), "/page.css": ("page.css", "text/css")}
+KINDS = {"html": "text/html", "js": "text/javascript", "css": "text/css", "woff2": "font/woff2", "webp": "image/webp"}
+PARTS = ("page.html", "page.js", "steps.js", "papers.js", "guide.js", "below.js", "page.css", "font-latin.woff2",
+         "font-latin-ext.woff2", "example-table.webp", "example-text.webp")
+PAGES = {"/": "page.html", **{f"/{name}": name for name in PARTS[1:]}}
+LONGEST_BODY = 5000          # of a folder's path or a key
+ID = "([0-9a-f]{16})"
+ACTIONS = ((f"/api/jobs/{ID}/(cancel|again|forget)", "_change"), ("/api/jobs", "_upload"), ("/api/try", "_try"),
+           (r"/api/readers/([\w-]+)/(sign-in|key|forget-key)", "_connect"), (f"/api/papers/{ID}/(show|remove|restore)", "_paper"),
+           (f"/api/folders/{ID}/(show|forget|find)", "_folder"), ("/api/place", "_settle"), ("/api/place/choose", "_choose"),
+           ("/api/search/(on|off)", "_search"))
 
 
 class Jobs:
@@ -45,31 +57,24 @@ class Jobs:
         self.signing_in = {}
         threading.Thread(target=self._work, daemon=True).start()
 
-    def add(self, name, data, reader, model, figures, has_log=False):
+    def add(self, name, data, reader, model, figures=True, **ways):
         key = secrets.token_hex(8)
         with self.changed:
             if len(self.jobs) >= MAX_JOBS:
                 raise ValueError("Too many papers; restart the program")
-            name = self._free_name(name)
             (self.folder / key).mkdir()
             (self.folder / key / name).write_bytes(data)
             self.jobs[key] = {"id": key, "name": name, "state": "waiting", "percent": 0, "message": "Waiting",
-                              "reader": reader, "model": model, "figures": figures, "log": has_log, "cancel": threading.Event()}
+                              "paper": hashlib.sha256(data).hexdigest()[:16], "reader": reader, "model": model,
+                              "figures": figures, "log": False, "cheaper": False, **ways,
+                              "cancel": threading.Event()}
             self.order.append(key)
             self.changed.notify()
         return key
 
-    def _free_name(self, name):
-        """Two papers called alike must both fit into one folder."""
-        taken = {job["name"].casefold() for job in self.jobs.values()} | {f"{Path(overview.NAME).stem}.pdf".casefold()}
-        stem, n = Path(name).stem, 2
-        while name.casefold() in taken:
-            name, n = f"{stem} ({n}).pdf", n + 1
-        return name
-
     def show(self):
         with self.changed:
-            return [{k: v for k, v in job.copy().items() if k not in ("reader", "figures", "cancel", "target", "finished")}
+            return [{k: v for k, v in job.copy().items() if k not in PRIVATE}
                     for job in self.jobs.values()]
 
     def again(self, key, has_log=False, **chosen):
@@ -95,6 +100,13 @@ class Jobs:
         with self.changed:
             if job["state"] == "waiting":
                 _ended(job, "cancelled", "Cancelled")
+
+    def forget(self, key):
+        """Take a run that failed or was stopped off the page."""
+        with self.changed:
+            if self.jobs[key]["state"] in ("failed", "cancelled"):
+                del self.jobs[key]
+                self.order = [waiting for waiting in self.order if waiting != key]
 
     def stop(self):
         """Nothing more is sent to an AI once the program is told to stop."""
@@ -130,14 +142,43 @@ class Jobs:
         reader = pick(job["reader"], job["model"], job["cancel"])
         history = Log() if job["log"] else None
         try:
-            result = convert(source, reader, layout, progress, job["cancel"], history=history, figures=job["figures"])
+            first = readers.beside(reader) if reader and job["cheaper"] else None
+            result = convert(source, reader, layout, progress, job["cancel"], history=history, figures=job["figures"],
+                             first=first)
         finally:
             if history:
                 history.save(files_of(source.stem, source.parent / "result"))
                 job.update(target=source.parent / "result" / f"{source.stem}.md")
-        target = save(result, source.parent / "result")
+        with library.lock:                               # a folder chosen in this moment must not miss the paper
+            target, trouble = _saved(result, source, history)
         job.update(state="done", percent=100, target=target, finished=target,
-                   message="\n".join([f"Read by {result.report['reader']}"] * bool(reader) + summary(result.report)))
+                   message="\n".join([trouble] * bool(trouble) + [f"Read by {result.report['reader']}"] * bool(reader)
+                                     + summary(result.report)))
+
+
+def _saved(result, source, history):
+    """Save a paper where new ones go, or let it wait in our own folder. Returns its file, and what went wrong with the folder."""
+    trouble = ""
+    for folder in dict.fromkeys([library.place() or library.unsaved(), library.unsaved()]):
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            (name,) = names_for([source], folder)
+            target = save(result, folder, name)
+            if history:
+                history.save(files_of(name, folder))
+            if folder == library.unsaved():
+                library.hide(folder, name, False)
+                return target, trouble
+            library.note(folder, [name])
+        except OSError as error:
+            trouble = f"It could not be saved in {library.label(folder)} ({error.strerror or error}). Choose another folder"
+            continue
+        try:
+            library.list_all(folder)
+        except OSError as error:
+            trouble = f"The paper is saved, but {overview.NAME} beside it could not be written ({error.strerror or error})"
+        return target, trouble
+    raise OSError(trouble)
 
 
 def _ended(job, state, message):
@@ -155,17 +196,21 @@ def pick(reader, model, cancel=None):
     return readers.choose(reader, model, cancel=cancel)
 
 
-def _zipped(targets):
-    """The files of these papers in one folder; with several papers also the list that tells an AI where to begin."""
-    data, folders = io.BytesIO(), list(dict.fromkeys(target.parent for target in targets))
-    listed = overview.text(path for folder in folders for path in folder.glob("files/*/report.json"))
+def _zipped(folder):
+    """The log of a run that failed: it belongs to no saved paper, so the browser gets it as a download."""
+    data = io.BytesIO()
     with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as archive:
-        if listed:
-            archive.writestr(overview.NAME, listed)
-        for folder in folders:
-            for path in sorted(p for p in folder.rglob("*") if p.is_file()):
-                archive.write(path, path.relative_to(folder))
+        for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+            archive.write(path, path.relative_to(folder))
     return data.getvalue()
+
+
+def _papers():
+    """Everything the page shows of the papers made so far."""
+    place = library.place()
+    return {"place": library.label(place) if place else "", "place_id": library.name_id(place) if place else "",
+            "suggested": library.label(library.suggested()), "groups": library.groups(),
+            "has_search": library.has_search()}
 
 
 def safe_name(name):
@@ -214,14 +259,53 @@ class Handler(BaseHTTPRequestHandler):
         self.path = f"/{rest}"
         return self.command == "GET" or self.headers.get("X-Paper2AI") == "1"
 
-    def do_GET(self):
+    def _is_first_visit(self):
+        """The browser is started with an address that works once and leads to the real one, because other people on this
+        computer can see how a program was started."""
+        with self.jobs.changed:
+            first = self.server.first
+            if not first or not secrets.compare_digest(self.path.encode(), f"/{first}/".encode()):
+                return False
+            self.server.first = ""
+        return True
+
+    def _answer(self, act):
+        """One request. Whatever goes wrong is said on the page, which would else think that the program has ended."""
+        if self.command == "GET" and self._is_first_visit():
+            self.send_response(HTTPStatus.SEE_OTHER)
+            self.send_header("Location", f"/{self.key}/")
+            self.send_header("Content-Length", "0")
+            return self.end_headers()
         if not self._is_local():
             return self._refuse(HTTPStatus.FORBIDDEN, "Open the whole address shown in the terminal")
+        try:
+            return act()
+        except readers.ReaderError as error:
+            return self._refuse(HTTPStatus.BAD_REQUEST, str(error))
+        except desktop.NoWindow as error:
+            return self._refuse(HTTPStatus.NOT_IMPLEMENTED, str(error))
+        except ConnectionError:                            # the page was closed meanwhile
+            return None
+        except OSError as error:
+            return self._refuse(HTTPStatus.CONFLICT, f"That did not work: {error.strerror or error}")
+        except Exception as error:                         # its words are left out: they could hold a key
+            return self._refuse(HTTPStatus.INTERNAL_SERVER_ERROR, f"Unexpected problem: {type(error).__name__}")
+
+    def do_GET(self):
+        return self._answer(self._look)
+
+    def do_POST(self):
+        return self._answer(self._act)
+
+    def _look(self):
         if self.path == "/" and not self.requestline.split()[1].endswith("/"):
             return self._refuse(HTTPStatus.NOT_FOUND, "The address must end with /")
         if self.path in PAGES:
-            name, kind = PAGES[self.path]
+            name = PAGES[self.path]
+            kind = KINDS[name.rpartition(".")[2]]
             return self._send(HTTPStatus.OK, files(__package__).joinpath("web", name).read_bytes(), kind)
+        if self.path == "/api/papers":
+            return self._send(HTTPStatus.OK, _papers())
         if self.path == "/api/readers":
             return self._send(HTTPStatus.OK, readers.offers())
         if self.path == "/api/jobs":
@@ -229,42 +313,96 @@ class Handler(BaseHTTPRequestHandler):
         return self._send_result()
 
     def _send_result(self):
-        """The text of one paper, its files, or the files of all papers that are ready."""
-        jobs = self.jobs.jobs.copy()
-        if self.path == "/api/zip" and (done := [job["target"] for job in jobs.values() if job["state"] == "done"]):
-            return self._send(HTTPStatus.OK, _zipped(done), "application/zip", "papers.zip")
-        match = re.fullmatch(r"/api/jobs/([0-9a-f]{16})/(text|zip)", self.path)
-        job = jobs.get(match[1]) if match else None
-        is_log_of_failure = job and job["state"] == "failed" and "target" in job and match[2] == "zip"
-        if not job or (job["state"] != "done" and not is_log_of_failure):
-            return self._refuse(HTTPStatus.NOT_FOUND, "Not found")
-        if match[2] == "text":
-            return self._send(HTTPStatus.OK, job["target"].read_bytes(), "text/plain")
-        return self._send(HTTPStatus.OK, _zipped([job["target"]]), "application/zip", "paper2ai.zip")
-
-    def do_POST(self):
-        if not self._is_local():
-            return self._refuse(HTTPStatus.FORBIDDEN, "Open the whole address shown in the terminal")
-        try:
-            if match := re.fullmatch(r"/api/jobs/([0-9a-f]{16})/(cancel|again)", self.path):
-                return self._change(*match.groups())
-            if self.path == "/api/jobs":
-                return self._upload()
-            if self.path == "/api/try":
-                return self._try()
-            match = re.fullmatch(r"/api/readers/(\w+)/sign-in", self.path)
-            if match and match[1] in readers.APPS:
-                self.jobs.sign_in(match[1])
-                return self._send(HTTPStatus.OK, {})
-        except readers.ReaderError as error:
-            return self._refuse(HTTPStatus.BAD_REQUEST, str(error))
+        """The text of one paper, or the log of a run that failed."""
+        if match := re.fullmatch(f"/api/papers/{ID}/text", self.path):
+            if found := library.paper_of(match[1]):
+                return self._send(HTTPStatus.OK, (found[0] / f"{found[1]}.md").read_bytes(), "text/plain")
+        elif match := re.fullmatch(f"/api/jobs/{ID}/log", self.path):
+            job = self.jobs.jobs.get(match[1])
+            if job and job["state"] == "failed" and "target" in job:
+                return self._send(HTTPStatus.OK, _zipped(job["target"].parent), "application/zip", "paper2ai-log.zip")
         return self._refuse(HTTPStatus.NOT_FOUND, "Not found")
+
+    def _act(self):
+        for path, answer in ACTIONS:
+            if match := re.fullmatch(path, self.path):
+                return getattr(self, answer)(*match.groups())
+        return self._refuse(HTTPStatus.NOT_FOUND, "Not found")
+
+    def _body(self):
+        """A short text sent with the request, such as a path or a key."""
+        length = self.headers.get("Content-Length", "0")
+        if not length.isdigit() or int(length) > LONGEST_BODY:
+            return ""
+        return self.rfile.read(int(length)).decode("utf-8", "replace").strip()
+
+    def _connect(self, name, action):
+        if name not in (readers.APPS if action == "sign-in" else readers.COMPANIES):
+            return self._refuse(HTTPStatus.NOT_FOUND, "Not found")
+        if action == "sign-in":
+            self.jobs.sign_in(name)
+        elif action == "forget-key":
+            keys.forget(name)
+        else:
+            key = self._body()
+            if not keys.is_plausible(key):
+                raise readers.ReaderError("This does not look like a key. Copy it once more, without spaces")
+            if not readers.COMPANIES[name].models(key):
+                raise readers.ReaderError("The key works, but gives you no model that can read a picture")
+            return self._send(HTTPStatus.OK, {"is_kept": keys.keep(name, key)})
+        return self._send(HTTPStatus.OK, {})
+
+    def _paper(self, identity, action):
+        found = library.paper_of(identity)
+        if not found:
+            return self._refuse(HTTPStatus.NOT_FOUND, "The files of this paper are not there any more")
+        folder, name = found
+        if action == "show":
+            return self._shown(folder / f"{name}.md")
+        library.hide(folder, name, action == "remove")
+        return self._send(HTTPStatus.OK, {})
+
+    def _folder(self, identity, action):
+        folder = library.folder_of(identity)
+        if not folder:
+            return self._refuse(HTTPStatus.NOT_FOUND, "Not found")
+        if action == "show":
+            return self._shown(folder)
+        if action == "forget":
+            library.forget(folder)
+        elif (new := desktop.choose_folder(folder.parent)) and not library.found_again(folder, new):
+            return self._refuse(HTTPStatus.CONFLICT, f"There are no papers of paper2ai in {library.label(new)}")
+        return self._send(HTTPStatus.OK, {})
+
+    def _shown(self, path):
+        if not path.exists() or not desktop.show(path):
+            return self._refuse(HTTPStatus.CONFLICT, f"{library.label(path)} could not be opened")
+        return self._send(HTTPStatus.OK, {})
+
+    def _choose(self):
+        """Ask for a folder with the computer's own window."""
+        folder = desktop.choose_folder(library.place())
+        return self._send(HTTPStatus.OK, {"path": str(folder or ""), "label": library.label(folder) if folder else ""})
+
+    def _settle(self):
+        """New papers go to the folder named, by its path or as one of the list, and what waited goes there now."""
+        wanted = self._body()
+        folder = library.folder_of(wanted) or (Path(os.path.expanduser(wanted)) if wanted else library.suggested())
+        if not folder.is_absolute() or (folder := Path(os.path.abspath(folder))).is_relative_to(library.home()):
+            return self._refuse(HTTPStatus.BAD_REQUEST, "Give the whole path of a folder, such as /Users/you/Documents/Papers")
+        return self._send(HTTPStatus.OK, {"moved": library.settle(folder), "label": library.label(folder)})
+
+    def _search(self, state):
+        library.set_search(state == "on")
+        return self._send(HTTPStatus.OK, {})
 
     def _change(self, key, action):
         if key not in self.jobs.jobs:
             return self._refuse(HTTPStatus.NOT_FOUND, "Not found")
         if action == "cancel":
             self.jobs.cancel(key)
+        elif action == "forget":
+            self.jobs.forget(key)
         else:
             chosen = dict(zip(("reader", "model"), self._choice())) if "X-Reader" in self.headers else {}
             self.jobs.again(key, self.headers.get("X-Log") == "1", **chosen)
@@ -291,7 +429,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._refuse(HTTPStatus.BAD_REQUEST, "This is not a PDF file")
         try:
             key = self.jobs.add(safe_name(self.headers.get("X-Name", "")), data, reader, model,
-                                self.headers.get("X-Figures") != "0", self.headers.get("X-Log") == "1")
+                                figures=self.headers.get("X-Figures") != "0", log=self.headers.get("X-Log") == "1",
+                                cheaper=self.headers.get("X-Cheaper") == "1")
         except ValueError as error:
             return self._refuse(HTTPStatus.TOO_MANY_REQUESTS, str(error))
         return self._send(HTTPStatus.CREATED, {"id": key})
@@ -301,6 +440,7 @@ def make_server(folder, port):
     """The server, its jobs, and the address of the page."""
     jobs, key = Jobs(folder), secrets.token_urlsafe(16)
     server = ThreadingHTTPServer(("127.0.0.1", port), partial(Handler, jobs, key))
+    server.first = secrets.token_urlsafe(16)
     return server, jobs, f"http://127.0.0.1:{server.server_address[1]}/{key}/"
 
 
@@ -310,11 +450,12 @@ def serve(port):
             server, jobs, address = make_server(folder, port)
         except OSError as error:
             raise OSError(f"Port {port} is in use, perhaps by another `paper2ai app`. Try --port {port + 1}") from error
+        library.tidy()
         for name in ("SIGTERM", "SIGHUP"):                          # so that the uploaded papers are removed then too
             if hasattr(signal, name):                               # Windows has no SIGHUP, a closed terminal
                 signal.signal(getattr(signal, name), lambda *_: sys.exit())
         print(f"Open {address} in your browser. Press Ctrl+C here to stop.", flush=True)
-        webbrowser.open(address)
+        webbrowser.open(f"http://127.0.0.1:{server.server_address[1]}/{server.first}/")
         try:
             server.serve_forever()
         finally:

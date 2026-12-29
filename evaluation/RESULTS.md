@@ -3,7 +3,69 @@
 Newest first. AI in all runs unless noted: Antigravity with `gemini-helium-low`, one run per file. Machine: a Mac laptop with 24 GB
 of memory. "Old" is the pipeline before the rebuild, run with the same AI. Its scripts are not in this repository.
 
+## 29 Dec 2026: faster, a new search, a guide for each folder
+
+**What changed in the program:** several papers of a folder are converted at once; the search finds the paper first and shows whole passages; it comes on by itself from 20 papers; every folder with 2 or more papers has a guide (`CLAUDE.md`, `AGENTS.md`); in save mode figures go to the strong model at once.
+Sonnet is Claude Sonnet 5.6 (low effort to convert, high to ask), Haiku is Claude Haiku 5.5 (low). Prices as the Claude app reports them. Two models of Claude judged, without knowing whose file it was.
+
+**Facts in the file, against the printed page.** 16 papers not used to improve the program, 23 figures with 319 facts, 15 tables with 209:
+
+| | Figures: right | missing | wrong | unclear | Tables: right |
+|---|---|---|---|---|---|
+| **paper2ai, standard** | **315 (98.7%)** | 4 | 0 | 0 | 209 |
+| paper2ai, save mode | 315 (98.7%) | 4 | 0 | 0 | 209 |
+| MinerU, advanced | 185 (58.0%) | 97 | 23 | 14 | 207 |
+| Marker, `fast` | 122 (38.2%) | 183 | 1 | 13 | 205 |
+| MinerU, standard | 77 (24.1%) | 235 | 0 | 7 | 207 |
+
+In clean tables there is no advantage. Much of what the others have right about figures comes from the caption and the text around it. MinerU standard saves the figures as pictures beside its file; they did not count here.
+
+**Converting one paper:**
+
+| | Ten papers | Six papers with many figures |
+|---|---|---|
+| Standard, Sonnet alone | 276,000 tokens, $0.57 | 335,000 tokens, $0.80 |
+| Save mode | Sonnet 112,000 and Haiku 195,000, $0.28 | Sonnet 240,000 and Haiku 112,000, $0.51 |
+
+Ten papers together took about 140 s, before 335 s, with the same files byte for byte. One paper alone is not faster (about 33 s).
+
+**Comparing, reviewing, writing with sources:** six papers in a folder, 12 tasks worth 102 points. The points were written from the pages and checked by a second reader.
+
+| The AI reads | Sonnet: right | Tokens | Price of a task | Haiku: right | Tokens | Price of a task |
+|---|---|---|---|---|---|---|
+| paper2ai with the guide | 102, 102 | 203,000 and 212,000 | $0.30 | 98 to 101 | | $0.015 to $0.017 |
+| paper2ai without the guide | 102, 102 | 275,000 and 281,000 | $0.35 and $0.36 | 100 to 102 | 342,000 and 369,000 | $0.021 and $0.022 |
+| The plain PDFs | 101 | 487,000 | $0.44 | 99 | 623,000 | $0.025 |
+| MinerU, standard | 97 | 613,000 | $0.51 | 95 | 695,000 | $0.030 |
+
+- **With Haiku the guide costs one or two points of 100** and saves a quarter of the price. With Sonnet no loss was seen. For the test the guide was handed to the AI at the start, as Claude Code does by itself; it was not yet measured inside that app.
+- The lead over the PDFs in right points is too small to call proven.
+
+**Checking drafts against 72 papers:** 39 drafts, 190 sentences, half of them false.
+
+| | Right verdicts | Tokens for a draft | Price of a draft |
+|---|---|---|---|
+| Haiku, paper2ai with search | 188 | 157,000 | $0.012 |
+| Haiku, paper2ai without search | 188 | 408,000 | $0.018 |
+| Haiku, the plain PDFs | 188 | 524,000 | $0.018 |
+| Haiku, MinerU standard | 179 | 608,000 | $0.021 |
+| Sonnet, paper2ai with search | 187 | 211,000 | $0.27 |
+| Sonnet, paper2ai without search | 187 | 276,000 | $0.31 |
+
+The first try with the new search gave 184 of 190 with Haiku. Answers to five questions at once had been cut off, and names of authors shortened. The table shows the repaired version on the same drafts, so it is no clean score.
+
+**When search pays** (the 12 tasks, Haiku): nothing gained with 6 papers; $0.022 instead of $0.024 with 20; $0.020 instead of $0.022 with 72. So it is used from 20 papers on, a cautious choice between the measured points.
+
+**Not measured:** Opus with this version, finding all studies on a topic with the new search, other companies' AIs as askers or judges, Windows and Linux.
+
+## 27 Dec 2026: the benchmark, 60 new papers, seven ways, seven needs of a researcher
+
+Everything stands in [BENCHMARK-RESULTS.md](BENCHMARK-RESULTS.md); the plan, written before: [BENCHMARK.md](BENCHMARK.md). In short: tables right in the file 99.4% (MinerU 4.5.5 82.8%, Marker 56.9%, MarkItDown 24.1%); right page to cite 91% (PDFs 76%, MinerU 40 to 78%);
+one file and nothing else 115 of 116 (PDF 111, MinerU 86); a draft checked by Haiku 134 of 134 (PDFs 131, MinerU 126 to 128), by Sonnet level. No difference shown in copying difficult tables and in finding all studies that fit. Without an AI as judge our tables are level with MinerU's.
+
 ## 26 Dec 2026: is the converted library easy for an AI to use, and does it help somebody who writes?
+
+> **Corrected on 27 December 2026: the numbers of the PDFs for time, tokens, dollars and figures are void here.** The AI could not open pictures of pages it had saved in the computer's temporary folder. That cost the PDFs time, tokens and answers about figures. Right answers to the PDFs are a lower bound. The sound comparison: [BENCHMARK-RESULTS.md](BENCHMARK-RESULTS.md).
 
 Plan, written before: [PLAN-writing.md](PLAN-writing.md). Script: `ask_paragraphs.py`. 16 paragraphs of 5 sentences, each citing another paper of the library of 107; 33 of the 80 sentences were made false in one point. One chat for each paragraph.
 
@@ -340,6 +402,8 @@ model cut off take in their other rows (6 of 4,276 pages, all looked at, all rig
 same cell, and "12" accepted as "½". All closed before the second test, each with a test (`tests/test_cage_holes.py`).
 
 ## 24 Dec 2026: 107 papers and 165 questions, our files against the PDFs, Marker and MarkItDown
+
+> **Corrected on 27 December 2026: the numbers of the PDFs for time, tokens, dollars and figures are void here.** The AI could not open pictures of pages it had saved in the computer's temporary folder. That cost the PDFs time, tokens and answers about figures. Right answers to the PDFs are a lower bound. The sound comparison: [BENCHMARK-RESULTS.md](BENCHMARK-RESULTS.md).
 
 Plan, written before: [PLAN-library.md](PLAN-library.md). 107 papers of one research library in one folder, one question per new Claude Code session, no hint where to look. Right answers after
 a look by eye at every answer marked wrong:

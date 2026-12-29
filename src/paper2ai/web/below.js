@@ -1,0 +1,57 @@
+/* Below the papers: before the first one a real example, later the questions to ask, and what to tell an AI agent. Starts the page. */
+"use strict";
+const ASKS = [
+  ["Review a paper", "Compare every number in the abstract and the conclusion with the tables. List each one that differs or that no table supports, with the page."],
+  ["Write with sources", "Here is a paragraph of my text. Check every claim in it against the papers it cites, and give the sentence or table row and the page."],
+  ["Analyse many papers", "Start with 00-START-HERE.md. Which of these studies measured cognitive load, with how many participants, and what did they find? Make a table and name paper and printed page for every value."],
+];
+const LINES = ["<!-- page 8, printed 2124 -->", "| Granola bars | High | Experimental group | 22 |", "| Granola bars | High | Control group | 9 |", "| Granola bars | Low | Experimental group | 3 |", "| Granola bars | Low | Control group | 16 |", "…", "As for the factors that affected participants’ choices, the quantity of the product in the package was considered more important (U = 202.5, p = 0.03) for participants in the control group …"];
+const QUESTION = "For which product attribute did the AR group and the control group differ in importance?";
+const TELL = `Use paper2ai to turn my PDFs into files you can read. Follow https://github.com/Mseymur/paper2ai/blob/main/docs/FOR-AI-AGENTS.md
+
+Ask me first who may see the tables and figures, where the PDFs are, and where the results should go. Then convert them, and give the printed page for everything you quote.`;
+
+function example() {
+  return [
+    el("h2", { textContent: "What comes out of a paper" }),
+    el("div", { className: "three" },
+      el("section", {}, el("h3", { textContent: "The printed page" }), el("div", { className: "print" }, el("img", { src: "example-table.webp", alt: "A table of the printed page 2124", width: 914, height: 355 }), el("img", { src: "example-text.webp", alt: "A paragraph of the same page", width: 590, height: 176 }))),
+      el("section", {}, el("h3", { textContent: "The file your AI reads" }), el("pre", { textContent: LINES.join("\n") })),
+      el("section", { className: "answer" }, el("h3", { textContent: QUESTION }), el("p", {}, "The attribute was the quantity of the product in the package: the control group rated it more important (mean rank 29.90) than the AR group (mean rank 21.10). ", el("b", { textContent: "Cite p. 2124." })))),
+    el("p", { className: "credit" }, link("Pini et al. 2023", "https://doi.org/10.1007/s10055-023-00792-1"), ", CC BY 4.0, cropped. Answer by Claude Haiku 5.5 from the converted file, shortened."),
+  ];
+}
+function questions() {
+  return [
+    el("h2", { textContent: "Now ask your AI" }),
+    el("p", { className: "lead", textContent: "Open the folder with an AI that can search files, such as Claude Code, or give a chat one file. Then ask, for example:" }),
+    el("div", { className: "three" }, ...ASKS.map(([name, words]) => { const node = button("Copy the question", () => copy(node, () => words)); return el("section", {}, el("h3", { textContent: name }), el("p", { textContent: words }), node); })),
+    el("p", { className: "credit", textContent: "Look up what the AI quotes before you rely on it." }),
+  ];
+}
+function agentParts() {
+  const node = button("Copy for my AI", () => copy(node, () => TELL), "press");
+  return [
+    el("div", {}, el("h2", { id: "agents-title", textContent: "Or let your AI do it" }),
+      el("p", { textContent: "An AI agent such as Claude Code does not need this page. Give it this text: it installs paper2ai, asks you what it must know, and converts your papers itself." }),
+      el("p", { textContent: "The papers it makes are listed here too, in the folder it used." }), el("div", { className: "row" }, node)),
+    el("pre", { textContent: TELL }),
+  ];
+}
+
+/* ---- Start ---- */
+
+$("#to-agents").onclick = (event) => { event.preventDefault(); $("#agents").scrollIntoView(); $("#agents").focus({ preventScroll: true }); };
+document.addEventListener("dragover", (event) => { event.preventDefault(); if (state.reader) document.body.classList.add("over"); });
+document.addEventListener("dragleave", (event) => { if (!event.relatedTarget) document.body.classList.remove("over"); });
+document.addEventListener("drop", (event) => { event.preventDefault(); document.body.classList.remove("over"); drop(event.dataTransfer); });
+const lookAgain = () => { if (!document.hidden && !state.isMoving) refresh().catch(() => null); };
+window.addEventListener("focus", lookAgain);
+setInterval(lookAgain, LOOK_AGAIN_MS);
+
+change({ open: state.reader ? "papers" : "reader" });
+trying(async () => {
+  await Promise.all([refresh(), poll()]);
+  if (state.reader && needsPlace()) change({ open: "place" });
+})();
+trying(findReaders)();

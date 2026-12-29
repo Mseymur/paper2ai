@@ -2,13 +2,14 @@
 import pytest
 from conftest import FakeLayout, put
 
-from paper2ai import cli, layout, readers
+from paper2ai import cli, layout, library, readers
 
 
 @pytest.fixture(autouse=True)
 def told_layout(monkeypatch):
     monkeypatch.setattr(cli, "Layout", lambda: FakeLayout(*[[("text", (0, 0, 600, 700))]] * 9))
     monkeypatch.setattr(cli, "is_model_here", lambda: True)
+    monkeypatch.setattr(cli, "PAPERS_AT_ONCE", 1)            # what a test puts in place of the real thing stays in its process
 
 
 def test_a_folder_is_converted_and_a_bad_file_does_not_stop_it(make_pdf, tmp_path, capsys):
@@ -71,7 +72,8 @@ def test_another_paper_with_the_same_name_does_not_replace_the_first(make_pdf, t
     out = str(tmp_path / "out")
     for text in ("One.", "Two.", "Two."):
         assert cli.main([str(make_pdf(put(text, 50, 100))), "--reader", "none", "-o", out]) == 0
-    assert sorted(p.name for p in (tmp_path / "out").iterdir()) == ["00-START-HERE.md", "files", "paper (2).md", "paper.md"]
+    assert sorted(p.name for p in (tmp_path / "out").iterdir()) == [
+        "00-START-HERE.md", "AGENTS.md", "CLAUDE.md", "files", "paper (2).md", "paper.md"]
     assert "One." in (tmp_path / "out/paper.md").read_text()
 
 
@@ -97,3 +99,41 @@ def test_the_list_of_models_names_the_next_step(monkeypatch, capsys):
     said = capsys.readouterr().out
     for part in ("--reader a --model m1  (recommended)", "Sign in with: x login", "Get it at https://get.example", "ollama pull"):
         assert part in said
+
+
+def test_converted_papers_are_listed_for_people_and_for_ai_agents(make_pdf, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "Layout", lambda: FakeLayout([("text", (0, 0, 600, 700))], [("text", (0, 0, 600, 700))]))
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["papers"]) == 0 and "No papers yet" in capsys.readouterr().out
+    paper = str(make_pdf(put("One.", 50, 100)))
+    assert cli.main([paper, "--reader", "none", "-o", "hidden", "--unlisted"]) == 0
+    assert cli.main([paper, "--reader", "none", "-o", "shown"]) == 0
+    capsys.readouterr()
+    assert cli.main(["papers"]) == 0
+    assert capsys.readouterr().out.splitlines() == [str(tmp_path / "shown"), "  paper.md  paper"]
+
+
+def test_papers_finished_before_a_stop_are_listed(make_pdf, tmp_path, monkeypatch, capsys):
+    real, done = cli.convert, []
+
+    def convert(paper, *rest, **options):
+        if len(done) == 2:
+            raise readers.ReaderError("The usage limit is reached", stop=True)
+        done.append(paper)
+        return real(paper, *rest, **options)
+    monkeypatch.setattr(cli, "convert", convert)
+    for name in "abc":
+        make_pdf(put(f"Paper {name}.", 50, 100), name=f"{name}.pdf")
+    out = tmp_path / "out"
+    assert cli.main([str(tmp_path / f"{name}.pdf") for name in "abc"] + ["-o", str(out), "--reader", "none"]) == 2
+    assert (out / "00-START-HERE.md").exists() and len(library.groups()[0]["papers"]) == 2
+    assert "usage limit" in capsys.readouterr().err
+
+
+def test_a_list_that_cannot_be_written_is_only_a_warning(make_pdf, tmp_path, monkeypatch, capsys):
+    def refuse(*_):
+        raise PermissionError(13, "Permission denied")
+    monkeypatch.setattr(cli.library, "note", refuse)
+    papers = [str(make_pdf(put(f"Paper {name}.", 50, 100), name=f"{name}.pdf")) for name in "ab"]
+    assert cli.main([*papers, "-o", str(tmp_path / "out"), "--reader", "none"]) == 0
+    assert (tmp_path / "out" / "00-START-HERE.md").exists() and "not listed" in capsys.readouterr().err

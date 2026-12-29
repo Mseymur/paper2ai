@@ -10,19 +10,22 @@ import urllib.parse
 import urllib.request
 from http import HTTPStatus
 
-from .reader import MAX_REPLY, USED, Reader, ReaderError, explain, parsed
+from .reader import MAX_REPLY, USED, Cancelled, Reader, ReaderError, explain, parsed
 
 TIMEOUT = 240            # seconds
 SLOW_TIMEOUT = 900       # seconds: a model on this computer takes its time
 LONGEST_REPLY = 8000     # tokens: small models can repeat themselves without end
 LOOK_TIMEOUT = 2         # seconds: for asking which models a program on this computer has
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
+BUSY = {429, 503, 529}     # too many requests in this minute, or too many people: works again soon
+PATIENCE = (5, 20, 60)   # seconds to wait before asking again
 
 
 class Server(Reader):
     """Any server with an OpenAI-style chat API. A key, if one is needed, comes from PAPER2AI_API_KEY."""
 
     name = "server"
+    warmth = {"temperature": 0}
 
     def __init__(self, url, model, cancel=None):
         super().__init__(model, cancel)
@@ -48,36 +51,69 @@ class Server(Reader):
         return f"server {self.url}"
 
     def _send(self, prompt, picture, schema):
-        body = {"model": self.model, "temperature": 0, "messages": [{"role": "user", "content": [
+        body = {"model": self._asked_model(), **self.warmth, "messages": [{"role": "user", "content": [
             {"type": "text", "text": prompt},
             {"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(picture).decode()}}]}],
             "response_format": {"type": "json_schema", "json_schema": {"name": "reply", "strict": True, "schema": schema}}}
         if self.is_here:
             body["max_tokens"] = LONGEST_REPLY           # some companies' servers know it by another name
-        headers = {"Content-Type": "application/json"}
-        if key := os.environ.get("PAPER2AI_API_KEY"):
-            headers["Authorization"] = f"Bearer {key}"
-        request = urllib.request.Request(f"{self.url}/chat/completions", json.dumps(body).encode(), headers)
+        answer = self._post("/chat/completions", {**body, **self._more()})
         try:
-            with self._opener().open(request, timeout=SLOW_TIMEOUT if self.is_here else TIMEOUT) as reply:
-                answer = json.loads(reply.read(MAX_REPLY))
-                choice = answer["choices"][0]
-                content = choice["message"]["content"]
-        except urllib.error.HTTPError as error:
-            if error.code == HTTPStatus.NOT_FOUND:
-                raise ReaderError(f"The server at {self.url} does not know this address or the model {self.model}",
-                                  stop=True) from error
-            raise explain("the server", f"{error.code} {error.reason} " + error.read(2000).decode("utf-8", "replace")) from error
-        except (OSError, http.client.HTTPException, KeyError, IndexError, TypeError, ValueError) as error:
-            is_late = isinstance(getattr(error, "reason", error), TimeoutError)
-            raise ReaderError(f"The server at {self.url} {'took too long' if is_late else 'did not answer properly'}",
-                              again=not is_late) from error
+            choice = answer["choices"][0]
+            content = choice["message"]["content"]
+        except (KeyError, IndexError, TypeError) as error:
+            raise ReaderError(f"The server at {self.url} did not answer properly") from error
         if choice.get("finish_reason") == "length":
             raise ReaderError("The model's answer was too long and was cut off", again=False)
         usage = answer.get("usage") or {}
         return {**parsed(content, schema), USED: {"model": str(answer.get("model") or self.model),
                                                   "input": usage.get("prompt_tokens", 0),
                                                   "output": usage.get("completion_tokens", 0)}}
+
+    def _asked_model(self):
+        return self.model
+
+    def _more(self):
+        """What else a company's server is told."""
+        return {}
+
+    def _headers(self):
+        key = os.environ.get("PAPER2AI_API_KEY")
+        return {"Authorization": f"Bearer {key}"} if key else {}
+
+    def _post(self, path, body):
+        """The answer as a dict. A server that is only busy is asked again after a while."""
+        for wait in (*PATIENCE, None):
+            request = urllib.request.Request(self.url + path, json.dumps(body).encode(),
+                                             {"Content-Type": "application/json", **self._headers()})
+            try:
+                return self._opened(request)
+            except urllib.error.HTTPError as error:
+                said = error.read(2000).decode("utf-8", "replace")
+                if error.code not in BUSY or wait is None or "quota" in said.lower():
+                    raise self._explained(error, said) from error
+            if self.cancel.wait(wait):
+                raise Cancelled("Cancelled")
+        raise AssertionError("the last try returns or raises")
+
+    def _opened(self, request):
+        try:
+            with self._opener().open(request, timeout=SLOW_TIMEOUT if self.is_here else TIMEOUT) as reply:
+                answer = json.loads(reply.read(MAX_REPLY))
+        except urllib.error.HTTPError:
+            raise
+        except (OSError, http.client.HTTPException, ValueError) as error:
+            is_late = isinstance(getattr(error, "reason", error), TimeoutError)
+            raise ReaderError(f"The server at {self.url} {'took too long' if is_late else 'did not answer properly'}",
+                              again=not is_late) from error
+        if not isinstance(answer, dict):
+            raise ReaderError(f"The server at {self.url} did not answer properly")
+        return answer
+
+    def _explained(self, error, said):
+        if error.code == HTTPStatus.NOT_FOUND:
+            return ReaderError(f"The server at {self.url} does not know this address or the model {self.model}", stop=True)
+        return explain("the server", f"{error.code} {error.reason} {said}")
 
     def _opener(self):
         """Never follows a redirect with the key, and never sends a request for this computer through a proxy."""

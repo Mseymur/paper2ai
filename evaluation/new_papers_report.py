@@ -7,10 +7,11 @@ from ask_library import by_chance, corrected
 from score_new_papers import is_right
 
 MAIN, DRAWS = "ours-claude-sonnet-5-6-low", 10_000
+SIDE = 0.05 / 7 / 2      # 95% shared among the seven needs of BENCHMARK.md
 
 
-def lead(pairs, seed=0):
-    """(difference in points, 95% interval) of [(paper, ours right, other right)], drawing whole papers again."""
+def lead(pairs, seed=0, side=0.025):
+    """(difference in points, its interval) of [(paper, ours right, other right)], from drawing papers again; 95% by default."""
     papers, draw = defaultdict(list), random.Random(seed)
     for paper, ours, other in pairs:
         papers[paper].append(ours - other)
@@ -20,7 +21,7 @@ def lead(pairs, seed=0):
         some = draw.choices(groups, k=len(groups))
         means.append(100 * sum(a for a, _ in some) / sum(n for _, n in some))
     means.sort()
-    return 100 * sum(a for a, _ in groups) / sum(n for _, n in groups), means[int(0.025 * DRAWS)], means[int(0.975 * DRAWS)]
+    return 100 * sum(a for a, _ in groups) / sum(n for _, n in groups), means[int(side * DRAWS)], means[int((1 - side) * DRAWS)]
 
 
 def judged(papers):

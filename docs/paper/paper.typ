@@ -1,6 +1,6 @@
 // Build: typst compile --root . docs/paper/paper.typ
-// Every measured number comes from evaluation/RESULTS.md; every example is real output. Pictures: docs/images/draw.py
-#set document(title: "paper2ai: Making Academic Papers Readable for AI Assistants", date: datetime(year: 2026, month: 12, day: 26))
+// Every measured number comes from evaluation/BENCHMARK-RESULTS.md and evaluation/RESULTS.md; every example is real output. Pictures: docs/images/draw.py
+#set document(title: "paper2ai: Making Academic Papers Readable for AI Assistants", date: datetime(year: 2026, month: 12, day: 27))
 #set page(paper: "a4", margin: (x: 2.4cm, y: 2.3cm), numbering: "1")
 #set text(font: "Libertinus Serif", size: 10.5pt, lang: "en")
 #set par(justify: true, leading: 0.62em, spacing: 0.95em)
@@ -30,16 +30,16 @@
   #text(size: 17pt, weight: "bold")[paper2ai: Making Academic Papers Readable\ for AI Assistants]
   #v(0.2em)
   The paper2ai authors \
-  #text(fill: soft)[Draft, 26 December 2026]
+  #text(fill: soft)[Draft, 27 December 2026]
 ]
 
 #v(0.6em)
 #block(inset: (x: 1.2em))[
   *Abstract.* Researchers now analyse, review and write papers together with AI assistants, but the papers reach the assistant as PDFs, a format made for printing. We ask what a paper must offer so that an
   AI can work with it, and present paper2ai, an open-source program that turns a PDF into such a file: copied text, tables compared with the words stored in the PDF, the values of charts, printed page numbers, and
-  a first file that tells the assistant how to use a whole library. In a library of 107 papers, assistants answered 165 questions from our files without a measurable difference to the PDFs, in half the time and at about the same price for each question, the conversion (\$0.40 a paper) not counted. Checking paragraphs with five cited claims took them 38 to 44% fewer
-  tokens. The files of two free converters, which hold no usable figures, failed on most questions about figures; for plain text one of them did as well. Of 349 tables in 119 papers opened only after the program was frozen, an AI judge found 94.3% right in a first test and 99.4% in a second, after repairs; MinerU 4.4.6 reached
-  86.4% and 78.6%, Marker 2.2.1 51.1% and 50.3%. The same model does as well or better when it reads one table at a time from the PDF, and a strict count without a judge shows no certain lead over MinerU. When a file marked a value as uncertain, assistants told the user in 73 of 80 cases. The gain of a conversion is therefore not a better answer, but less reading for each one.
+  a first file that tells the assistant how to use a whole library. In a benchmark planned beforehand, with 60 new papers and seven ways of giving them to an assistant, nearly every way delivered the text; the difference lay in the rest of a paper. With one file and nothing else, a small assistant answered 75 of 75 questions about tables and figures from ours, 70 from the PDF and 45 from that of MinerU 4.5.5, which keeps
+  pictures beside its file. In the files themselves 99.4% of 174 tables were right with ours, 82.8% with MinerU, 56.9% with Marker 2.2.1. In long conversations the small assistant named the right page to cite in 91% of answers, against 76% with the PDFs and 40 to 78% with MinerU. Checking drafts, it was right on 134 of 134 claims, against 126 to 128 with MinerU and 131 with the PDFs, the last no certain difference. A stronger assistant checked them equally well with ours, MinerU's and the PDFs, and with either model no gain was shown over the PDFs in right answers. A strict count of tables without a judge shows no
+  lead over MinerU. When a file marked a value as uncertain, assistants told the user in 73 of 80 cases. Against the PDFs, the gain of a conversion is therefore not a better answer, but pages to cite and less time.
 ]
 
 = Introduction
@@ -48,7 +48,7 @@ A doctoral student compares the effect sizes of forty studies. A reviewer checks
 
 A PDF describes a printed page. It records where each letter stands, not which letters form a column, a table or a sentence, and it keeps the values of a chart only as a picture. An assistant can cope in two ways, and both have a price. It can extract the stored text: that is quick, but columns run into
 each other, tables fall apart, figures vanish, and text that nobody sees on the page comes along (@draft). Or it can look at pictures of the pages: that shows everything, but has to be repeated for every question and every paper.
-Converting each paper once into a form made for the assistant avoids both, if the conversion can be trusted. This is the weak point. In our tests on new papers, MinerU wrote 14 and 21% of the tables wrong and Marker 49 and 50%, and their files gave no sign of it.
+Converting each paper once into a form made for the assistant avoids both, if the conversion can be trusted. This is the weak point. In three tests on new papers, MinerU wrote 14 to 23% of the tables wrong and Marker 43 to 50%, and their files gave no sign of it.
 
 #figure(placement: auto,
   image("../images/hero-light.svg", width: 100%),
@@ -57,12 +57,12 @@ Converting each paper once into a form made for the assistant avoids both, if th
 
 This paper asks what a paper must offer to be readable for an AI, builds it, and measures whether it helps (@purpose). The questions are:
 
-- *RQ1.* What changes for an assistant that analyses papers or checks a written text when it gets converted files instead of PDFs?
+- *RQ1.* What changes for an assistant that analyses papers or checks a written text when it gets our files instead of PDFs or the files of other converters?
 - *RQ2.* How many tables of unseen papers come out right, compared with other converters and with the model alone?
 - *RQ3.* Which reading errors does a comparison with the PDF's own words reveal, how often does it doubt a table that is right, and does the assistant pass a doubt on?
 - *RQ4.* What is left when the PDF holds no words, as in a scan?
 
-We contribute (1) seven requirements for a paper that an AI is to read, with the evidence for each and its strength (@sec-needs); (2) paper2ai, an open-source program that meets them (@sec-system); (3) measurements with a library of 107 papers and with 119 papers opened only after the program was frozen, including the results that speak against converting (@sec-eval);
+We contribute (1) seven requirements for a paper that an AI is to read, with the evidence for each and its strength (@sec-needs); (2) paper2ai, an open-source program that meets them (@sec-system); (3) measurements with 179 papers opened only after the program was frozen and with a library of 107 papers, including the results that speak against converting (@sec-eval);
 and (4) advice on when a conversion helps a researcher and when it does not (@sec-use).
 
 #figure(placement: auto,
@@ -100,10 +100,10 @@ People skim a paper; an assistant lists files, searches for a word, opens a few 
   table(columns: (auto, 1.05fr, 1.5fr), align: left, inset: (x: 5pt, y: 4.5pt),
     head[Requirement][In paper2ai][Evidence],
     [1. Complete], [Everything visible is in the file. What is left out, such as hidden text and page headers, is listed], [_Measured._ 213,912 printed lines of 227 papers looked up by another program: 191 not found, none of them a visible sentence of the text. The search notices 90% of single deleted sentences],
-    [2. Figures in words], [Values of charts, labels, arrows, a short description], [_Measured, mixed._ On 20 questions about figures Claude Haiku, a small model, was right 20 times in one run and 15 in another, against 13 with the PDFs; Claude Sonnet, a stronger one, 20 and 20. When the pictures lay beside the file, descriptions brought no gain],
+    [2. Figures in words], [Values of charts, labels, arrows, a short description], [_Measured._ With one file and nothing else, Claude Haiku, a small model, answered 35 of 35 questions about figures from ours, 30 from the PDF, 5 to 11 from files without descriptions. When the pictures lay beside the file, descriptions brought no gain],
     [3. Honest], [Verified and doubtful tables are named; "\~" for estimates; [?] where a scan is hard to read], [_Judgement:_ a wrong value that looks right does the greatest harm. _Measured:_ assistants pass such a mark on in 73 of 80 cases],
     [4. Findable], [One sentence for each line; merged cells repeated in each row; contents with line numbers], [_Trial_ with 11 questions, one sentence for each line and all papers side by side: 6.5 instead of 7.0 steps, tokens unchanged. Contents list: 7% (Sonnet) and 15% (Haiku) fewer tokens],
-    [5. Citable], [The printed page number stands before the text of each page], [_Measured,_ see @writing. PDF page 5 may be page 2121 of the journal],
+    [5. Citable], [The printed page number stands before the text of each page], [_Measured,_ see @needsresult. PDF page 5 may be page 2121 of the journal],
     [6. Compact], [Plain Markdown], [_Measured._ For tables with merged cells, HTML took 28% more characters. Whole papers took 8% more tokens as JSON and 13% more as HTML, without better answers],
     [7. Self-explaining], [A first file, `00-START-HERE.md`, lists all papers and says how to search, cite and trust them], [_Measured_ with Haiku: 16% fewer tokens (1 to 28%) than with our earlier list, `papers.md`, which stood last in the folder and was opened for only 22 of 165 questions],
     table.hline(stroke: rule)),
@@ -164,9 +164,9 @@ hundred names only. It says in five points how to find, cite and trust a passage
 
 == Set-up
 
-*Models.* Tables were read by Claude Sonnet 5.6 and Claude Haiku 5.5, both at low effort. All runs took place between 23 and 26 December 2026 on one Apple laptop, one run for each condition unless stated. @versions says which version of the program each test used.
+*Models.* Tables were read by Claude Sonnet 5.6 and Claude Haiku 5.5, both at low effort. All runs took place between 23 and 27 December 2026 on one Apple laptop, one run for each condition unless stated. @versions says which version of the program each test used.
 
-*Other converters.* We compare with MinerU 4.4.6 (`standard`), Marker 2.2.1 (`fast`, its default on this computer) and MarkItDown 0.1.10. MinerU's `advanced` and Marker's larger modes need other hardware and were not run. MinerU was tested on tables only, not in the library. Marker found no pictures on this computer, also when asked for them. Version 4.5 of MinerU appeared after our tests on new papers; we ran 4.5.4 on the public benchmark and on the second set of new papers. The models inside MinerU and Marker are small and run on the user's computer for free, whereas our tables were read by a much larger model over the internet. This is a comparison of programs as people get them, not of models of equal size. A further condition uses no converter: Sonnet receives the PDF and is asked for one table at a time.
+*Other converters.* The benchmark uses MinerU 4.5.5 (`standard`), both as files and through its own library for AI agents, Marker 2.2.1 (`fast`, its default on this computer) and MarkItDown 0.1.10; earlier tests used MinerU 4.4.6 and 4.5.4. MinerU's `advanced` and Marker's larger modes need other hardware and were not run. Marker found no pictures on this computer, also when asked for them. The models inside MinerU and Marker are small and run on the user's computer for free, whereas our tables were read by a much larger model over the internet. This is a comparison of programs as people get them, not of models of equal size. A further condition uses no converter: Sonnet receives the PDF and is asked for one table at a time.
 
 *Data.* @data lists the material. The program had been developed on 240 other pages of the benchmark, and its model chosen on 40 more. Before each test on unseen papers the program was frozen and a plan with the main comparisons written down; the plans were not registered with a third party. The repository holds them with their dated changes, and the scripts.
 
@@ -174,7 +174,8 @@ hundred names only. It says in five points how to find, cite and trust a passage
   table(columns: (auto, 1fr, 1fr), align: left,
     head[Material][What it is][Who knows the right answer],
     [Planted errors], [9,129 errors of 25 kinds, planted in 399 tables of the library below that the check had accepted], [the script that planted them],
-    [New papers, two tests], [176 tables of 59 and 173 tables of 60 arXiv papers from 15 fields, drawn by rule], [the authors' LaTeX and the printed page],
+    [Our benchmark, 60 papers], [174 tables; 116 questions; 27 drafts with 134 claims, 66 of them false; 59 tables to copy; 3 questions on which of 31 papers fit], [the printed page; the authors' LaTeX found the candidates],
+    [New papers, two earlier tests], [176 tables of 59 and 173 tables of 60 arXiv papers from 15 fields, drawn by rule], [the authors' LaTeX and the printed page],
     [olmOCR-bench @olmocr], [118 pages with 484 tests on tables, columns, headers and footers], [the makers of the benchmark],
     [Library], [107 papers and theses on human-computer interaction, 2,683 pages; 165 questions and 4 comparison tables], [an evidence list with quotes made earlier; for tables and figures, a model that saw only the pages],
     [Paragraphs], [16 paragraphs of 5 sentences, each citing another paper of the library; 33 of 80 sentences made false in one point], [the same list, facts not used before],
@@ -187,81 +188,72 @@ hundred names only. It says in five points how to find, cite and trust a passage
 #figure(placement: auto,
   table(columns: (1.3fr, 1.1fr, 1fr), align: left,
     head[Test][Version of the program][Pages known to the makers?],
-    [Benchmark, 118 pages (@bench)], [23 December], [no],
-    [Library, 165 questions (@library)], [23 December, layout tuned in a pilot with other questions], [the papers yes, the questions no],
+    [olmOCR-bench, 118 pages (@bench)], [23 December], [no],
+    [Library, 165 questions], [23 December, layout tuned in a pilot with other questions], [the papers yes, the questions no],
     [New papers, first test (@tables)], [24 December, morning], [no],
     [New papers, second test (@tables)], [24 December, after repairs], [no],
-    [Paragraphs (@writing); planted errors (@planted); scans; marked values], [26 December], [the papers yes; paragraphs, scan pages and questions no],
+    [Our benchmark, 60 papers (@needsresult, @work)], [26 December, as published], [no],
+    [Planted errors (@planted); scans; marked values; paragraphs], [26 December], [the papers yes; paragraphs, scan pages and questions no],
     table.hline(stroke: rule)),
   caption: [Which version was tested on what.],
 ) <versions>
 
-*Judging the new papers.* A table counts as right when nothing in it would mislead a reader. Claude Opus 5.6 compared each version with the page and the LaTeX without knowing which program had made it. Every table it called wrong (of MarkItDown's 20) and 10 of each program that it called right were then examined by further
+*Judging the earlier tests on new papers.* A table counts as right when nothing in it would mislead a reader. Claude Opus 5.6 compared each version with the page and the LaTeX without knowing which program had made it. Every table it called wrong (of MarkItDown's 20) and 10 of each program that it called right were then examined by further
 AI agents, also without names, and their verdict counted. This changed little: in the first test 166 right tables of paper2ai stayed 166, MinerU's 151 became 152, Marker's 91 became 90. No person judged a table; wherever this paper says "we looked at", AI agents did so and reported. As a control, the judge found 20 of 20 planted digits in each test and gave 19 of 20 copies the verdict of the original; merged rows were not planted. Because judge and reader come from the same company, we add a
 _strict count_ without any model: a table passes if all numbers of each LaTeX row stand in one row, in order, with nothing else between them. It also fails right tables that are written differently.
 
 *Corrections after the scores were known.* Two faults of the scoring script were found late: it removed stars from what the judge saw, and it had dropped one printed table. We corrected them for all programs and judged the cases concerned again. With the scripts as frozen, paper2ai had 165 of 176 and 169 of 172 tables right, the PDF 173 and 169, MinerU 151 and 134, Marker 90 and 87. This paper prints the corrected scores; the
 order is the same. Before any verdict, 5 of 181 tables of the first test were dropped for all programs because their LaTeX holds no values.
 
-*Statistics.* Intervals are 95% intervals from drawing whole papers, pages or paragraphs again 10,000 times, because tables of one paper are not independent. Tokens are all tokens sent to the assistant in all its steps, repeated ones included; repeated ones are cheaper, which is why tokens and price differ. Paired differences are also tested with the exact McNemar test; with several comparisons the p values are corrected by Holm's method. Bold numbers in tables are the best of their group.
+*Judging the benchmark.* The printed page decided. Before the run three readers compared all 135 claims of the drafts with it: 134 were keyed rightly, one was unclear and dropped. An AI judge scored the answers by meaning; what it called wrong was compared with the page by fresh agents who did not know the program: 10 verdicts on claims, 33 copied tables and 24 answers, all of them wrong. So was the one verdict missed by the stronger model. Of the answers called right, 70 were looked at too, and all were right; copied tables and verdicts called right had no such second look.
 
-== RQ1: What does a converted library change? <sec-library>
+*Statistics.* Intervals are 95% intervals from drawing whole papers, pages or paragraphs again 10,000 times, because tables of one paper are not independent. Tokens are all tokens sent to the assistant in all its steps, repeated ones included; repeated ones are cheaper, which is why tokens and price differ. For the benchmark, seven main numbers were named beforehand, one for each need of a researcher, and their intervals are 99.3% (95% divided among seven). Paired differences in the earlier tests are also tested with the exact McNemar test; with several comparisons the p values are corrected by Holm's method. Bold numbers in tables are the best of their group.
 
-We put 107 papers into one folder and let Claude Code answer 165 questions, each in a new session and without a hint where to look. The folder held either the PDFs, our files, or those of Marker or MarkItDown. With PDFs the assistant could look at the pages and also extract their text. Half of the 80 claims to be verified had been
-falsified by changing one value, direction or name.
+== RQ1: What changes with converted files? <sec-library>
 
-#figure(placement: auto,
-  table(columns: (1fr, auto, auto, auto, auto, auto, auto, auto), align: (left, right, right, right, right, right, right, right),
-    head[][Claims (80)][Sentences (45)][Tables (20)][Figures (20)][All (165)][Tokens][Seconds],
-    [*Sonnet 5.6*], [], [], [], [], [], [], [],
-    [paper2ai], [80], [45], [20], [20], [*165*], [69,851], [*8.9*],
-    [PDFs], [80], [45], [20], [20], [*165*], [79,558], [17.3],
-    [MarkItDown], [79], [45], [18], [7], [149], [78,187], [10.7],
-    [Marker], [77], [43], [19], [5], [144], [81,379], [10.4],
-    table.hline(stroke: thin),
-    [*Haiku 5.5*], [], [], [], [], [], [], [],
-    [paper2ai], [76], [45], [18], [20], [*159*], [96,622], [*9.8*],
-    [PDFs], [78], [45], [20], [13], [156], [112,650], [20.1],
-    [MarkItDown], [76], [45], [16], [5], [142], [110,326], [14.7],
-    [Marker], [72], [43], [19], [4], [138], [112,224], [12.5],
-    table.hline(stroke: rule)),
-  caption: [Right answers about a library of 107 papers, and mean tokens and seconds for a question. Marker failed on 3 of the 107 papers, which concerns 6 questions, and found no pictures in its default mode on this computer.],
-) <library>
-
-*Against the PDFs we found no difference in right answers* (@library; p = 1 and p = 0.58). The strong model is at the ceiling, so the questions could not show a small one. What changes is the effort. With our files, a question took about half the time (0.51 and 0.49 times) and 12 to 14% fewer tokens, but not less money: 1.04 times the price of the PDFs (0.99 to 1.09) with Sonnet and 1.05 times (0.98 to 1.13) with Haiku. Most of the gain in time comes from having text at all, since the other converters' files were nearly as quick with Sonnet.
-
-*Against the other converters the difference lies in figures.* Of 20 questions about figures, Haiku answered 20 from our files, 13 from the PDFs, 5 from MarkItDown's files and 4 from Marker's. The whole lead rests on these questions, whose answers were read from the pages by a Claude model; without them no two conditions differ significantly. Describing figures in advance is not always worth its price. In a second run,
-in which the assistant could open the pictures beside the file, it was right 19 times of 20 with descriptions and 20 times without them (Sonnet), and 15 and 16 times (Haiku). That Haiku had 20 in the first run and 15 in the second shows how much single runs vary. Reading figures had taken 55% of all money we spent on readers; it can be switched off.
-
-*Plain sentences need no special file.* All 45 were found with MarkItDown's files too, and 43 with Marker's. For work that needs only the text, a free converter is enough. Without the questions about figures, Haiku was even slightly behind the PDFs with our files (139 against 143 of 145).
-
-*Pages.* For 87 questions and claims the evidence list names a printed page. Sonnet gave it in 78 cases with our files and in 83 with the PDFs, Haiku in 66 and 63. This was before the repair described below.
-
-*Checking a written paragraph takes 38 to 44% fewer tokens.* Somebody who writes hands over a paragraph and wants to know whether each sentence is true to the paper it cites. We gave the assistant 16 such paragraphs (@writing). We found no difference in verdicts between our files and the PDFs (80 and 79 of 80 with Sonnet, 77 and 76 with Haiku); 80 sentences would show only a difference of about ten points. MarkItDown's plain files did as well (78), since all claims stand in running text.
-With our files the assistant needed 0.56 times the tokens (0.48 to 0.65) with Sonnet and 0.62 times (0.51 to 0.75) with Haiku, 0.50 and 0.63 times the time, and 0.75 and 0.79 times the money, the conversion not counted. The saving is larger than for single questions, because five papers have to be opened in one conversation and everything read stays in it.
+Before the run we wrote down seven needs of a researcher and one main number for each (@needsresult). Sixty arXiv papers from 15 fields, not used before, were given to an assistant in seven ways: as PDFs, as our files, as the files of MinerU, Marker and MarkItDown, through MinerU's library for agents, and with a search command that is still in development and not part of the published program. Assistant, wording and tools were the same. We mostly used the small Claude Haiku, because an earlier test had shown the stronger Sonnet at the ceiling.
 
 #figure(placement: auto,
-  table(columns: (1fr, auto, auto, auto, auto, auto), align: (left, right, right, right, right, right),
-    head[][Right verdicts (80)][Right page (54)][Tokens][Seconds][US dollars],
-    [*Sonnet 5.6*], [], [], [], [], [],
-    [paper2ai], [*80*], [47], [*152,027*], [*24.0*], [*0.183*],
-    [PDFs], [79], [*52*], [272,142], [48.4], [0.243],
-    table.hline(stroke: thin),
-    [*Haiku 5.5*], [], [], [], [], [],
-    [paper2ai], [77], [43], [*415,030*], [*44.3*], [*0.017*],
-    [paper2ai with the earlier list], [75], [44], [493,773], [48.9], [0.018],
-    [PDFs], [76], [44], [671,442], [70.0], [0.021],
-    [MarkItDown], [*78*], [38], [585,388], [75.5], [0.021],
-    [Marker], [71], [23], [448,259], [51.9], [0.018],
+  table(columns: (1.6fr, auto, auto, auto, auto), align: (left, right, right, right, right),
+    head[What a researcher needs][paper2ai][MinerU, files][MinerU, agents][PDFs],
+    [Tables right in the file (174)], [*99.4%*], [82.8%], [], [],
+    [Right page to cite (116 questions)], [*91.4%*], [39.7%], [78.4%], [75.9%],
+    [Difficult tables copied right (59)], [*58*], [56], [56], [55],
+    [Claims of a draft judged rightly (134)], [*134*], [126], [128], [131],
+    [... the same by Sonnet], [133], [*134*], [*134*], [*134*],
+    [All studies that fit, F1 (31 papers)], [*94.3%*], [91.1%], [90.5%], [93.0%],
+    [One file and nothing else (116 questions)], [*115*], [86], [], [111],
+    [... of these on figures (35)], [*35*], [5], [], [30],
+    [Tokens for checking a draft], [*365,495*], [595,024], [640,429], [460,628],
     table.hline(stroke: rule)),
-  caption: [Checking 16 paragraphs with five cited claims each. "Right page": the number given is one that the evidence list names for the fact, for the 54 sentences whose page is known. Tokens, time and price are means for a paragraph.],
-) <writing>
+  caption: [The benchmark. Assistant: Claude Haiku 5.5 unless stated. One run each; "all studies" is the mean of three.],
+) <needsresult>
 
-*Page numbers were our weak point.* With Sonnet the PDFs led in pages to cite, 52 against 47 of 54. Six of our seven misses had one cause: the printed numbers of three journals were of a kind our program did not recognise, such as 112827 or 15:8 for page 8 of article 15. The assistant had cited what our file told it. After a repair, the same paragraphs gave 54 of 54 right pages with Sonnet and 53 with Haiku, at the same cost and with 80 and 78 right verdicts. Smaller repairs made after that were not tested in this way. Since these questions had shown us the fault, other papers may do less well.
+*Against the PDFs we found no gain in right answers.* Of the main numbers only the page to cite is certainly better, by 15.5 points (4.4 to 27.4): our file carries the printed page before the text of each page. This holds for the small model in one run; Sonnet named the right page in 97% of answers with both. The leads in drafts (2.2 points, 0.0 to 6.2), copied tables (5.1, 0.0 to 15.2) and single files (3.4, −1.7 to 9.6) may be chance. Drafts took 0.68 times the time (0.60 to 0.79) and copied tables 0.60 times (0.54 to 0.66).
+Tokens fell for copied tables, to 0.83 times (0.73 to 0.93). For drafts the saving is not certain (0.79; 0.64 to 1.03), and to find all studies that fit our files may even take more (1.38; 0.93 to 2.06). In three earlier runs of long conversations with Sonnet, our files took 1.16 times the tokens of the PDFs.
 
-== RQ2: Are the tables of unseen papers right?
+*Against MinerU the gain lies in what surrounds the text, and in effort.* The lead is 51.7 points for the page to cite (37.7 to 66.7; 12.9 over its library for agents, 1.8 to 24.4), 6.0 for drafts (1.5 to 12.1; 4.5 and 0.7 to 9.6) and 25.0 with one file alone (16.2 to 33.9). In the last case the assistant mostly said that the answer is not in the file: MinerU stores pictures beside it, and an assistant that can open them finds most answers. A draft took 0.61 times the tokens of MinerU's files (0.49 to 0.79) and a copied table 0.52 times (0.45 to 0.60). In copying tables and in finding studies no difference was shown.
+Split afterwards by the part of the paper, text was answered equally well from every file. For tables and figures together the lead over MinerU's files is 40.0 points with one file (27.2 to 52.9) and 6.3 in drafts (1.0 to 13.5). In answers this comes from the figures; for tables it shows in the files themselves (@sec-tables[Section]). Assistants also repair a great deal: of 16 tables that are wrong in MinerU's files, Haiku copied 14 rightly.
 
-@tables shows the main result. In both tests, more tables were right with paper2ai than with the three converters. The lead over MinerU was 8.0 points in the first test (3.0 to 13.2) and 20.8 in the second (14.3 to 28.2), that over Marker 43.2 and 49.1 points. In the second test, 36 tables
+*A stronger assistant evens out the answers.* With Sonnet, drafts were judged equally well from our files, MinerU's and the PDFs. What remained was effort: 0.70 times the tokens of MinerU's files (0.59 to 0.86) and 0.61 times the time of the PDFs (0.56 to 0.67).
+
+*Marker and MarkItDown fail on figures.* With their files Haiku judged 109 and 110 of 134 claims rightly (@work); of 16 false claims about figures it found 5 and 6, against 16 with ours. For plain text they do as well: all 18 false claims were found with every file.
+
+#figure(placement: auto,
+  image("../images/work-light.svg", width: 100%),
+  caption: [Right verdicts on 134 claims in 27 drafts, and the tokens read for a draft. The axis of verdicts starts at 104. The search is its first version.],
+) <work>
+
+*Earlier tests, and a fault in them.* Before this benchmark we had asked 165 questions about a library of 107 papers, and had 16 paragraphs with five cited claims each checked. We found no difference in right answers to the PDFs there either (165 and 165 with Sonnet, 159 and 156 with Haiku; 80 against 79 and 77 against 76 of 80 verdicts). An earlier draft of this paper also reported half the time and 38 to 44% fewer tokens. We withdraw these numbers. In both tests the assistant could not open pictures of pages that it had stored in the computer's
+folder for temporary files, which cost the PDFs time, tokens, and answers about figures. In the benchmark every condition had a folder of its own that it could read; in drafts, copied tables and the search for studies, 13 of 1,228 steps with PDFs still met a refusal, after which the assistant went on by another way; in the long conversations with Haiku none of 428 did. For single files the steps were not recorded.
+
+*Page numbers had been our weak point.* In the paragraphs, Sonnet named 47 of 54 pages rightly with our files and 52 with the PDFs. Six of our seven misses had one cause: printed numbers of a kind our program did not recognise, such as 112827 or 15:8 for page 8 of article 15. The assistant had cited what our file told it. The benchmark used the repaired program.
+
+== RQ2: Are the tables of unseen papers right? <sec-tables>
+
+*The newest test.* In the 60 papers of the benchmark, 173 of 174 tables were right in our files, 144 in those of MinerU 4.5.5, 99 in Marker's and 42 in MarkItDown's. The lead over MinerU is 16.7 points (99.3% interval 9.4 to 25.1); 29 tables were right only in ours and none only in MinerU's. By the strict count without a model the two are level, 69.0 and 68.4%.
+
+*Two earlier tests* included the plain PDF (@tables). In both, more tables were right with paper2ai than with the three converters. The lead over MinerU was 8.0 points in the first test (3.0 to 13.2) and 20.8 in the second (14.3 to 28.2), that over Marker 43.2 and 49.1 points. In the second test, 36 tables
 were right only with paper2ai and none only with MinerU. The newer MinerU 4.5.4 gave the same output for 150 of the 173 tables; with a new judgement of the other 23 it reaches 134 right tables (77.5%), so the picture does not change.
 
 #figure(placement: auto,
@@ -361,18 +353,18 @@ them, such as "12 345" read as "123 45".
   table(columns: (auto, 1fr, auto), align: left, inset: (x: 5pt, y: 4.5pt),
     head[Task][What we found][Basis],
     table.cell(colspan: 3)[*Analyse many papers*],
-    [Ask questions about a folder], [As many right answers as with PDFs, in half the time; clearly more than with the other converters where figures count], [measured, one library],
-    [Fill a table that compares studies], [80 of 80 cells with Sonnet from files and from PDFs. With Haiku 79 against 75, for half the tokens; Marker's files gave 80], [measured on 4 tables],
-    [Take values from tables], [Second test: 1 of 173 tables wrong without a warning; first test: 5 of 176], [measured, arXiv papers],
+    [Ask questions about a folder], [As many right answers as with PDFs, better pages to cite; more than with the other converters where figures count], [measured, two libraries],
+    [Fill a table that compares studies], [80 of 80 cells with Sonnet, 79 with Haiku; Marker's files gave 80. Finding all studies that fit: level with the PDFs], [measured, small],
+    [Take values from tables], [Newest test: 1 of 174 tables wrong without a warning; before: 1 of 173 and 5 of 176], [measured, arXiv papers],
     [Take values from charts], [Marked as estimates; their accuracy on real charts was not measured], [open; not for a meta-analysis],
     table.hline(stroke: thin),
     table.cell(colspan: 3)[*Review a paper*],
-    [Check a claim against its source], [80 of 80 claims judged correctly by Sonnet with files and with PDFs; 76 and 78 by Haiku], [measured; no difference shown],
+    [Check a claim against its source], [80 of 80 claims judged rightly by Sonnet with files and with PDFs; 76 and 78 by Haiku], [measured; no difference shown],
     [Compare abstract and tables], [In a published preprint, Sonnet, asked to compare every number, found two that differ; the page confirms both], [example, one paper],
     table.hline(stroke: thin),
     table.cell(colspan: 3)[*Write with sources*],
-    [Check a paragraph against its sources], [Verdicts as good as with PDFs (80 against 79 of 80 with Sonnet) for 38 to 44% fewer tokens and in 50 to 63% of the time], [measured, 16 paragraphs],
-    [Give the page to cite], [54 and 53 of 54 after a repair that this test had led to; 47 and 43 before; 52 and 44 with the PDFs], [measured, 54 sentences],
+    [Check a draft against its sources], [Verdicts as good as with PDFs (133 and 134 of 134 with Sonnet, 134 and 131 with Haiku) in 61 to 68% of the time; better than with MinerU with Haiku only], [measured, 27 drafts],
+    [Give the page to cite], [91% right in long conversations with Haiku; 76% with the PDFs, 40 to 78% with MinerU], [measured, 116 questions],
     table.hline(stroke: thin),
     table.cell(colspan: 3)[*Better done otherwise*],
     [Look up one table in one paper], [The PDF and a strong model do as well or better], [measured],
@@ -383,20 +375,21 @@ them, such as "12 345" read as "123 45".
   caption: [What the converted files are good for, and where another way is better.],
 ) <uses>
 
-*Cost and speed.* In the second test a paper took 32 seconds on average with Sonnet, MinerU 4.4.6 37 seconds, and Marker about 5. The 107 papers of the library cost \$43.27 at list prices, or \$0.40 for a paper of 25 pages. Leaving out the figures halves this. In money alone the conversion hardly pays. With single questions it never does; at about \$0.06 saved for each checked paragraph (Sonnet), the library would be paid back after some 700 paragraphs, with Haiku after thousands. In time it is paid back after about 380 single questions, at 30 seconds for the conversion of a paper. What else it buys is pages to cite and a statement of what was checked. With a subscription, tokens count against an allowance instead.
+*Cost and speed.* In the second test a paper took 32 seconds on average with Sonnet, MinerU 4.4.6 37 seconds, and Marker about 5. The 107 papers of the library cost \$43.27 at list prices, or \$0.40 for a paper of 25 pages. Leaving out the figures halves this. In the benchmark it was \$0.49 and 30 seconds a paper, as long as MinerU 4.5.5 took. In money the conversion hardly pays: with Haiku it would be paid back against the PDFs after some 6,600 questions, and a draft checked by Sonnet cost more with our files (\$0.235) than with the PDFs (\$0.209). In time, 60 papers are paid back after about 100 drafts. What else it buys is pages to cite and a statement of what was checked. With a subscription, tokens count against an allowance instead.
 
 = Limitations
 
-- *One kind of test paper.* The 349 tables come from arXiv papers written in LaTeX. Papers of other publishers appear only in the benchmark and in the library, which covers one field and English texts.
+- *One kind of test paper.* The 523 tables and the benchmark come from arXiv papers written in LaTeX. Papers of other publishers appear only in olmOCR-bench and in the library, which covers one field and English texts.
 - *Models judged models.* The judge of the tables, the reader, the assistants, most answer keys for figures and the author of the program's code are models of one company, and research has found models unstable as judges @kim. No person checked a verdict. The strict count and the public benchmark do not depend on them, and the former shows no certain lead over MinerU.
-- *Other converters at their default.* Larger modes of MinerU and Marker may read tables as well as paper2ai does. MinerU, the strongest of them on tables, was not tested in the library or with the paragraphs.
-- *Moving versions.* paper2ai was repaired after the first test on new papers and again after the second. The final version was tested only on known papers. The first file of a folder was changed after the library test and is measured only in the writing test. MinerU 4.5.4 was judged on new papers by the AI judge alone.
+- *Other converters at their default.* Larger modes of MinerU and Marker may read tables as well as paper2ai does. The search command measured in the benchmark is not published yet.
+- *One run.* Most tasks of the benchmark ran once, mostly with one small model of one company.
+- *Moving versions.* paper2ai was repaired after the first test on new papers and again after the second. The benchmark tested the version published on 26 December. The first file of a folder was changed after the library test and was not tested alone on new papers. MinerU 4.5.4 was judged on new papers by the AI judge alone.
 - *Verified means "like the PDF".* The comparison keeps the errors of the paper. It cannot decide whether a value printed once belongs to all rows beside it, and it does not see a small part of merged rows and columns.
 - *Most warnings are false alarms.* On new papers, most tables with a warning were right, and half of the wrong ones had none (@warn).
 - *Requirements were not tested one by one*, and the questions were too easy for the strong model to separate the better files.
 - *Repeating the work.* The new papers can be drawn again by the rule. The library, its questions and the scans rest on copyrighted papers and are not published.
 - *No people.* We measured AI assistants, not researchers. Whether people work faster or make fewer mistakes with the files is unknown, and we did not compare with PDFs uploaded to a chat window. For reviewing there is one example and no measurement of a whole review.
-- *One computer.* macOS only; Linux and Windows are untested. Papers with handwriting were not tried.
+- *One computer.* We worked on macOS; the tests of the program also pass on Linux, Windows is untested. Papers with handwriting were not tried.
 
 = Future work
 
@@ -413,7 +406,7 @@ assistant can use, with fewer errors, few tokens, and on the researcher's own co
 
 = Conclusions
 
-We propose that a paper is readable for an AI when nothing is missing, figures are in words, passages can be found by a search and cited by page, and the file says what in it is uncertain and how to use it. paper2ai produces such files. Assistants worked with them about twice as fast as with PDFs, and we found no loss in right answers. Checking a written paragraph against its sources took 38 to 44% fewer tokens.
+We propose that a paper is readable for an AI when nothing is missing, figures are in words, passages can be found by a search and cited by page, and the file says what in it is uncertain and how to use it. paper2ai produces such files. Assistants gave as many right answers with them as with PDFs, and checked drafts and copied tables in about two thirds of the time. A small assistant judged drafts better than with the files of the best free converter we ran.
 
 A conversion does not make a strong assistant smarter. Given the PDF and more time, it answered as well and read tables as well. Nor is every conversion a help. Questions about figures failed with the files of MarkItDown and Marker, and on new papers MinerU and Marker wrote 14 to 50% of the tables wrong without a sign of it. Whoever lets an AI analyse, review or write from converted papers should ask of the converter what they would ask of a research assistant: to say what they are not sure of. When our files did, the assistants passed it on.
 

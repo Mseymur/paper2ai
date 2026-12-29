@@ -9,7 +9,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.26", "onnxruntime>=1.18", "pillow>=10.1", "pypdfium2>=5"]
+dependencies = ["keyring>=25", "numpy>=1.26", "onnxruntime>=1.18", "pillow>=10.1", "pypdfium2>=5"]
 dynamic = ["version"]
 keywords = ["pdf", "markdown", "academic papers", "table extraction", "llm", "ai"]
 classifiers = ["Intended Audience :: Science/Research", "Programming Language :: Python :: 3", "Topic :: Text Processing"]
@@ -45,6 +45,14 @@ max-returns = 8
 "evaluation/library_questions.py" = ["E501"]    # prompts
 "evaluation/ask_paragraphs.py" = ["E501"]       # prompts
 "evaluation/ask_doubts.py" = ["E501"]           # prompts
+"evaluation/ask_long.py" = ["E501"]             # prompts
+"evaluation/long_use_questions.py" = ["E501"]   # prompts
+"evaluation/long_use_report.py" = ["E501"]      # table heads
+"evaluation/ask_rows.py" = ["E501"]             # prompts
+"tests/test_other_apps.py" = ["E501"]
+"evaluation/other_apps.py" = ["E501"]
+"evaluation/check_draft.py" = ["E501"]          # prompts
+"evaluation/find_all.py" = ["E501"]             # prompts
 "evaluation/score_new_papers.py" = ["E501"]     # a prompt
 "evaluation/new_papers_convert.py" = ["E501"]   # a prompt
 "evaluation/new_papers_by_eye.py" = ["E501"]    # a prompt
