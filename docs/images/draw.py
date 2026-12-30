@@ -136,6 +136,30 @@ def tables():
     picture("tables", 1200, 460, "Share of right tables for six ways of reading them, in two tests", "\n".join(body))
 
 
+FILES = (("paper2ai", 98.8, 91.5), ("The plain PDFs", "no file", 74.4), ("MinerU, standard", 23.3, 69.2), ("MinerU, advanced", 45.3, 68.4),
+         ("MarkItDown", "not measured", 49.6), ("Marker, fast", 29.9, 44.4))
+
+
+def files():
+    """What a file holds of the figures, and what a small AI makes of it: evaluation/RESULTS.md, 29 December 2026."""
+    body = [text(20, 40, "Can your AI see the charts?", 32, weight=800)]
+    for x, name, about in ((300, "In the file", "facts of figures that are right, of 331"),
+                           (760, "In the answers", "questions a small AI gets right, of 117")):
+        body += [text(x, 92, name, 22, weight=800), text(x, 118, about, 17, "soft")]
+    for i, (name, *shares) in enumerate(FILES):
+        y, ours = 138 + 50 * i, name == "paper2ai"
+        weight = 700 if ours else 400
+        body.append(text(282, y + 24, name, 19, weight=weight, anchor="end"))
+        for x, share in zip((300, 760), shares):
+            if isinstance(share, str):
+                body.append(text(x, y + 24, share, 17, "soft"))
+            else:
+                body += [field(x, y, round(share * 3.3, 1), 36, "ours" if ours else "other"), text(x + share * 3.3 + 10, y + 25, f"{share}%", 19, weight=weight)]
+    body.append(text(20, 474, "20 papers. The small AI is Claude Haiku 5.5; an answer is right only if two judges agree. 82 of the 117 questions are about figures.", 16, "soft"))
+    picture("files", 1200, 492, "Facts of figures right in the file: paper2ai 98.8%, MinerU advanced 45.3%, Marker 29.9%, MinerU standard 23.3%. Questions a small "
+            "AI answers right: paper2ai 91.5%, the PDFs 74.4%, MinerU standard 69.2%, MinerU advanced 68.4%, MarkItDown 49.6%, Marker 44.4%", "\n".join(body))
+
+
 DRAFTS = (("paper2ai", 365, 134, "start", -12), ("paper2ai with search, first version", 198, 131, "start", 28), ("The PDFs", 461, 131, "start", 6),
           ("MinerU, agent mode", 640, 128, "end", 2), ("MinerU, files", 595, 126, "end", 10), ("MarkItDown", 486, 110, "end", 6), ("Marker", 594, 109, "start", 6))          # thousand tokens a draft, right claims, where the label stands
 
@@ -187,5 +211,5 @@ def pipeline():
 
 
 if __name__ == "__main__":
-    for draw in (wordmark, check, tables, work, pipeline):
+    for draw in (wordmark, check, tables, files, work, pipeline):
         draw()

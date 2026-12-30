@@ -5,7 +5,8 @@
   <img src="docs/images/wordmark-light.svg" alt="paper2ai" height="52">
 </picture>
 
-**Turn academic papers into files your AI can read, search and cite.**
+**Your AI reads papers better when they are written for it.**<br>
+Turn academic PDFs into files that Claude, ChatGPT and Gemini can read, search and cite.
 
 [What it is for](#what-it-is-for) · [Quick start](#quick-start) · [Results](#results) · [User guide](docs/USAGE.md) · [For AI agents](docs/FOR-AI-AGENTS.md) · [Paper](docs/paper/paper.pdf)
 
@@ -22,23 +23,31 @@
   <img src="docs/images/film.svg" alt="A film about two pages of a real paper. Its text is copied word by word. The AI reads 27 in a table where the PDF says 22, reads again, and the 22 is verified. A chart becomes numbers. An AI answers a question from the file and names page 2124, and the page shows the sentence">
 </picture>
 
-A PDF is made for printing. An AI that gets one loses columns, tables and charts, or has to look at every page again for each question.
-paper2ai converts a paper once into a Markdown file made for AIs:
+**PDFs are made for printers. paper2ai makes papers for AIs.**
 
-- **Text** is copied from the PDF letter by letter, not retyped by an AI.
-- **Tables** are read by an AI, then compared cell by cell with the words the PDF stores. What does not agree is marked, and in our test the AI passed such a mark on in 73 of 80 answers.
-- **Charts and diagrams** become values, labels and arrows. Estimated values carry a `~`.
-- **Pages can be cited:** the page number printed in the journal stands before the text of each page.
-- **A whole folder** gets a guide that tells an AI what is there and how to use and cite it. Claude Code and Codex read it by themselves.
-- **From 20 papers on** your AI can search the folder, and reads passages instead of whole papers.
+Give an AI a PDF, and it has to fight through columns, broken tables and charts again for every question. paper2ai reads the paper **once**, properly, and writes one clean file. From then on every AI, every chat and every question starts from there.
 
-It uses the AI you already have: Claude or Gemini through their own apps and your subscription. An API key works too, or a free model on your own computer, or no AI at all.
+| **99%** | **92% instead of 74%** | **40% fewer tokens** | **30% cheaper** |
+|---|---|---|---|
+| of the facts in figures stand right in our file. The best other converter: 45% | of the questions answered right by a small AI, from our files instead of the PDFs | for a question than with the PDFs, in about half the time | for a research task with Claude Sonnet than with the PDFs |
 
-## What it is for
+Tested on 20 papers against MinerU, Marker, MarkItDown and the plain PDFs. [How, and where we do not win](#results).
+
+**What you get**
+
+- **Charts and diagrams in words and numbers:** values, labels, arrows. Estimated values carry a `~`.
+- **Tables you can trust:** read by an AI, then compared cell by cell with the words the PDF stores. What does not agree is marked.
+- **The paper's own words,** copied letter by letter, never retyped by an AI.
+- **Pages you can cite:** the page number printed in the journal stands before the text of each page.
+- **A folder that explains itself:** a guide tells your AI what is there and how to use and cite it. From 20 papers on, it can search them too.
+
+It uses the AI you already have: Claude, Gemini or ChatGPT through their own apps and your subscription. An API key works too, or a free model on your own computer, or no AI at all.
+
+## Built for how researchers work
 
 **Analyse many papers**
 
-> Start with 00-START-HERE.md. Which of these studies measured cognitive load, with how many participants, and what did they find? Make a table and name paper and printed page for every value.
+> Which of these studies measured cognitive load, with how many participants, and what did they find? Make a table and name paper and printed page for every value.
 
 **Review a paper**
 
@@ -48,7 +57,7 @@ It uses the AI you already have: Claude or Gemini through their own apps and you
 
 > Here is a paragraph of my text. Check every claim in it against the papers it cites, and give the sentence or table row and the page.
 
-Convert once, and every new chat starts ready: the text, the tables, what the charts show, and the page to cite. How much that helps, and where it does not: [results](#results).
+A wrong number in a review is worse than a missing one. So paper2ai marks what it is not sure of, calls an estimate an estimate, and gives your AI the page to cite, so that you can look it up in seconds.
 
 ## Quick start
 
@@ -88,76 +97,94 @@ Models, options, privacy and costs: [user guide](docs/USAGE.md).
 
 ## Results
 
-**Nearly every converter gets the text, and clean tables too.** The difference is the rest of a paper: figures, difficult tables, and the page to cite.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/files-dark.svg">
+  <img src="docs/images/files-light.svg" alt="Two bar charts. Facts of figures right in the file: paper2ai 98.8%, MinerU advanced 45.3%, Marker 29.9%, MinerU standard 23.3%. Questions a small AI answers right: paper2ai 91.5%, the plain PDFs 74.4%, MinerU standard 69.2%, MinerU advanced 68.4%, MarkItDown 49.6%, Marker 44.4%">
+</picture>
 
-### What stands in the file
+**The line-up.** 20 papers, 420 pages, December 2026. Every program ran unchanged, as its maker offers it, on the same laptop:
 
-Facts of figures and tables, compared with the printed page. 16 papers that were not used to improve the program, 29 December 2026:
-
-| | **paper2ai** | MinerU, advanced | Marker, fast | MinerU, standard |
-|---|---|---|---|---|
-| **Figures:** right, of 319 facts | **98.7%** | 58.0% | 38.2% | 24.1% |
-| Figures: wrong | 0 | 7.2% | 0.3% | 0 |
-| Tables: right, of 209 facts | 100% | 99.0% | 98.1% | 99.0% |
-
-What is neither right nor wrong is missing or unclear. MinerU also saves the figures as pictures, and an AI that may open them can look for itself.
-
-### What it costs: two jobs, two bills
-
-**Converting** happens once for each paper. Claude reads the tables, figures and formulas:
-
-| | Price of a paper | |
+| | Settings we ran | Who reads the paper |
 |---|---|---|
-| **Standard:** Claude Sonnet reads everything | $0.57 to $0.80 | |
-| **Save mode:** Haiku reads tables and formulas, Sonnet the figures | $0.28 to $0.51 | as many facts right in the same 16 papers |
-| No AI | free | figures stay pictures, tables are not checked |
+| **paper2ai** | standard; also without any AI | Claude Sonnet, through its app |
+| **MinerU** 4.5.5 | standard and advanced | its own models, on the computer |
+| **Marker** 2.2.1 | fast, its default on a Mac | its own models, on the computer |
+| **MarkItDown** 0.1.10 | default | no AI |
+| **The plain PDFs** | given to the AI as they are | |
 
-These are list prices; papers with many figures cost more. With a subscription you pay nothing extra, but it uses up part of your allowance. MinerU and Marker cost nothing.
+### 1. Is it in the file?
 
-**Asking** happens every time you work. Any AI reads the files. Here it had six papers and 12 tasks: compare studies, review a paper, write with sources. Together they are worth 102 points:
+We listed the facts of 24 figures and 17 tables from the printed page and looked for each one in the files:
 
-| The AI reads | Claude Sonnet: right | Price of a task | Claude Haiku: right | Price of a task |
+| | **paper2ai** | MinerU, advanced | Marker | MinerU, standard |
+|---|---|---|---|---|
+| **Figures:** right, of 331 facts | **98.8%** | 45.3% | 29.9% | 23.3% |
+| Figures: wrong | **0** | 7.9% | 0 | 0 |
+| Tables: right, of 237 facts | 100% | 99.6% | 99.6% | 99.6% |
+
+Clean tables and running text: everybody gets them. **Figures are where papers get lost.** MinerU also saves them as pictures, for an AI that can open pictures.
+
+### 2. Does your AI answer better?
+
+117 questions about these papers, from "find this value" to "does the figure support the claim?":
+
+| The AI reads | **Claude Haiku:** right | Tokens | Seconds | **Claude Sonnet:** right | Tokens | Seconds |
+|---|---|---|---|---|---|---|
+| **paper2ai** | **91.5%** | **56,000** | **5.7** | **98.3%** | **65,000** | **8.1** |
+| *paper2ai without any AI, free* | 78.6% | 74,000 | 7.2 | 97.4% | 84,000 | 10.2 |
+| The plain PDFs | 74.4% | 94,000 | 11.2 | 96.6% | 116,000 | 14.6 |
+| MinerU, standard | 69.2% | 97,000 | 8.5 | 94.9% | 104,000 | 11.8 |
+| MinerU, advanced | 68.4% | 95,000 | 7.5 | 98.3% | 105,000 | 11.8 |
+| MarkItDown | 49.6% | 81,000 | 7.3 | 52.1% | 83,000 | 9.6 |
+| Marker | 44.4% | 90,000 | 6.9 | 51.3% | 80,000 | 10.3 |
+
+Tokens and seconds are for one question.
+
+- **With a small, cheap AI the file decides:** 17 points ahead of the PDFs (95% interval 10 to 24), 22 ahead of MinerU (14 to 31).
+- **A strong AI makes up for a poor file** by opening the pictures itself. There paper2ai, MinerU and the PDFs are about as right. With ours it reads some 40% fewer tokens and answers sooner.
+
+### 3. Does it do real work?
+
+Compare studies, review a paper, write with sources: six more papers, 12 tasks worth 102 points.
+
+| The AI reads | Claude Sonnet | Price of a task | Claude Haiku | Price of a task |
 |---|---|---|---|---|
 | **paper2ai** | **102** | **$0.30** | 98 to 101 | **$0.016** |
 | The plain PDFs | 101 | $0.44 | 99 | $0.025 |
 | MinerU, standard | 97 | $0.51 | 95 | $0.030 |
 
-Converting these six papers cost $4.80. With Sonnet asking, that comes back after about 35 such tasks against the PDFs and 23 against MinerU.
+**And in a big folder?** From 20 papers on, your AI gets a search. Checking a draft against a library of 72 papers, Haiku read 157,000 tokens instead of 524,000 with the PDFs, in 23 seconds instead of 86, with as many right verdicts (188 of 190).
 
-### Many papers
+### 4. What does it cost?
 
-From 20 papers on, a folder gets a **search** of its own, free and on your computer. Your AI finds the paper and gets whole passages, tables and figure descriptions. 39 drafts with 190 sentences, half of them false, checked by Haiku against 72 papers:
+**Converting** happens once for each paper. **Asking** happens every time you work, and that is where it pays back.
 
-| The AI reads | Right verdicts, of 190 | Tokens for a draft | Price of a draft |
-|---|---|---|---|
-| **paper2ai with search** | **188** | **157,000** | **$0.012** |
-| paper2ai without search | 188 | 408,000 | $0.018 |
-| The plain PDFs | 188 | 524,000 | $0.018 |
-| MinerU, standard | 179 | 608,000 | $0.021 |
+| Converting | Price of a paper | Ten papers together |
+|---|---|---|
+| **paper2ai, standard:** Claude Sonnet reads everything | $0.57 to $0.80 | 140 s |
+| **paper2ai, save mode:** Haiku reads tables and formulas, Sonnet the figures; as many facts right in our test | $0.28 to $0.51 | |
+| paper2ai without any AI: figures stay pictures, tables are not checked | free | 35 s |
+| MinerU, standard / advanced | free | 265 s / 1,223 s |
+| Marker / MarkItDown | free | 48 s / 23 s |
 
-### The larger benchmark
+List prices. With a subscription you pay nothing extra, but it uses up part of your allowance. The six papers of test 3 cost $4.80 to convert; with Sonnet asking, that comes back after about 35 such tasks against the PDFs.
 
-Planned before it ran, with an earlier version of 27 December: 60 other papers from 15 fields, asked by Claude Haiku.
+### Where we do not win
 
-| | **paper2ai** | MinerU 4.5.5 | Marker | MarkItDown | The plain PDFs |
-|---|---|---|---|---|---|
-| Tables and figures, only one file at hand, 75 questions | **75** | 45 | 48 | 49 | 70 |
-| Tables right in the file, of 174 | **173** | 144 | 99 | 42 | |
-| The right page to cite, 116 questions | **106** | 46 to 91 | 20 | 43 | 88 |
-| A draft checked, 134 claims | **134** | 126 to 128 | 109 | 110 | 131 |
-| The text, 41 questions | 41 | 39 to 41 | 39 | 39 | 41 |
+- **One quick question about one paper?** Just give your AI the PDF.
+- **Free, private, no account, Word files, other languages?** [MinerU](https://github.com/opendatalab/MinerU) is better. In a hurry? [Marker](https://github.com/datalab-to/marker) and MarkItDown are faster.
+- **With a strong AI** the lead in right answers is small or none.
+- **How to read these numbers.** 82 of the 117 questions are about figures, our strength. Ten of the 20 papers helped us to improve paper2ai; on the ten it had never seen, 98.4% of the figure facts were right, and Haiku answered 55 of 58 questions (PDFs and MinerU 43). The tests are small. Claude converted, answered and judged, without knowing whose file it was. No person has tested paper2ai in a study yet. We build it, so check us.
 
-Bold: ahead of all other converters by more than chance. Ahead of the PDFs by more than chance: only the page to cite.
+[All numbers, also from larger tests](evaluation/RESULTS.md) · [an earlier benchmark, planned before it ran](evaluation/BENCHMARK-RESULTS.md) · [comparison with other tools](docs/COMPARISON.md) · [paper](docs/paper/paper.pdf)
 
-### What speaks against it
+## What we worked on last
 
-- **For one quick question about one paper** you do not need this: give your AI the PDF.
-- **Against the plain PDFs** we show lower cost and less time, not more right answers.
-- **MinerU is better** if it must be free, without an account and without anything leaving your computer, or if you have Word files or other languages.
-- **Claude judged:** it wrote the files, answered and marked, blind to whose file it was. No person has tested paper2ai in a study yet.
-- The tests are small, and most tasks ran once.
-
-[Every result, also those against us](evaluation/RESULTS.md) · [the larger benchmark](evaluation/BENCHMARK-RESULTS.md) · [comparison with other tools](docs/COMPARISON.md) · [paper](docs/paper/paper.pdf)
+- **Figures are read whole.** Large figures and those with many parts are no longer cut or missed.
+- **A new search** finds the right paper first and hands your AI whole passages, tables and figure descriptions in one step.
+- **A guide in every folder** that Claude Code and Codex read by themselves. With Sonnet a task costs 17% less with it.
+- **Faster:** ten papers take 140 seconds instead of 335, with the same files byte for byte.
+- **Save mode** gives the figures to the strong model at once: a third to a half cheaper than the standard, with as many facts right.
 
 ## How it works
 

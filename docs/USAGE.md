@@ -13,7 +13,7 @@ To read tables, figures, formulas and scans, paper2ai uses an AI you already hav
 | Ollama, LM Studio or llama.cpp on your computer, or any server with an OpenAI-style API | a model that can see pictures; those on your computer are found by the page and by `paper2ai models` | that server; with a local one, nothing leaves your computer |
 | none | nothing | nowhere |
 
-Claude and Gemini models were measured and read tables about equally well; Codex and the three ways with an API key have not been tried with real papers in this version. Models on
+Claude Sonnet and Gemini were measured on 72 papers and gave about equally good files; those of ChatGPT (`gpt-6.1-terra`, through Codex) and of Claude Haiku alone were weaker in figures: a small AI answered 78 to 79% of our questions from them instead of 87 to 88%. The three ways with an API key have not been tried with real papers in this version. Models on
 your own computer were tried on 48 pages with tables: Qwen 3.5 with 9 or 4 billion parameters passed 88% and 87% of the tests (Claude Sonnet 5.6: 92%), with 2 billion only 66%. We had studied these pages before, so expect less on others.
 They needed close to a minute a page on a Mac with 24 GB of memory. How well they describe figures was not measured.
 
