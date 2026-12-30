@@ -30,10 +30,11 @@ Give an AI a PDF, and it has to fight through columns, broken tables and charts 
 | Converting: how fast | Converted file: how good | Asking: right answers | Asking: price of a right answer |
 |---|---|---|---|
 | **140 seconds** | **99%** | **94% and 98%** | **40% cheaper** |
-| for ten papers, $0.28 to $0.80 each, once. Without an AI 35 seconds and free | of the facts in figures arrive right in the Markdown file. The best other converter: 45% | from that one file, by Claude Sonnet (high effort) and Claude Opus. The best other converter: 64% and 65% | than with the best other converter, with Sonnet |
+| for ten papers. The app is free; the AI's work is worth about $0.28 to $0.80 a paper [\*\*](#price), once. Without an AI 35 seconds and $0 | of the facts in figures arrive right in the Markdown file. The best other converter: 45% | from that one file, by Claude Sonnet (high effort) and Claude Opus. The best other converter: 64% and 65% | than with the best other converter, with Sonnet |
 
 Against the plain PDF \*, Sonnet needs 40% fewer tokens for a question in a folder of papers, and a research task costs 30% less.<br>
 \* Plain PDF: you give the PDF straight to the AI and ask your questions, without converting it first.<br>
+[\*\*](#price) An estimate, not a bill: paper2ai costs nothing, and with a Claude, ChatGPT or Google plan you pay nothing extra. [What it means](#price).<br>
 Tested against MinerU, Marker, MarkItDown and the plain PDFs. [What each number means, and where we do not win](#results).
 
 **What you get**
@@ -141,7 +142,8 @@ Models, options, privacy and costs: [user guide](docs/USAGE.md).
 |---|---|---|---|---|---|
 | **CONVERTING** | | | | | |
 | Time for ten papers | 140 s | 1,223 s | 265 s | 48 s | **23 s** |
-| Price of a paper | $0.28 to $0.80 | free | free | free | free |
+| Price of the app | free | free | free | free | free |
+| Estimated AI use for a paper [\*\*](#price) | $0.28 to $0.80, or $0 without an AI | $0 | $0 | $0 | $0 |
 | **CORRECTNESS** | | | | | |
 | Figures right in the file | **98.8%** | 45.3% | 23.3% | 29.9% | – |
 | Tables right in the file | **100%** | 99.6% | 99.6% | 99.6% | – |
@@ -150,11 +152,18 @@ Models, options, privacy and costs: [user guide](docs/USAGE.md).
 | Right answers | **94.0%** | 64.1% | 47.0% | 52.1% | 53.0% |
 | Wrong answers, of 117 | **0** | 3 | 1 | 2 | 1 |
 | Right page to cite | **85%** | 14% | 15% | 47% | 68% |
-| Price of 100 right answers | **$4.73** | $7.78 | $10.47 | $9.33 | $7.74 |
+| Estimated AI use for 100 right answers [\*\*](#price) | **$4.73** | $7.78 | $10.47 | $9.33 | $7.74 |
 | Tokens for a question | **49,000** | 55,000 | 56,000 | 60,000 | 53,000 |
 | Time for an answer | **7.4 s** | 9.7 s | 9.0 s | 9.0 s | 8.4 s |
 
-**Why dollars, if you pay nothing extra?** They only show how much of an AI's work something takes. Tokens alone do not say that: a token of Claude Haiku costs about a twentieth of one of Claude Sonnet, and a token read again about a tenth of a new one. So we give what the same work costs at the list prices of the API. **With a subscription no money is taken**; fewer dollars mean that your plan lasts longer. Only with an API key do you really pay this amount.
+<a id="price"></a>
+**\*\* What the dollars mean: you do not pay them to us.** paper2ai is free and open source, with nothing to buy. The dollars are an estimate of how much work your AI does:
+
+- **With a plan** (Claude, ChatGPT or Google): **no money is taken.** The work counts towards the limits of your plan, so fewer dollars mean that it lasts longer.
+- **Without any AI:** $0.
+- **Only with an API key of your own** do you really pay about this amount, to the company of the AI.
+
+Why not just tokens? They are not all worth the same: a token of Claude Haiku costs about a twentieth of one of Claude Sonnet, and a token read again about a tenth of a new one. So we give what the same work costs at the list prices of the API.
 
 – not measured. Time, correctness and answers: paper2ai in its standard mode ($0.57 to $0.80); save mode costs $0.28 to $0.51. Figures and tables: facts, such as a value or a label. An answer that is not right is mostly "not found", which is why wrong answers are few everywhere.
 
@@ -165,9 +174,9 @@ Models, options, privacy and costs: [user guide](docs/USAGE.md).
 
 ### 1. Converting: what it takes to make the file
 
-*Once for each paper. Prices at list prices; the time is for ten papers together, on one laptop.*
+*Once for each paper. All of these programs are free; the dollars are the AI's work at list prices. The time is for ten papers together, on one laptop.*
 
-| Converter | AI that converts | Price of a paper | Tokens for a paper | Ten papers |
+| Converter | AI that converts | Estimated AI use for a paper [\*\*](#price) | Tokens for a paper | Ten papers |
 |---|---|---|---|---|
 | **paper2ai, standard** | Claude Sonnet 5.6, low effort | $0.57 to $0.80 | 276,000 to 335,000 | 140 s |
 | **paper2ai, save mode** | Claude Haiku 5.5 for tables and formulas, Sonnet for figures | $0.28 to $0.51 | Sonnet 112,000 to 240,000, Haiku 112,000 to 195,000 | |
