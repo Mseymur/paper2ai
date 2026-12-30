@@ -19,7 +19,7 @@ from importlib.resources import files
 from pathlib import Path
 from urllib.parse import unquote
 
-from . import desktop, keys, library, overview, readers, together, trial
+from . import desktop, keys, launcher, library, overview, readers, together, trial
 from .apps import stop
 from .cli import PAPERS_AT_ONCE, names_for, plain_name, summary
 from .convert import convert, files_of, save
@@ -45,7 +45,7 @@ ID = "([0-9a-f]{16})"
 ACTIONS = ((f"/api/jobs/{ID}/(cancel|again|forget)", "_change"), ("/api/jobs", "_upload"), ("/api/try", "_try"),
            (r"/api/readers/([\w-]+)/(sign-in|key|forget-key)", "_connect"), (f"/api/papers/{ID}/(show|remove|restore)", "_paper"),
            (f"/api/folders/{ID}/(show|forget|find)", "_folder"), ("/api/place", "_settle"), ("/api/place/choose", "_choose"),
-           ("/api/search/(on|off)", "_search"))
+           ("/api/search/(on|off)", "_search"), ("/api/door", "_door"), ("/api/icon", "_icon"), ("/api/quit", "_quit"))
 
 
 class Jobs:
@@ -441,6 +441,21 @@ class Handler(BaseHTTPRequestHandler):
         library.set_search(state == "on")
         return self._send(HTTPStatus.OK, {})
 
+    def _door(self):
+        """A new address that works once, for a second double-click on the icon."""
+        with self.jobs.changed:
+            self.server.first = secrets.token_urlsafe(16)
+            return self._send(HTTPStatus.OK, {"first": self.server.first})
+
+    def _icon(self):
+        icon = launcher.make_icon()
+        desktop.show(icon)
+        return self._send(HTTPStatus.OK, {"label": library.label(icon)})
+
+    def _quit(self):
+        self._send(HTTPStatus.OK, {})
+        threading.Thread(target=self.server.shutdown, daemon=True).start()      # it waits for this answer, so not from here
+
     def _change(self, key, action):
         if key not in self.jobs.jobs:
             return self._refuse(HTTPStatus.NOT_FOUND, "Not found")
@@ -494,11 +509,17 @@ def make_server(folder, port, at_once=1):
 
 
 def serve(port):
+    if launcher.reopen():
+        print("paper2ai is open already; its page is in your browser.")
+        return
     with tempfile.TemporaryDirectory(prefix="paper2ai-app-") as folder:
         try:
             server, jobs, address = make_server(folder, port, PAPERS_AT_ONCE)
         except OSError as error:
-            raise OSError(f"Port {port} is in use, perhaps by another `paper2ai app`. Try --port {port + 1}") from error
+            if launcher.BY_ICON not in os.environ:
+                raise OSError(f"Port {port} is in use, perhaps by another `paper2ai app`. Try --port {port + 1}") from error
+            server, jobs, address = make_server(folder, 0, PAPERS_AT_ONCE)       # nobody is there to choose another one
+        launcher.remember(server.server_address[1], address.split("/")[3])
         library.tidy()
         for name in ("SIGTERM", "SIGHUP"):                          # so that the uploaded papers are removed then too
             if hasattr(signal, name):                               # Windows has no SIGHUP, a closed terminal
@@ -508,5 +529,6 @@ def serve(port):
         try:
             server.serve_forever()
         finally:
+            launcher.forget()
             jobs.stop()
             server.server_close()

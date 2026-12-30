@@ -10,8 +10,9 @@ from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 
-from . import __version__, commands, index, library, overview, readers, together
+from . import __version__, commands, index, launcher, library, overview, readers, together
 from .convert import convert, files_of, fingerprint, save
+from .desktop import show
 from .layout import Layout, is_model_here
 from .log import Log
 from .pdf import PdfError, page_count
@@ -29,9 +30,10 @@ def _parser():
     parser = argparse.ArgumentParser(
         prog="paper2ai", description="Turn academic papers (PDF) into files an AI can read instead of the PDF.",
         epilog="`paper2ai app` opens a page in your browser instead. `paper2ai models` lists the AIs you can use and what "
-               "each still needs. `paper2ai papers` lists the papers converted so far, with their files.")
+               "each still needs. `paper2ai papers` lists the papers converted so far, with their files. `paper2ai icon` puts "
+               "an icon on this computer that opens the page without a terminal.")
     parser.add_argument("papers", nargs="+", metavar="PDF",
-                        help="PDF files, or folders with PDF files; or the word `app`, `models` or `papers`")
+                        help="PDF files, or folders with PDF files; or the word `app`, `models`, `papers` or `icon`")
     parser.add_argument("-o", "--output", default="converted", help="folder for the results (default: %(default)s)")
     parser.add_argument("--reader", default="auto", choices=["auto", *readers.APPS, *readers.COMPANIES, "none"],
                         help="the AI that reads tables, figures and formulas; auto takes the first app installed, those with "
@@ -287,7 +289,13 @@ def _tell_reader(reader, server):
         print(SENT.format(getattr(reader, "company", server)), file=sys.stderr)
 
 
-LISTS = {"models": _list_models, "papers": _list_papers}
+def _make_icon():
+    icon = launcher.make_icon()
+    print(f"{icon}\nDouble-click it to open the page of paper2ai, without a terminal.")
+    show(icon)
+
+
+LISTS = {"models": _list_models, "papers": _list_papers, "icon": _make_icon}
 
 
 def main(arguments=None):
@@ -323,6 +331,7 @@ def main(arguments=None):
         failed = _convert_all(papers, names, reader, options)
     except (PdfError, readers.ReaderError, OSError, RuntimeError) as error:
         print(f"paper2ai: {error}", file=sys.stderr)
+        launcher.alert(str(error))
         return 2
     except KeyboardInterrupt:
         print("\nStopped.", file=sys.stderr)

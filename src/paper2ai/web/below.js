@@ -39,6 +39,20 @@ function agentParts() {
   ];
 }
 
+/* ---- Without a terminal ---- */
+
+$("#make-icon").onclick = trying(async () => { const { label } = await post("api/icon"); say(`The icon is in ${label}. Double-click it to open paper2ai, without a terminal.`); });
+async function quit() {
+  const left = openJobs().length;
+  if (left && !window.confirm(`${count(left, "paper")} not finished yet. Quit anyway? You can add them again later; what was read is kept.`)) return;
+  await post("api/quit");
+  clearInterval(looking);
+  clearTimeout(nextPoll);
+  window.removeEventListener("focus", lookAgain);
+  document.body.replaceChildren(el("main", { className: "closed" }, el("h1", { textContent: "paper2ai is closed" }), el("p", { textContent: "Your papers are saved. You can close this tab. To open paper2ai again, double-click its icon or run “paper2ai app”." })));
+}
+$("#quit").onclick = trying(quit);
+
 /* ---- Start ---- */
 
 $("#to-agents").onclick = (event) => { event.preventDefault(); $("#agents").scrollIntoView(); $("#agents").focus({ preventScroll: true }); };
@@ -47,7 +61,7 @@ document.addEventListener("dragleave", (event) => { if (!event.relatedTarget) do
 document.addEventListener("drop", (event) => { event.preventDefault(); document.body.classList.remove("over"); drop(event.dataTransfer); });
 const lookAgain = () => { if (!document.hidden && !state.isMoving) refresh().catch(() => null); };
 window.addEventListener("focus", lookAgain);
-setInterval(lookAgain, LOOK_AGAIN_MS);
+const looking = setInterval(lookAgain, LOOK_AGAIN_MS);
 
 change({ open: state.reader ? "papers" : "reader" });
 trying(async () => {

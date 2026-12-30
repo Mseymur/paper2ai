@@ -205,6 +205,7 @@ dialog table { width: 100%; border-collapse: collapse; font-size: .94rem; }
 dialog caption { padding-bottom: 8px; font-weight: 700; text-align: left; }
 dialog :is(th, td) { padding: 8px 0 8px 16px; border-top: 1px solid var(--line); text-align: right; }
 dialog :is(th, td):first-child { padding-left: 0; text-align: left; }
+.closed { max-width: 40em; margin: 18vh auto; padding: 0 var(--edge); }
 header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 24px; align-items: center; }
 dialog::backdrop { background: rgb(0 0 0 / .55); }
 dialog h2 { padding-right: 36px; font-size: 2.1rem; overflow-wrap: anywhere; }

@@ -2,6 +2,15 @@
 
 How to install it stands in the [README](../README.md#quick-start).
 
+## Without a terminal
+
+`paper2ai icon`, or "Put an icon on this computer" at the bottom of the page, makes an icon that opens the page with a double-click: `paper2ai.app` in the folder Applications of your home folder on a Mac, an entry among your programs on Linux, a shortcut on the desktop on Windows (not tried there yet). The easy install of the README makes it by itself. The icon is made on your computer, so no system warns about it.
+
+- Double-click it again to get back to the page. The program goes on in the background until you press "Quit" at the top, also when you close the tab.
+- The easy install keeps everything in `~/.paper2ai/program` (about 220 MB, with a Python of its own). To remove paper2ai, quit it, then delete that folder and the icon. Your papers are not in there.
+- An icon does not see API keys that you set in a terminal; add them on the page.
+- If nothing opens, look into `~/.paper2ai/app.log`.
+
 ## Which AI reads the pictures
 
 To read tables, figures, formulas and scans, paper2ai uses an AI you already have. Any one of these will do:

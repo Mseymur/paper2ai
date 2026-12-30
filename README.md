@@ -75,7 +75,20 @@ A wrong number in a review is worse than a missing one. So paper2ai marks what i
 Install the app of your AI. Then press "Sign in" on the page of paper2ai: the company's own page opens, you log in as always, and that is all. No key to create, to copy or to pay for. What paper2ai reads counts towards the usage limits of your plan.
 No plan? Use an API key, a free model on your own computer, or no AI at all.
 
-**2. paper2ai.** You need Python 3.10 or newer ([python.org](https://www.python.org/downloads/)).
+**2. paper2ai, the easy way (Mac and Linux).** Open the app "Terminal" once, paste this line, and press Return:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Mseymur/paper2ai/main/install.sh | sh
+```
+
+It takes a minute or two and brings everything along, also Python. Then the page of paper2ai opens, and there is an **icon to double-click**: on a Mac in the folder Applications in your home folder, on Linux among your programs. You will not need the terminal again. "Quit" at the top of the page closes the program. Paste the line once more to update.
+
+**3. Go.** Connect your AI, drop your papers, and say in which folder they should be saved. That is all.
+
+<details>
+<summary><b>With Python, for people who like the terminal, and for Windows</b></summary>
+
+You need Python 3.10 or newer ([python.org](https://www.python.org/downloads/)).
 
 ```bash
 python3 -m venv paper2ai-env
@@ -83,11 +96,11 @@ source paper2ai-env/bin/activate
 pip install https://github.com/Mseymur/paper2ai/archive/refs/heads/main.zip
 ```
 
-**3. Go.** In your browser, on a page that runs only on your computer. Connect an AI once, drop your papers, and say in which folder they should be saved. All papers you made stay listed there, also next time:
+`paper2ai app` opens the page in your browser; it runs only on your computer. `paper2ai icon` puts the icon there.
 
-```bash
-paper2ai app
-```
+</details>
+
+All papers you made stay listed on the page, also next time:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/app-dark.png">
