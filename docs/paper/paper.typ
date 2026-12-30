@@ -1,7 +1,7 @@
 // Build: typst compile --root . docs/paper/paper.typ
 // Every measured number comes from evaluation/RESULTS.md; every example is real output. Every threshold is a constant of the code.
 // Pictures: docs/images/draw.py, docs/paper/draw_page.py
-#set document(title: "paper2ai: Making Academic Papers Readable for AI Assistants", date: datetime(year: 2026, month: 12, day: 30))
+#set document(title: "paper2ai: Making Academic Papers Readable for AI Assistants", author: "Seymur Mammadov", date: datetime(year: 2026, month: 12, day: 30))
 #set page(paper: "a4", margin: (x: 2.4cm, y: 2.3cm), numbering: "1")
 #set text(font: "Libertinus Serif", size: 10.5pt, lang: "en")
 #set par(justify: true, leading: 0.62em, spacing: 0.95em)
@@ -32,7 +32,7 @@
   #v(0.1em)
   #text(size: 12pt)[Technical report: how the conversion, the check and the search work, and what they achieve]
   #v(0.2em)
-  The paper2ai authors \
+  Seymur Mammadov \
   #text(fill: soft)[30 December 2026 · program version 0.2.0]
 ]
 #let steps(body) = block(width: 100%, stroke: (top: rule, bottom: rule), inset: (x: 4pt, y: 7pt), align(left, {
