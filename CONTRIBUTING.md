@@ -30,6 +30,6 @@ pytest && ruff check src tests evaluation
 
 - Trying it on Linux and Windows
 - Papers from fields and publishers we did not test, and tests with real reviewers and students
-- A small open model for academic papers ("Future work" in the [paper](docs/paper/paper.pdf)). Its training data must not contain output of Claude, Gemini, Marker or Surya, whose terms forbid it
+- A small open model for academic papers ("What comes next" in the [README](README.md#what-comes-next)). Its training data must not contain output of Claude, Gemini, Marker or Surya, whose terms forbid it
 
 AI tools may help you write a contribution. Say so, and check the result yourself.

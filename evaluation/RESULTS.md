@@ -9,7 +9,7 @@ of memory. "Old" is the pipeline before the rebuild, run with the same AI. Its s
 
 **What is measured: asking.** The AI gets one converted file, called `paper.md`, in an otherwise empty folder: no pictures, no PDF, no other papers. It answers all questions about this paper, one after the other. The same 20 papers and 117 questions as on 29 December (82 on figures, 23 on tables, 12 on text), files of the new version. Two AI judges (Claude Opus and Sonnet) marked the answers without knowing the program; right means that both said so. One run.
 
-| Right answers, of 117 | Sonnet 5.6, high | figures, 82 | used / new papers, 59 / 58 | tokens | cents | seconds | Opus 5.6, medium | figures, 82 | used / new | tokens | cents | seconds |
+| Right answers, of 117 | Sonnet 5.6, high | figures, 82 | ten papers used to improve / ten others, 59 / 58 | tokens | cents | seconds | Opus 5.6, medium | figures, 82 | used / new | tokens | cents | seconds |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **paper2ai** | **110 (94.0%)** | 75 | 57 / 53 | 48,937 | 4.5 | 7.4 | **115 (98.3%)** | 80 | 58 / 57 | 40,679 | 5.6 | 5.8 |
 | MinerU `advanced` | 75 (64.1%) | 40 | 38 / 37 | 55,408 | 5.0 | 9.7 | 76 (65.0%) | 41 | 38 / 38 | 46,603 | 6.5 | 7.1 |
@@ -38,7 +38,7 @@ The page is counted by a program: whether the page named holds the number of the
 **What changed in the program:** several papers of a folder are converted at once; the search finds the paper first and shows whole passages; it comes on by itself from 20 papers; every folder with 2 or more papers has a guide (`CLAUDE.md`, `AGENTS.md`); in save mode figures go to the strong model at once.
 Sonnet is Claude Sonnet 5.6 (low effort to convert, high to ask), Haiku is Claude Haiku 5.5 (low). Prices as the Claude app reports them. Two models of Claude judged, without knowing whose file it was.
 
-**Correctness of the file: facts against the printed page.** 16 papers not used to improve the program, 23 figures with 319 facts, 15 tables with 209:
+**Correctness of the file: facts against the printed page.** 16 papers that played no part in the improvements of 29 December (the repair of how figures are found, on 28 December, had been checked on them too), 23 figures with 319 facts, 15 tables with 209:
 
 | | Figures: right | missing | wrong | unclear | Tables: right |
 |---|---|---|---|---|---|
@@ -50,13 +50,13 @@ Sonnet is Claude Sonnet 5.6 (low effort to convert, high to ask), Haiku is Claud
 
 In clean tables there is no advantage. Much of what the others have right about figures comes from the caption and the text around it. MinerU standard saves the figures as pictures beside its file; they did not count here.
 
-**The 20 papers of the README.** Ten papers on which the program was improved that day, and ten it had not seen (these ten are also among the 16 above). 420 pages; 24 figures with 331 facts, 17 tables with 237:
+**The 20 papers of the README.** Ten papers on which the program was improved that day, and ten that played no part in it (they are also among the 16 above). The repair of 28 December had been checked on all 20. 420 pages; 24 figures with 331 facts, 17 tables with 237:
 
 | Correctness of the file: right | paper2ai | MinerU `advanced` | Marker `fast` | MinerU `standard` |
 |---|---|---|---|---|
 | Figures, all 331 facts | **327 (98.8%)** | 150 (45.3%), 26 wrong | 99 (29.9%) | 77 (23.3%) |
 | of these the ten papers used, 149 | 148 | 58 | 43 | 40 |
-| of these the ten new papers, 182 | 179 | 92 | 56 | 37 |
+| of these the ten other papers, 182 | 179 | 92 | 56 | 37 |
 | Tables, 237 facts | 237 | 236 | 236 | 236 |
 
 **Asking about the same papers:** 117 questions (82 on figures, 23 on tables, 12 on text), pictures at hand for every program that saves them. Right means that both judges said so:
@@ -135,7 +135,7 @@ The first try with the new search gave 184 of 190 with Haiku. Answers to five qu
 **Read this first**
 
 - **Pictures were at hand,** as in normal use: MinerU and paper2ai save them beside the file, and an AI can draw the pages of a PDF. Sonnet and Opus opened one in 66 to 73 of 73 conversations with every file that has any. So their columns show how well they see more than how good a file is. Haiku opened one in 9 with ours, 62 with MinerU `standard`, 59 with the PDFs.
-- **Not a clean score for ours.** On 28 December we repaired how paper2ai finds figures, on these same 72 papers. The clean test of the files is the one with 16 new papers, in the entry of 29 December.
+- **Not a clean score for ours.** On 28 December we repaired how paper2ai finds figures, on these same 72 papers. The test of the files with 16 papers, in the entry of 29 December, is cleaner: they played no part in the improvements after that repair. It is not a test on papers that nobody had opened.
 - The test was stopped on 29 December to improve the program. Ways that were not marked completely are left out and named below. The version tested is the one before the new search and the guide.
 
 | Asking: right answers, of 495 | Claude Haiku 5.5, low | figures, 359 | tables, 95 | text, 41 | tokens | cents | seconds | Sonnet 5.6, high | Opus 5.6, medium |

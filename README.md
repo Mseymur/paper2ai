@@ -8,7 +8,7 @@
 **Your AI reads papers better when they are written for it.**<br>
 Turn academic PDFs into files that Claude, ChatGPT and Gemini can read, search and cite.
 
-[What it is for](#what-it-is-for) · [Quick start](#quick-start) · [Results](#results) · [User guide](docs/USAGE.md) · [For AI agents](docs/FOR-AI-AGENTS.md) · [Paper](docs/paper/paper.pdf)
+[For researchers](#built-for-how-researchers-work) · [Quick start](#quick-start) · [Results](#results) · [User guide](docs/USAGE.md) · [For AI agents](docs/FOR-AI-AGENTS.md) · [Paper](docs/paper/paper.pdf)
 
 ![Licence: MIT](https://img.shields.io/badge/licence-MIT-00573f) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-00573f)
 
@@ -252,9 +252,9 @@ Claude Opus judged all 190 right with paper2ai (version of 28 December), MinerU 
 - **One quick question about one paper?** Just give your AI the PDF.
 - **Free, private, no account, Word files, other languages?** [MinerU](https://github.com/opendatalab/MinerU) is better. In a hurry? [Marker](https://github.com/datalab-to/marker) and MarkItDown are faster.
 - **Asking, right answers:** a strong AI that may open pictures can look at a chart itself. MinerU saves the figures as pictures, and with them, or with the PDF, Sonnet and Opus answer about as many questions right as with ours; drafts came out slightly better with the PDFs. They read more tokens for it. [Numbers](evaluation/RESULTS.md)
-- **How to read these numbers.** Ten of the 20 papers helped us to improve paper2ai; on the ten it had never seen, 98.4% of the figure facts were right in the file, and from that one file Sonnet answered 91% and Opus 98% of the questions right (MinerU, advanced: 64% and 66%). Every program ran unchanged, as its maker offers it. The tests are small. Claude converted, answered and judged, without knowing whose file it was. No person has tested paper2ai in a study yet. We build it, so check us.
+- **How to read these numbers.** Ten of the 20 papers were used to improve this version; on the other ten 98.4% of the figure facts were right in the file, and from that one file Sonnet answered 91% and Opus 98% of the questions right (MinerU, advanced: 64% and 66%). An earlier repair of how figures are found had been checked on all 20. Every program ran unchanged, as its maker offers it. The tests are small. Claude converted, answered and judged, without knowing whose file it was. No person has tested paper2ai in a study yet. We build it, so check us.
 
-[All numbers, also from larger tests](evaluation/RESULTS.md) · [an earlier benchmark, planned before it ran](evaluation/BENCHMARK-RESULTS.md) · [comparison with other tools](docs/COMPARISON.md) · [paper](docs/paper/paper.pdf)
+[All numbers, also from larger tests](evaluation/RESULTS.md) · [an earlier benchmark, planned before it ran](evaluation/BENCHMARK-RESULTS.md) · [comparison with other tools](docs/COMPARISON.md) · [paper, light version](docs/paper/paper.pdf)
 
 ## What we worked on last
 
@@ -289,7 +289,7 @@ Of 9,129 errors we planted in 399 tables, 80 got past this check (0.9%).
 
 ## What comes next
 
-A small open model of our own, trained to read academic papers for AIs: on your computer, without an account, with fewer errors and few tokens. The plan stands in the [paper](docs/paper/paper.pdf), section "Future work". Help is welcome.
+A small open model of our own, trained to read academic papers for AIs: on your computer, without an account, with fewer errors and few tokens. And a longer research paper with a larger study: more papers and fields, AIs of several companies, and researchers at their own work. The [paper](docs/paper/paper.pdf) you find here now is the light version: our methods, the tests, the results, and sample answers. Help is welcome.
 
 ## Contribute
 
