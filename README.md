@@ -174,7 +174,7 @@ Why not just tokens? They are not all worth the same: a token of Claude Haiku co
 
 ### 1. Converting: what it takes to make the file
 
-*Once for each paper. All of these programs are free; the dollars are the AI's work at list prices. The time is for ten papers together, on one laptop.*
+*Once for each paper. All of these programs are free; the dollars are the AI's work at list prices. The time is for ten papers together, on a MacBook Pro with M4 Pro and 24 GB of memory.*
 
 | Converter | AI that converts | Estimated AI use for a paper [\*\*](#price) | Tokens for a paper | Ten papers |
 |---|---|---|---|---|

@@ -215,6 +215,8 @@ Tokens, cents and seconds are for one question with Haiku. The published version
 
 ChatGPT (`gpt-6.1-terra`) had 188 of 190 right with the plain PDFs. Pictures were at hand here too.
 
+**Computer:** MacBook Pro (Mac16,8), Apple M4 Pro, 14 processor cores (10 fast, 4 efficient), 20 graphics cores, 24 GB, macOS 27.0.1, Python 3.13.1.
+
 **Converting: seconds for ten papers in one call,** chosen by type, from 0 to 28 figures each; the middle of three rounds, one program at a time, with the asking of the tests running beside it. MarkItDown 23, paper2ai without an AI 35, MinerU `flash` 45, Marker `fast` 48, MinerU `basic` 113, **paper2ai standard 140** (125 to 164, it depends on how fast Claude answers), MinerU `standard` 265, `advanced` 1,223.
 
 **Correctness of the file: lines of text letter for letter,** counted without an AI: 46,207 printed lines of the 72 papers, looked for in each file. Not found exactly as printed: paper2ai without an AI 666 (98.6% exact), with Claude Sonnet 667, MinerU `flash` 1,298 (97.2%), Marker `fast` 2,617 (94.3%), MinerU `advanced` 2,627 (94.3%), `standard` 2,777 (94.0%), `basic` 2,848 (93.8%), MarkItDown with its plugin 6,964 (84.9%), MarkItDown 7,098 (84.6%). This is not lost text: most of these lines are there, but written differently, often a formula in LaTeX or an accent.

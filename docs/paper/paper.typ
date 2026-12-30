@@ -237,7 +237,7 @@ The pipeline avoids waiting instead of using faster models.
     [MinerU, `standard`], [], [265 (249 to 266)], [],
     [MinerU, `advanced`], [], [1,223 (1,220 to 1,323)], [],
     table.hline(stroke: rule)),
-  caption: [_Converting:_ time for ten papers together, middle and range of three runs on one Apple laptop, with other tests running beside them; one after the other was run once. A single paper takes about 33 seconds with Sonnet and gains nothing from this.],
+  caption: [_Converting:_ time for ten papers together, middle and range of three runs on a MacBook Pro with M4 Pro (@sec-setup[Section]), with other tests running beside them; one after the other was run once. A single paper takes about 33 seconds with Sonnet and gains nothing from this.],
 ) <speed>
 
 *Save mode* uses a small model where a check can catch its errors. Claude Haiku reads tables and formulas, and only what the check refuses goes on to Sonnet; for formulas this check is weak, since only wrong digits count. Figures go to Sonnet at once, because there is no check for them. The price of a paper falls from \$0.57 to \$0.28.
@@ -348,18 +348,20 @@ Of the 9,710 errors, the check refused 5,989 outright and asked about 2,399 as a
 
 *What did not help* and was taken out or is not used: the search in small folders (with six papers it saved nothing); the advice to read a whole paper in one piece (single tasks rose from 2 to 17 cents with Haiku), as @cost predicts; the advice to go through a task part by part; sending pictures inside the question with a short prompt (55% fewer tokens, but 11% dearer, and one table came out shifted); and a second model as a judge of bad scans, which marked nearly six right numbers for each wrong one.
 
-= How we compared
+= How we compared <sec-setup>
 
 *Papers.* 20 papers with 420 pages, 19 from arXiv and one from a publisher (listed in @app-papers[Appendix]). Ten were used to improve this version. The other ten played no part in that, but an earlier repair of how figures are found had been checked on all 20. We therefore report both halves.
 
-*Programs.* MinerU 4.5.5 in its modes `standard` and `advanced`, Marker 2.2.1 in `fast`, its default on a Mac, and MarkItDown 0.1.10. All ran unchanged on the same laptop. paper2ai converted with Claude Sonnet 5.6 at low effort, in the state of 29 December, published as version 0.2.0.
+*Programs.* MinerU 4.5.5 in its modes `standard` and `advanced`, Marker 2.2.1 in `fast`, its default on a Mac, and MarkItDown 0.1.10. All ran unchanged. paper2ai converted with Claude Sonnet 5.6 at low effort, in the state of 29 December, published as version 0.2.0.
+
+*Computer.* All programs ran on one MacBook Pro (Mac16,8) with an Apple M4 Pro chip: 14 processor cores (10 fast, 4 efficient), 20 graphics cores and 24 GB of shared memory, under macOS 27.0.1. paper2ai ran on Python 3.13 and uses the processor only; the others used whatever they choose by default on such a Mac. The models of Claude ran on the servers of Anthropic, so the times of paper2ai with AI also depend on the internet connection and on how busy these servers are. On a computer with a strong graphics card, MinerU and Marker may be much faster.
 
 *Correctness of the file.* A model listed facts of 24 figures and 17 tables from the picture of the printed page, such as a value, a label or an arrow. A second model read each one again without seeing the first value; differences were settled on the page or the fact was dropped. Neither saw a converted file. Then two judges looked for each of the 331 and 237 facts in the text of each file, without knowing the program. "Right" means that both said so.
 
 *Asking.* 117 questions: 82 about figures, 23 about tables, 12 about text. Those about figures climb from finding a value over comparing and interpreting to judging a claim. The keys were written from the printed page and answered blind by a second model; ten questions have the answer "the paper does not tell". The assistant got *one converted file in an empty folder*, no pictures, no PDF, no other paper, and answered all questions about that paper in one conversation. We used Claude Sonnet 5.6 at high effort and Claude Opus 5.6 at medium effort, which we expect researchers to use.
 Two judges marked each answer as right, partly right, wrong, or not answered, without knowing the program. They agreed on 1,156 of 1,170 answers (98.8%); the others do not count as right.
 
-*Converting.* Ten papers with 0 to 28 figures each were converted in one call, three times, one program at a time but with other tests running beside it; the middle value counts.
+*Converting.* Ten papers with 198 pages together and 0 to 28 figures each were converted in one call, three times, one program at a time but with other tests running beside it; the middle value counts.
 
 *Why dollars.* Tokens of different models cannot be added up: at list prices, a token of Claude Haiku costs about a twentieth of one of Claude Sonnet, and a token that is read again about a tenth of a new one. We therefore also give what the same work costs at the list prices of the API. Users with a subscription pay nothing extra.
 
