@@ -136,7 +136,7 @@ def tables():
     picture("tables", 1200, 460, "Share of right tables for six ways of reading them, in two tests", "\n".join(body))
 
 
-FILES = (("paper2ai", 98.8, 98.3), ("MinerU, advanced", 45.3, 98.3), ("The plain PDFs", "no file", 96.6), ("MinerU, standard", 23.3, 94.9),
+FILES = (("paper2ai", 98.8, 98.3), ("MinerU, advanced", 45.3, 98.3), ("The plain PDFs *", "no converter", 96.6), ("MinerU, standard", 23.3, 94.9),
          ("MarkItDown", "not measured", 52.1), ("Marker, fast", 29.9, 51.3))
 
 
@@ -156,7 +156,8 @@ def files():
             else:
                 body += [field(x, y, round(share * 3.3, 1), 36, "ours" if ours else "other"), text(x + share * 3.3 + 10, y + 25, f"{share}%", 19, weight=weight)]
     body.append(text(20, 474, "20 papers. Claude Sonnet 5.6, high effort. It may open the pictures that a program saves; Marker and MarkItDown save none.", 16, "soft"))
-    picture("files", 1200, 492, "Facts of figures right in the file: paper2ai 98.8%, MinerU advanced 45.3%, Marker 29.9%, MinerU standard 23.3%. Questions Claude "
+    body.append(text(20, 500, "* Plain PDF: the PDF is given straight to the AI, without converting it first.", 16, "soft"))
+    picture("files", 1200, 518, "Facts of figures right in the file: paper2ai 98.8%, MinerU advanced 45.3%, Marker 29.9%, MinerU standard 23.3%. Questions Claude "
             "Sonnet answers right: paper2ai and MinerU advanced 98.3%, the PDFs 96.6%, MinerU standard 94.9%, MarkItDown 52.1%, Marker 51.3%", "\n".join(body))
 
 

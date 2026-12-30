@@ -29,8 +29,9 @@ Give an AI a PDF, and it has to fight through columns, broken tables and charts 
 
 | **99%** | **98%** | **40% fewer tokens** | **30% cheaper** |
 |---|---|---|---|
-| of the facts in figures stand right in our file. The best other converter: 45% | of the questions answered right by Claude Sonnet from our files (PDFs 97%, Marker 51%) | for a question than with the PDFs, in little more than half the time | for a research task than with the PDFs, with 102 of 102 points |
+| of the facts in figures stand right in our file. The best other converter: 45% | of the questions answered right by Claude Sonnet from our files | for a question than with the plain PDF \*, in little more than half the time | for a research task than with the plain PDF \*, with 102 of 102 points |
 
+\* Plain PDF: you give the PDF straight to the AI and ask your questions, without converting it first.<br>
 Claude Sonnet 5.6 at high effort, tested against MinerU, Marker, MarkItDown and the plain PDFs. [How, and where we do not win](#results).
 
 **What you get**
@@ -110,7 +111,7 @@ Models, options, privacy and costs: [user guide](docs/USAGE.md).
 | **MinerU** 4.5.5 | standard and advanced | its own models, on the computer |
 | **Marker** 2.2.1 | fast, its default on a Mac | its own models, on the computer |
 | **MarkItDown** 0.1.10 | default | no AI |
-| **The plain PDFs** | given to the AI as they are | |
+| **The plain PDFs** \* | no converter: the PDF goes straight to the AI, which you then ask | |
 
 ### 1. Is it in the file?
 
@@ -133,7 +134,7 @@ Clean tables and running text: everybody gets them. **Figures are where papers g
 | **paper2ai** | **98.3%** | **65,000** | **8.1** | **91.5%** | **56,000** | **5.7** |
 | MinerU, advanced | 98.3% | 105,000 | 11.8 | 68.4% | 95,000 | 7.5 |
 | *paper2ai without any AI, free* | 97.4% | 84,000 | 10.2 | 78.6% | 74,000 | 7.2 |
-| The plain PDFs | 96.6% | 116,000 | 14.6 | 74.4% | 94,000 | 11.2 |
+| The plain PDFs \* | 96.6% | 116,000 | 14.6 | 74.4% | 94,000 | 11.2 |
 | MinerU, standard | 94.9% | 104,000 | 11.8 | 69.2% | 97,000 | 8.5 |
 | MarkItDown | 52.1% | 83,000 | 9.6 | 49.6% | 81,000 | 7.3 |
 | Marker | 51.3% | 80,000 | 10.3 | 44.4% | 90,000 | 6.9 |
