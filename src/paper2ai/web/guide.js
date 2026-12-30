@@ -4,13 +4,13 @@
 const SETUPS = [
   { id: "best", need: "Standard", isCheaper: false, rows: [
     ["AI", "Claude Sonnet reads everything."],
-    ["Right in our test", "209 of 209 facts in tables, 315 of 319 in figures."],
+    ["Correct in the file", "209 of 209 facts in tables, 315 of 319 in figures."],
     ["Tokens a paper", "276,000 to 335,000"],
     ["Price a paper", "$0.57 to $0.80"],
     ["Choose it", "To be on the safe side. Most of our tests used it."]] },
   { id: "cheap", need: "Save mode", isCheaper: true, rows: [
     ["AI", "Claude Haiku reads tables and formulas. Sonnet reads the figures and what our check doubts."],
-    ["Right in our test", "209 of 209 facts in tables, 315 of 319 in figures."],
+    ["Correct in the file", "209 of 209 facts in tables, 315 of 319 in figures."],
     ["Tokens a paper", "Sonnet 112,000 to 240,000, Haiku 112,000 to 195,000"],
     ["Price a paper", "$0.28 to $0.51"],
     ["Choose it", "For many papers."]] },

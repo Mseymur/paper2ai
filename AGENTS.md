@@ -32,7 +32,8 @@ Turns academic PDFs into Markdown files that an AI can analyse, review and write
    repair in one place, look for the cause underneath. Deleting text needs near certainty: clutter is harmless, a lost sign is not.
 4. **Never loosen a check or silence a warning to get a better number.** Prove a checker with `evaluation/attack_checker.py`.
 5. Changing a prompt in `prompts.py` means every paper is read again: kept replies belong to the exact prompt.
-6. Nothing copyrighted goes into git: no papers, no converted text of papers, no answers taken from them.
+6. **Every number says what it measures**, in every text, table, picture and on the page of the app: **converting** (making the file: price, tokens, time, once), **correctness of the file** (the same as on the printed page, no question asked) or **asking** (a question about the finished file: tokens, price, time, right answers). They never stand in one table. Beside it stand the AI that did it, how many papers, and "compared with what". "Saves 40% tokens" alone is not a statement.
+7. Nothing copyrighted goes into git: no papers, no converted text of papers, no answers taken from them.
 
 ## Before you say it works
 

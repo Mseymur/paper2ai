@@ -5,19 +5,21 @@ has a link to the page that states it. Where another tool is better, it says so.
 
 ## In short
 
-**29 December, 16 papers, facts compared with the page:** figures 98.7% right in our file, 58.0% in that of MinerU's advanced mode, 38.2% in Marker's and 24.1% in that of MinerU's standard mode. In clean tables all are level (98 to 100%). [All numbers of that day](../evaluation/RESULTS.md).
+**Three measures, never to be mixed:** (1) *Converting*: what it takes to make the file from the PDF, in price, tokens and time, once for each paper. (2) *Correctness of the file*: whether its text, tables and figures are the same as on the printed page; no question is asked. (3) *Asking*: what a question to an AI about the finished file takes, in tokens, price and time, and whether the answer is right. A right answer does not prove a right file, because an AI may open pictures or see through a mistake.
+
+**Correctness of the file, 29 December, 16 papers, facts compared with the page:** figures 98.7% right in our file, 58.0% in that of MinerU's advanced mode, 38.2% in Marker's and 24.1% in that of MinerU's standard mode. In clean tables all are level (98 to 100%). [All numbers of that day](../evaluation/RESULTS.md).
 
 The other points come from the benchmark of 27 December: 60 new papers, MinerU 4.5.5, Marker 2.2.1, MarkItDown 0.1.10 and the plain PDFs. [All its numbers](../evaluation/BENCHMARK-RESULTS.md).
 
-- **Everybody gets the text; the difference is everything else** in a paper. With only one file at hand, a small AI answered 75 of 75 questions about tables and figures from ours, 45 from MinerU's, 48 from Marker's, 49 from MarkItDown's and 70 from the PDF. About the text it was 40 or 41 of 41 with every file.
-- **Figures:** ours describes them in words and numbers. MinerU keeps the pictures beside its file: an AI that can open them finds most answers (32 of 35), one that gets only the file 5 (ours 35).
-- **Work with the files, by a small AI (Claude Haiku):** better than MinerU at the page to cite (91% against 40 to 78%), with one file alone (115 against 86 of 116) and at checking a draft (134 against 126 to 128 of 134), with about 0.6 times the tokens for drafts.
+- **Asking. Everybody gets the text; the difference is everything else** in a paper. With only one file at hand, a small AI answered 75 of 75 questions about tables and figures from ours, 45 from MinerU's, 48 from Marker's, 49 from MarkItDown's and 70 from the PDF. About the text it was 40 or 41 of 41 with every file.
+- **Figures, in the file and when asking:** ours describes them in words and numbers. MinerU keeps the pictures beside its file: an AI that can open them finds most answers (32 of 35), one that gets only the file 5 (ours 35).
+- **Asking, with a small AI (Claude Haiku):** better than MinerU at the page to cite (91% against 40 to 78%), with one file alone (115 against 86 of 116) and at checking a draft (134 against 126 to 128 of 134), with about 0.6 times the tokens for drafts.
   Copying difficult tables and finding all studies on a topic: no difference shown.
-- **Tables in the file:** 99.4% of ours were right, 82.8% of MinerU's, 56.9% of Marker's, 24.1% of MarkItDown's. Wrong without a warning: 1, 30, 75 and 132 of 174. Two earlier tests with 349 tables show the same order.
+- **Correctness of the file, tables:** 99.4% of ours were right, 82.8% of MinerU's, 56.9% of Marker's, 24.1% of MarkItDown's. Wrong without a warning: 1, 30, 75 and 132 of 174. Two earlier tests with 349 tables show the same order.
   A strict count without an AI shows no lead over MinerU (69.0% and 68.4%).
-- **With the stronger Claude Sonnet** drafts were checked equally well with ours, MinerU's and the PDFs. Ours took fewer tokens than MinerU's and less time than both.
-- **Against the plain PDFs** no gain in right answers was shown; the small AI named the right page more often (91% against 76%; the strong one 97% with both), and drafts and copied tables took about two thirds of the time.
-- **They are free, and more private.** They use small AI models of their own that run on your computer, so they need no account and send nothing away; ours asks a much larger model and costs $0.57 to $0.80 a paper at list prices, $0.28 to $0.51 in save mode. Marker is also much faster. MinerU reads more kinds of files and languages.
+- **Asking, with the stronger Claude Sonnet:** drafts were checked equally well with ours, MinerU's and the PDFs. Ours took fewer tokens than MinerU's and less time than both.
+- **Asking, against the plain PDFs:** no gain in right answers was shown; the small AI named the right page more often (91% against 76%; the strong one 97% with both), and drafts and copied tables took about two thirds of the time.
+- **Converting: they are free, and more private.** They use small AI models of their own that run on your computer, so they need no account and send nothing away; ours asks a much larger model and costs $0.57 to $0.80 a paper at list prices, $0.28 to $0.51 in save mode. Marker is also much faster. MinerU reads more kinds of files and languages.
 - **They are better at leaving out page headers and footers.**
 
 ## Earlier: a public benchmark
@@ -189,7 +191,7 @@ Checking against the PDF is not our invention: besides quotable, Datalab, the co
 With the free model Qwen 3.5 9B in place of Claude, our program passed 87.8% of the same 246 table tests, with the 4B model 86.6%; MinerU 79.7%, Marker 69.1%. The lead over MinerU is 8.1 points, but anything from −0.4 to 17.4 is possible,
 and our program had been repaired after a look at these pages, so this is a good sign and not proof. It takes about a minute for a page with tables, MinerU about 4 seconds. Details: [RESULTS.md](../evaluation/RESULTS.md).
 
-## Speed and price
+## Converting: speed and price
 
 | | Speed | Price of 1,000 pages |
 |---|---|---|

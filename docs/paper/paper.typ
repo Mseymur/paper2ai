@@ -209,6 +209,8 @@ order is the same. Before any verdict, 5 of 181 tables of the first test were dr
 
 *Statistics.* Intervals are 95% intervals from drawing whole papers, pages or paragraphs again 10,000 times, because tables of one paper are not independent. Tokens are all tokens sent to the assistant in all its steps, repeated ones included; repeated ones are cheaper, which is why tokens and price differ. For the benchmark, seven main numbers were named beforehand, one for each need of a researcher, and their intervals are 99.3% (95% divided among seven). Paired differences in the earlier tests are also tested with the exact McNemar test; with several comparisons the p values are corrected by Holm's method. Bold numbers in tables are the best of their group.
 
+*Three measures.* We keep apart what is easily mixed. _Converting_ is making the file from the PDF: its price, tokens and time arise once for each paper. _Correctness of the file_ says whether its text, tables and figures are the same as on the printed page; no question is asked. _Asking_ is a question to an assistant about the finished file: its tokens, price and time arise every time, and the answer is right or wrong. A right answer does not prove a right file, because an assistant may open pictures or see through a mistake. RQ1 is about asking, RQ2 to RQ4 are about the correctness of the file.
+
 == RQ1: What changes with converted files? <sec-library>
 
 Before the run we wrote down seven needs of a researcher and one main number for each (@needsresult). Sixty arXiv papers from 15 fields, not used before, were given to an assistant in seven ways: as PDFs, as our files, as the files of MinerU, Marker and MarkItDown, through MinerU's library for agents, and with a search command that is still in development and not part of the published program. Assistant, wording and tools were the same. We mostly used the small Claude Haiku, because an earlier test had shown the stronger Sonnet at the ceiling.
@@ -216,15 +218,15 @@ Before the run we wrote down seven needs of a researcher and one main number for
 #figure(placement: auto,
   table(columns: (1.6fr, auto, auto, auto, auto), align: (left, right, right, right, right),
     head[What a researcher needs][paper2ai][MinerU, files][MinerU, agents][PDFs],
-    [Tables right in the file (174)], [*99.4%*], [82.8%], [], [],
-    [Right page to cite (116 questions)], [*91.4%*], [39.7%], [78.4%], [75.9%],
-    [Difficult tables copied right (59)], [*58*], [56], [56], [55],
-    [Claims of a draft judged rightly (134)], [*134*], [126], [128], [131],
+    [_Correctness of the file:_ tables right (174)], [*99.4%*], [82.8%], [], [],
+    [_Asking:_ right page to cite (116 questions)], [*91.4%*], [39.7%], [78.4%], [75.9%],
+    [_Asking:_ difficult tables copied right (59)], [*58*], [56], [56], [55],
+    [_Asking:_ claims of a draft judged rightly (134)], [*134*], [126], [128], [131],
     [... the same by Sonnet], [133], [*134*], [*134*], [*134*],
-    [All studies that fit, F1 (31 papers)], [*94.3%*], [91.1%], [90.5%], [93.0%],
-    [One file and nothing else (116 questions)], [*115*], [86], [], [111],
+    [_Asking:_ all studies that fit, F1 (31 papers)], [*94.3%*], [91.1%], [90.5%], [93.0%],
+    [_Asking:_ one file and nothing else (116 questions)], [*115*], [86], [], [111],
     [... of these on figures (35)], [*35*], [5], [], [30],
-    [Tokens for checking a draft], [*365,495*], [595,024], [640,429], [460,628],
+    [_Asking:_ tokens for checking a draft], [*365,495*], [595,024], [640,429], [460,628],
     table.hline(stroke: rule)),
   caption: [The benchmark. Assistant: Claude Haiku 5.5 unless stated. One run each; "all studies" is the mean of three.],
 ) <needsresult>

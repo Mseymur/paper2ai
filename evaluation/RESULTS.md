@@ -1,5 +1,7 @@
 # Results
 
+**Three measures, never to be mixed:** (1) *Converting*: what it takes to make the file from the PDF, in price, tokens and time, once for each paper. (2) *Correctness of the file*: whether its text, tables and figures are the same as on the printed page; no question is asked. (3) *Asking*: what a question to an AI about the finished file takes, in tokens, price and time, and whether the answer is right. A right answer does not prove a right file, because an AI may open pictures or see through a mistake.
+
 Newest first. AI in all runs unless noted: Antigravity with `gemini-helium-low`, one run per file. Machine: a Mac laptop with 24 GB
 of memory. "Old" is the pipeline before the rebuild, run with the same AI. Its scripts are not in this repository.
 
@@ -8,7 +10,7 @@ of memory. "Old" is the pipeline before the rebuild, run with the same AI. Its s
 **What changed in the program:** several papers of a folder are converted at once; the search finds the paper first and shows whole passages; it comes on by itself from 20 papers; every folder with 2 or more papers has a guide (`CLAUDE.md`, `AGENTS.md`); in save mode figures go to the strong model at once.
 Sonnet is Claude Sonnet 5.6 (low effort to convert, high to ask), Haiku is Claude Haiku 5.5 (low). Prices as the Claude app reports them. Two models of Claude judged, without knowing whose file it was.
 
-**Facts in the file, against the printed page.** 16 papers not used to improve the program, 23 figures with 319 facts, 15 tables with 209:
+**Correctness of the file: facts against the printed page.** 16 papers not used to improve the program, 23 figures with 319 facts, 15 tables with 209:
 
 | | Figures: right | missing | wrong | unclear | Tables: right |
 |---|---|---|---|---|---|
@@ -22,14 +24,14 @@ In clean tables there is no advantage. Much of what the others have right about 
 
 **The 20 papers of the README.** Ten papers on which the program was improved that day, and ten it had not seen (these ten are also among the 16 above). 420 pages; 24 figures with 331 facts, 17 tables with 237:
 
-| Right | paper2ai | MinerU `advanced` | Marker `fast` | MinerU `standard` |
+| Correctness of the file: right | paper2ai | MinerU `advanced` | Marker `fast` | MinerU `standard` |
 |---|---|---|---|---|
 | Figures, all 331 facts | **327 (98.8%)** | 150 (45.3%), 26 wrong | 99 (29.9%) | 77 (23.3%) |
 | of these the ten papers used, 149 | 148 | 58 | 43 | 40 |
 | of these the ten new papers, 182 | 179 | 92 | 56 | 37 |
 | Tables, 237 facts | 237 | 236 | 236 | 236 |
 
-117 questions about these papers (82 on figures, 23 on tables, 12 on text), pictures at hand for every program that saves them. Right means that both judges said so:
+**Asking about the same papers:** 117 questions (82 on figures, 23 on tables, 12 on text), pictures at hand for every program that saves them. Right means that both judges said so:
 
 | The AI reads | Haiku: right | used, 59 | new, 58 | tokens | cents | seconds | Sonnet, high: right | tokens | cents | seconds |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -42,13 +44,25 @@ In clean tables there is no advantage. Much of what the others have right about 
 | MarkItDown | 58 (49.6%) | 33 | 25 | 80,534 | 0.24 | 7.3 | 61 (52.1%) | 82,649 | 5.5 | 9.6 |
 | Marker `fast` | 52 (44.4%) | 28 | 24 | 89,829 | 0.27 | 6.9 | 60 (51.3%) | 79,771 | 5.4 | 10.3 |
 
+**The same 117 questions, asked by Claude Opus 5.6 at medium effort** (our files of 28 December; Opus was not asked with the new version):
+
+| The AI reads | Right | Tokens | Cents | Seconds |
+|---|---|---|---|---|
+| **paper2ai, version of 28 December** | 116 (99.1%) | 79,261 | 8.9 | 8.1 |
+| MinerU `advanced` | 116 (99.1%) | 90,536 | 9.7 | 10.3 |
+| The plain PDFs | 115 (98.3%) | 85,865 | 10.1 | 14.1 |
+| MinerU `standard` | 114 (97.4%) | 84,623 | 9.3 | 10.5 |
+| paper2ai without any AI | 113 (96.6%) | 70,815 | 8.2 | 7.9 |
+| MarkItDown | 60 (51.3%) | 71,809 | 8.5 | 8.2 |
+| Marker `fast` | 60 (51.3%) | 76,556 | 9.0 | 8.3 |
+
 - **What Sonnet's right answers show.** It may open pictures. Of the 82 questions about figures it opened one for the question itself, or had opened one earlier in the conversation, or neither: MinerU `advanced` 43, 36, 3; `standard` 41, 38, 3; the PDFs 44, 36, 2; paper2ai without an AI 32, 45, 5; **paper2ai 15, 21, 46** (all 46 right); Marker and MarkItDown, which save no pictures, 0, 0, 82 (25 and 26 right). So the 98.3% with MinerU `advanced` measure the eyes of Sonnet more than the file.
 - **Can the file alone answer?** 74 points that the questions about figures need, looked for in the text of each file: paper2ai 73 (98.6%), MinerU `advanced` 32 (43.2%), Marker 9 (12.2%), MinerU `standard` 8 (10.8%). For the questions about tables, 21 points: paper2ai 17, with 3 on which the judges differed and 1 missing; the others 20, with 1 on which the judges differed.
 - Tokens, cents and seconds are for the 101 questions that stood at the same point of a conversation for every program, because a first question costs two to three times a later one.
 - Lead with Haiku in points (95%, papers drawn again): the PDFs 17.1 (9.5 to 24.4), MinerU `standard` 22.2 (14.0 to 30.8), `advanced` 23.1 (14.5 to 32.2). With Sonnet: 1.7 (−1.7 to 6.1), 3.4 (0.0 to 9.6), 0.0 (−2.5 to 2.5).
 - "New" is the program as it stood when these questions were asked on 29 December: the ten used papers with the third round of the new search, the ten new ones with the next version (Sonnet once more with the last change to the words about estimated values). Our files lay in a folder of 72 papers, as did those of the others. Ours were asked in 34 conversations about these papers alone, the others in the larger test below.
 
-**Converting one paper:**
+**Converting: one paper.**
 
 | | Ten papers | Six papers with many figures |
 |---|---|---|
@@ -57,7 +71,7 @@ In clean tables there is no advantage. Much of what the others have right about 
 
 Ten papers together took about 140 s, before 335 s, with the same files byte for byte. One paper alone is not faster (about 33 s).
 
-**Comparing, reviewing, writing with sources:** six papers in a folder, 12 tasks worth 102 points. The points were written from the pages and checked by a second reader.
+**Asking: comparing, reviewing, writing with sources.** Six papers in a folder, 12 tasks worth 102 points. The points were written from the pages and checked by a second reader.
 
 | The AI reads | Sonnet: right | Tokens | Price of a task | Haiku: right | Tokens | Price of a task |
 |---|---|---|---|---|---|---|
@@ -69,7 +83,7 @@ Ten papers together took about 140 s, before 335 s, with the same files byte for
 - **With Haiku the guide costs one or two points of 100** and saves a quarter of the price. With Sonnet no loss was seen. For the test the guide was handed to the AI at the start, as Claude Code does by itself; it was not yet measured inside that app.
 - The lead over the PDFs in right points is too small to call proven.
 
-**Checking drafts against 72 papers:** 39 drafts, 190 sentences, half of them false.
+**Asking: checking drafts against 72 papers.** 39 drafts, 190 sentences, half of them false.
 
 | | Right verdicts | Tokens for a draft | Price of a draft |
 |---|---|---|---|
@@ -82,7 +96,7 @@ Ten papers together took about 140 s, before 335 s, with the same files byte for
 
 The first try with the new search gave 184 of 190 with Haiku. Answers to five questions at once had been cut off, and names of authors shortened. The table shows the repaired version on the same drafts, so it is no clean score.
 
-**When search pays** (the 12 tasks, Haiku): nothing gained with 6 papers; $0.022 instead of $0.024 with 20; $0.020 instead of $0.022 with 72. So it is used from 20 papers on, a cautious choice between the measured points.
+**Asking: when search pays** (the 12 tasks, Haiku): nothing gained with 6 papers; $0.022 instead of $0.024 with 20; $0.020 instead of $0.022 with 72. So it is used from 20 papers on, a cautious choice between the measured points.
 
 **Not measured:** Opus with this version, finding all studies on a topic with the new search, other companies' AIs as askers or judges, Windows and Linux.
 
@@ -96,7 +110,7 @@ The first try with the new search gave 184 of 190 with Haiku. Answers to five qu
 - **Not a clean score for ours.** On 28 December we repaired how paper2ai finds figures, on these same 72 papers. The clean test of the files is the one with 16 new papers, in the entry of 29 December.
 - The test was stopped on 29 December to improve the program. Ways that were not marked completely are left out and named below. The version tested is the one before the new search and the guide.
 
-| Right, of 495 | Claude Haiku 5.5, low | figures, 359 | tables, 95 | text, 41 | tokens | cents | seconds | Sonnet 5.6, high | Opus 5.6, medium |
+| Asking: right answers, of 495 | Claude Haiku 5.5, low | figures, 359 | tables, 95 | text, 41 | tokens | cents | seconds | Sonnet 5.6, high | Opus 5.6, medium |
 |---|---|---|---|---|---|---|---|---|---|
 | **paper2ai, standard** (Claude Sonnet) | **87.7%** | 303 | 90 | 41 | 77,538 | 0.23 | 6.1 | 98.8% | 99.6% |
 | paper2ai, first version of the search | 88.5% | 306 | 91 | 41 | 108,025 | 0.31 | 9.5 | 99.0% | 99.2% |
@@ -128,7 +142,7 @@ Tokens, cents and seconds are for one question with Haiku. The published version
 - **One question with Sonnet:** ours 95,564 tokens, 4.8 cents, 9.0 s; MinerU `standard` 114,706, 5.6 cents, 11.5 s; the PDFs 121,410, 5.5 cents, 13.6 s. With Opus the prices are close (7.9, 8.2 and 8.0 cents).
 - **Which AI should convert?** Claude Sonnet and Gemini gave about equally good files (1.2 points apart, −1.7 to 4.3). ChatGPT was 9.3 points behind (5.2 to 14.1), Haiku alone 8.9. That is why save mode now gives the figures to Sonnet at once.
 
-**39 drafts against the same 72 papers,** 190 sentences, half of them false. Right verdicts:
+**Asking: 39 drafts against the same 72 papers,** 190 sentences, half of them false. Right verdicts:
 
 | | Haiku | tokens | cents | seconds | Sonnet | Opus |
 |---|---|---|---|---|---|---|
@@ -152,9 +166,9 @@ Tokens, cents and seconds are for one question with Haiku. The published version
 
 ChatGPT (`gpt-6.1-terra`) had 188 of 190 right with the plain PDFs. Pictures were at hand here too.
 
-**Seconds for ten papers in one call,** chosen by type, from 0 to 28 figures each; the middle of three rounds, one program at a time, with the asking of the tests running beside it. MarkItDown 23, paper2ai without an AI 35, MinerU `flash` 45, Marker `fast` 48, MinerU `basic` 113, **paper2ai standard 140** (125 to 164, it depends on how fast Claude answers), MinerU `standard` 265, `advanced` 1,223.
+**Converting: seconds for ten papers in one call,** chosen by type, from 0 to 28 figures each; the middle of three rounds, one program at a time, with the asking of the tests running beside it. MarkItDown 23, paper2ai without an AI 35, MinerU `flash` 45, Marker `fast` 48, MinerU `basic` 113, **paper2ai standard 140** (125 to 164, it depends on how fast Claude answers), MinerU `standard` 265, `advanced` 1,223.
 
-**Lines of text letter for letter,** counted without an AI: 46,207 printed lines of the 72 papers, looked for in each file. Not found exactly as printed: paper2ai without an AI 666 (98.6% exact), with Claude Sonnet 667, MinerU `flash` 1,298 (97.2%), Marker `fast` 2,617 (94.3%), MinerU `advanced` 2,627 (94.3%), `standard` 2,777 (94.0%), `basic` 2,848 (93.8%), MarkItDown with its plugin 6,964 (84.9%), MarkItDown 7,098 (84.6%). This is not lost text: most of these lines are there, but written differently, often a formula in LaTeX or an accent.
+**Correctness of the file: lines of text letter for letter,** counted without an AI: 46,207 printed lines of the 72 papers, looked for in each file. Not found exactly as printed: paper2ai without an AI 666 (98.6% exact), with Claude Sonnet 667, MinerU `flash` 1,298 (97.2%), Marker `fast` 2,617 (94.3%), MinerU `advanced` 2,627 (94.3%), `standard` 2,777 (94.0%), `basic` 2,848 (93.8%), MarkItDown with its plugin 6,964 (84.9%), MarkItDown 7,098 (84.6%). This is not lost text: most of these lines are there, but written differently, often a formula in LaTeX or an accent.
 
 **paper2ai without an AI against the others** on the 20 papers, in points (95%, papers drawn again). Haiku: the PDFs +4.3 (−3.5 to 11.9), MinerU `standard` +9.4 (0.0 to 19.7), `advanced` +10.3 (1.7 to 19.3), MarkItDown +29.1 (15.5 to 42.2), Marker +34.2 (22.0 to 47.0). Sonnet: +0.9 (−1.7 to 3.6), +2.6 (0.0 to 7.9), −0.9 (−2.6 to 0.0), +45.3, +46.2. On all 72 papers with Haiku (first table) it lies between the PDFs and MinerU, close to both.
 

@@ -3,7 +3,7 @@
 What does somebody with a folder of papers and an AI gain with paper2ai, against the plain PDFs and against other converters? The plan, with the expectation written before the run: [BENCHMARK.md](BENCHMARK.md).
 60 arXiv papers from 15 fields that nobody had used before; files made with the published version (commit `9491e72`). "With search" is a first version of the search, since rebuilt (newer numbers: [RESULTS.md](RESULTS.md), 29 December); it uses the same files.
 
-**Two different jobs, two bills.** *Converting* happens once for each paper: an AI reads the PDF and writes our file. In all tests below that was Claude Sonnet. *Asking* happens every time you work: any AI you like reads that file. Haiku, Sonnet and Opus in the tables are the AIs that asked, not the ones that converted, and "tokens" are what they read while answering.
+**Three measures, never to be mixed:** (1) *Converting*: what it takes to make the file from the PDF, in price, tokens and time, once for each paper. (2) *Correctness of the file*: whether its text, tables and figures are the same as on the printed page; no question is asked. (3) *Asking*: what a question to an AI about the finished file takes, in tokens, price and time, and whether the answer is right. A right answer does not prove a right file, because an AI may open pictures or see through a mistake. In all tests below Claude Sonnet converted; Haiku, Sonnet and Opus in the tables are the AIs that asked.
 
 ## The result
 
@@ -11,14 +11,14 @@ Main number of each need, fixed before the run. "Better" is said only where the 
 
 | | What a researcher needs | **paper2ai** | MinerU 4.5.5 | The plain PDFs | Verdict |
 |---|---|---|---|---|---|
-| 1 | Numbers to trust: tables right in the file, of 174 | **99.4%** | 82.8% | not a converter | **better than MinerU** |
-| 2 | The right page to cite, 116 questions (Haiku) | **91%** | 40%; agent mode 78% | 76% | **better than both**, with the small AI |
-| 3 | Compare: 59 tables with groups copied right (Haiku) | 58 | 56; agent mode 56 | 55 | no difference shown |
-| 4 | Check a draft: right verdicts on 134 claims (Haiku) | **134** | 126; agent mode 128 | 131 | **better than MinerU**, level with the PDFs |
+| 1 | **Correctness of the file.** Numbers to trust: tables right in the file, of 174 | **99.4%** | 82.8% | not a converter | **better than MinerU** |
+| 2 | **Asking.** The right page to cite, 116 questions (Haiku) | **91%** | 40%; agent mode 78% | 76% | **better than both**, with the small AI |
+| 3 | **Asking.** Compare: 59 tables with groups copied right (Haiku) | 58 | 56; agent mode 56 | 55 | no difference shown |
+| 4 | **Asking.** Check a draft: right verdicts on 134 claims (Haiku) | **134** | 126; agent mode 128 | 131 | **better than MinerU**, level with the PDFs |
 | | the same with the stronger Sonnet | 133 | 134; agent mode 134 | 134 | level |
-| 5 | Find all studies that fit, 31 papers, F1 (Haiku) | 94% | 91%; agent mode 91% | 93% | level |
-| 6 | One file and nothing else, 116 questions (Haiku) | **115** | 86 | 111 | **better than MinerU**, level with the PDFs |
-| 7 | Tokens for checking a draft (Haiku) | 365,000 | 595,000; agent mode 640,000 | 461,000 | **fewer than MinerU**; with search fewer than all |
+| 5 | **Asking.** Find all studies that fit, 31 papers, F1 (Haiku) | 94% | 91%; agent mode 91% | 93% | level |
+| 6 | **Asking.** One file and nothing else, 116 questions (Haiku) | **115** | 86 | 111 | **better than MinerU**, level with the PDFs |
+| 7 | **Asking.** Tokens for checking a draft (Haiku) | 365,000 | 595,000; agent mode 640,000 | 461,000 | **fewer than MinerU**; with search fewer than all |
 
 **All seven ways side by side** (Haiku unless stated)
 
