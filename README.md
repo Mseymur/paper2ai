@@ -27,12 +27,12 @@ Turn academic PDFs into files that Claude, ChatGPT and Gemini can read, search a
 
 Give an AI a PDF, and it has to fight through columns, broken tables and charts again for every question. paper2ai reads the paper **once**, properly, and writes one clean file. From then on every AI, every chat and every question starts from there.
 
-| Correctness of the file | Asking: right answers | Asking: tokens | Asking: price |
+| Converting: how fast | Converted file: how good | Asking: right answers | Asking: price of a right answer |
 |---|---|---|---|
-| **99%** | **94% and 98%** | **40% fewer** | **30% cheaper** |
-| of the facts in figures are right in our file. The best other converter: 45% | of the questions answered right by Claude Sonnet (high effort) and Claude Opus, from our one file alone. The best other converter: 64% and 65% | for a question with Sonnet in a folder of papers than with the plain PDF \* | for a research task with Sonnet than with the plain PDF \* |
+| **140 seconds** | **99%** | **94% and 98%** | **40% cheaper** |
+| for ten papers, $0.28 to $0.80 each, once. Without an AI 35 seconds and free | of the facts in figures arrive right in the Markdown file. The best other converter: 45% | from that one file, by Claude Sonnet (high effort) and Claude Opus. The best other converter: 64% and 65% | than with the best other converter, with Sonnet |
 
-Converting costs $0.28 to $0.80 for a paper, once, or nothing without an AI.<br>
+Against the plain PDF \*, Sonnet needs 40% fewer tokens for a question in a folder of papers, and a research task costs 30% less.<br>
 \* Plain PDF: you give the PDF straight to the AI and ask your questions, without converting it first.<br>
 Tested against MinerU, Marker, MarkItDown and the plain PDFs. [What each number means, and where we do not win](#results).
 
@@ -100,13 +100,30 @@ Models, options, privacy and costs: [user guide](docs/USAGE.md).
 
 ## Results
 
-**Three different things are measured here, each in its own section.**
+**What a researcher wants to know, at a glance.** Three different things are measured:
 
-| | What it means | Who does it | How often |
-|---|---|---|---|
-| **1. Converting** | The PDF becomes a file. Measured: price, tokens and time to make the file | the converter, with or without an AI | once for each paper |
-| **2. Correctness of the file** | Is what stands in the file the same as on the printed page? Nobody asks a question here | we compare file and page | a property of the file |
-| **3. Asking** | You ask an AI about the finished file. Measured: tokens, price and time of your question, and whether the answer is right | the AI you use, such as Claude | every time you work |
+- **Converting:** the PDF becomes a Markdown file. Once for each paper.
+- **Correctness:** is what stands in the file the same as on the printed page? Nobody asks a question here.
+- **Asking:** your AI answers from that one file alone, every time you work. Here Claude Sonnet at high effort, 117 questions about 20 papers.
+
+| | **paper2ai** | MinerU, advanced | MinerU, standard | Marker | MarkItDown |
+|---|---|---|---|---|---|
+| **CONVERTING** | | | | | |
+| Time for ten papers | 140 s | 1,223 s | 265 s | 48 s | **23 s** |
+| Price of a paper | $0.28 to $0.80 | free | free | free | free |
+| **CORRECTNESS** | | | | | |
+| Figures right in the file | **98.8%** | 45.3% | 23.3% | 29.9% | – |
+| Tables right in the file | **100%** | 99.6% | 99.6% | 99.6% | – |
+| Text exactly as printed | **98.6%** | 94.3% | 94.0% | 94.3% | 84.6% |
+| **ASKING** | | | | | |
+| Right answers | **94.0%** | 64.1% | 47.0% | 52.1% | 53.0% |
+| Wrong answers, of 117 | **0** | 3 | 1 | 2 | 1 |
+| Right page to cite | **85%** | 14% | 15% | 47% | 68% |
+| Price of 100 right answers | **$4.73** | $7.78 | $10.47 | $9.33 | $7.74 |
+| Tokens for a question | **49,000** | 55,000 | 56,000 | 60,000 | 53,000 |
+| Time for an answer | **7.4 s** | 9.7 s | 9.0 s | 9.0 s | 8.4 s |
+
+– not measured. Time, correctness and answers: paper2ai in its standard mode ($0.57 to $0.80); save mode costs $0.28 to $0.51. Figures and tables: facts, such as a value or a label. An answer that is not right is mostly "not found", which is why wrong answers are few everywhere.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/files-dark.svg">
@@ -159,29 +176,32 @@ Clean tables come through with every converter. **Figures are where papers get l
 
 **One Markdown file, nothing else.** The AI gets the one converted file of a paper: no pictures, no PDF, no other papers. 117 questions about 20 papers, 82 of them about figures:
 
-| Right answers from the file of | Claude Sonnet, high | Claude Opus, medium | of these about figures, Sonnet / Opus |
-|---|---|---|---|
-| **paper2ai** | **94.0%** | **98.3%** | **75 / 80** of 82 |
-| MinerU, advanced | 64.1% | 65.0% | 40 / 41 |
-| MarkItDown | 53.0% | not asked | 27 |
-| Marker | 52.1% | 52.1% | 26 / 26 |
-| MinerU, standard | 47.0% | 46.2% | 20 / 19 |
+| Claude Sonnet, high, with the file of | Right | about figures, of 82 | Wrong ³ | Right page ⁴ | 100 right answers | Tokens a question | Seconds |
+|---|---|---|---|---|---|---|---|
+| **paper2ai** | **94.0%** | **75** | **0** | **85%** | **$4.73** | **49,000** | **7.4** |
+| MinerU, advanced | 64.1% | 40 | 3 | 14% | $7.78 | 55,000 | 9.7 |
+| MarkItDown | 53.0% | 27 | 1 | 68% | $7.74 | 53,000 | 8.4 |
+| Marker | 52.1% | 26 | 2 | 47% | $9.33 | 60,000 | 9.0 |
+| MinerU, standard | 47.0% | 20 | 1 | 15% | $10.47 | 56,000 | 9.0 |
 
-**30 points ahead of the best other converter with Sonnet** (95% interval: 19 to 41), 33 with Opus (22 to 46). The 35 questions about tables and text were answered right from every file. The figures make the difference.
+The same with Claude Opus:
 
-What one such question took:
+| Claude Opus, medium, with the file of | Right | about figures, of 82 | Wrong ³ | Right page ⁴ | 100 right answers | Tokens a question | Seconds |
+|---|---|---|---|---|---|---|---|
+| **paper2ai** | **98.3%** | **80** | **0** | **87%** | **$5.72** | **41,000** | **5.8** |
+| MinerU, advanced | 65.0% | 41 | 9 | 24% | $10.05 | 47,000 | 7.1 |
+| MarkItDown | 53.0% | 27 | 2 | 78% | $11.72 | 45,000 | 6.0 |
+| Marker | 52.1% | 26 | 1 | 69% | $13.17 | 51,000 | 6.7 |
+| MinerU, standard | 46.2% | 19 | 1 | 23% | $14.85 | 50,000 | 6.5 |
 
-| The file of | Sonnet: tokens | Price | Seconds | Opus: tokens | Price | Seconds |
-|---|---|---|---|---|---|---|
-| **paper2ai** | **49,000** | $0.045 | **7.4** | 41,000 | $0.056 | 5.8 |
-| MinerU, advanced | 55,000 | $0.050 | 9.7 | 47,000 | $0.065 | 7.1 |
-| MarkItDown | 53,000 | **$0.041** | 8.4 | | | |
-| Marker | 60,000 | $0.049 | 9.0 | 51,000 | $0.069 | 6.7 |
-| MinerU, standard | 56,000 | $0.049 | 9.0 | 50,000 | $0.069 | 6.5 |
+**30 points ahead of the best other converter with Sonnet** (95% interval: 19 to 41), 33 with Opus (22 to 46). The 35 questions about tables and text were answered right from every file; the figures make the difference. A question that gets no answer still costs money: for 100 right answers you pay about 40% less than with the best other converter. Converting comes on top, once.
+
+³ Two judges said so. The rest is partly right, disputed, or "not found".<br>
+⁴ The page of the figure or table that was asked about, counted by a program.
 
 **A folder of papers, with pictures at hand.** The same questions in Claude Code: the AI first has to find the paper, and may open the pictures that a program saves, or the pages of the PDF.
 
-| Claude Sonnet, high, reads | Tokens | Price | Seconds | Looked at pictures itself ³ |
+| Claude Sonnet, high, reads | Tokens | Price | Seconds | Looked at pictures itself ⁵ |
 |---|---|---|---|---|
 | **the files of paper2ai** | **65,000** | **$0.052** | **8.1** | **36 of 82** |
 | the files of MinerU, standard | 104,000 | $0.062 | 11.8 | 79 of 82 |
@@ -190,7 +210,7 @@ What one such question took:
 
 Here the AI makes up for what is missing in a file by reading the charts itself, and pays for it in tokens and time. So 95 to 98% of the answers were right with all four.
 
-³ Of the 82 questions about figures: the AI had opened a picture or a page for this question or earlier in the conversation.
+⁵ Of the 82 questions about figures: the AI had opened a picture or a page for this question or earlier in the conversation.
 
 **One research task:** compare studies, review a paper, write with sources (12 tasks worth 102 points, six other papers):
 

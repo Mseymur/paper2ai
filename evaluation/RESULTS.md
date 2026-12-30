@@ -13,15 +13,25 @@ of memory. "Old" is the pipeline before the rebuild, run with the same AI. Its s
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **paper2ai** | **110 (94.0%)** | 75 | 57 / 53 | 48,937 | 4.5 | 7.4 | **115 (98.3%)** | 80 | 58 / 57 | 40,679 | 5.6 | 5.8 |
 | MinerU `advanced` | 75 (64.1%) | 40 | 38 / 37 | 55,408 | 5.0 | 9.7 | 76 (65.0%) | 41 | 38 / 38 | 46,603 | 6.5 | 7.1 |
-| MarkItDown | 62 (53.0%) | 27 | 38 / 24 | 52,546 | 4.1 | 8.4 | not asked | | | | | |
+| MarkItDown | 62 (53.0%) | 27 | 38 / 24 | 52,546 | 4.1 | 8.4 | 62 (53.0%) | 27 | 38 / 24 | 44,787 | 6.2 | 6.0 |
 | Marker `fast` | 61 (52.1%) | 26 | 33 / 28 | 59,884 | 4.9 | 9.0 | 61 (52.1%) | 26 | 33 / 28 | 51,436 | 6.9 | 6.7 |
 | MinerU `standard` | 55 (47.0%) | 20 | 31 / 24 | 56,186 | 4.9 | 9.0 | 54 (46.2%) | 19 | 31 / 23 | 50,134 | 6.9 | 6.5 |
 
-- **Lead of paper2ai in points** (95%, papers drawn again). Sonnet: MinerU `advanced` 29.9 (18.6 to 41.0), MarkItDown 41.0 (28.6 to 52.9), Marker 41.9 (30.3 to 53.0), MinerU `standard` 47.0 (36.0 to 56.9). Opus: 33.3 (22.0 to 45.6), Marker 46.2 (33.6 to 57.8), MinerU `standard` 52.1 (40.5 to 62.4).
+- **Lead of paper2ai in points** (95%, papers drawn again). Sonnet: MinerU `advanced` 29.9 (18.6 to 41.0), MarkItDown 41.0 (28.6 to 52.9), Marker 41.9 (30.3 to 53.0), MinerU `standard` 47.0 (36.0 to 56.9). Opus: 33.3 (22.0 to 45.6), MarkItDown 45.3 (32.8 to 57.3), Marker 46.2 (33.6 to 57.8), MinerU `standard` 52.1 (40.5 to 62.4).
 - All 35 questions about tables and text were answered right from every file. Most of the others' misses are "not found".
 - Our seven misses with Sonnet: the judges differed on five (one of them said right each time), two were partly right. None was called wrong by both. With Opus two were partly right.
 - With pictures or the PDF at hand the same AIs make up for a file: see the 117 questions of 29 December.
-- The plain PDF was not asked in this way. The 180 conversations took $58 at list prices.
+- The plain PDF was not asked in this way. The 200 conversations took about $65 at list prices.
+
+| | Wrong, both judges: Sonnet, Opus | Right page named, of 117 | 100 right answers |
+|---|---|---|---|
+| **paper2ai** | 0, 0 | 100, 102 | $4.73, $5.72 |
+| MinerU `advanced` | 3, 9 | 16, 28 | $7.78, $10.05 |
+| MarkItDown | 1, 2 | 79, 91 | $7.74, $11.72 |
+| Marker `fast` | 2, 1 | 55, 81 | $9.33, $13.17 |
+| MinerU `standard` | 1, 1 | 17, 27 | $10.47, $14.85 |
+
+The page is counted by a program: whether the page named holds the number of the PDF page or the printed page on which the figure, table or passage of the key stands. An answer that also stands on another page counts as a miss, for every file. The price of 100 right answers is what all questions cost, divided by those answered right; converting is not in it.
 
 ## 29 Dec 2026: faster, a new search, a guide for each folder
 
