@@ -41,7 +41,7 @@ Claude Sonnet 5.6 at high effort, tested against MinerU, Marker, MarkItDown and 
 - **Pages you can cite:** the page number printed in the journal stands before the text of each page.
 - **A folder that explains itself:** a guide tells your AI what is there and how to use and cite it. From 20 papers on, it can search them too.
 
-It uses the AI you already have: Claude, Gemini or ChatGPT through their own apps and your subscription. An API key works too, or a free model on your own computer, or no AI at all.
+It uses the AI you already have: Claude, Gemini or ChatGPT through their own apps and your subscription. An API key works too, or a free model on your own computer. [Even without any AI](#even-without-any-ai) it is free, private and holds up against the other converters.
 
 ## Built for how researchers work
 
@@ -142,6 +142,22 @@ Tokens and seconds are for one question.
 
 - **With a strong AI you get the same quality for less.** Sonnet makes up for a poor file by opening the pictures itself, so paper2ai, MinerU and the PDFs are about as right. From our files it needs some 40% fewer tokens and answers sooner.
 - **With a small, cheap AI the file decides:** 17 points ahead of the PDFs (95% interval 10 to 24), 22 ahead of MinerU (14 to 31).
+
+### Even without any AI
+
+`--reader none` costs nothing, needs no account, and no part of a paper leaves your computer. Against the other free converters on the same terms:
+
+| Free, on your computer | Sonnet's answers right | Haiku's answers right | Lines of text exactly as printed ¹ | Printed page numbers | Ten papers |
+|---|---|---|---|---|---|
+| **paper2ai without AI** | 97.4% | **78.6%** | **98.6%** | **yes** | 35 s |
+| MinerU, advanced | **98.3%** | 68.4% | 94.3% | no | 1,223 s |
+| MinerU, standard | 94.9% | 69.2% | 94.0% | no | 265 s |
+| MarkItDown | 52.1% | 49.6% | 84.6% | no | **23 s** |
+| Marker | 51.3% | 44.4% | 94.3% | no | 48 s |
+
+Figures then stay pictures beside the file, and tables are lined up as printed but not checked. With Haiku the lead is 9 to 10 points over MinerU (0 to 20) and about 30 over the other two. In a larger test with 72 papers we were level with MinerU (74% against 70 and 71%).
+
+¹ 46,207 printed lines of 72 papers, compared letter for letter without an AI. Most of the others are there too, but written differently, often a formula or an accent.
 
 ### 3. Does it do real work?
 

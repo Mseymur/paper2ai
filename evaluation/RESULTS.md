@@ -152,6 +152,10 @@ ChatGPT (`gpt-6.1-terra`) had 188 of 190 right with the plain PDFs. Pictures wer
 
 **Seconds for ten papers in one call,** chosen by type, from 0 to 28 figures each; the middle of three rounds, one program at a time, with the asking of the tests running beside it. MarkItDown 23, paper2ai without an AI 35, MinerU `flash` 45, Marker `fast` 48, MinerU `basic` 113, **paper2ai standard 140** (125 to 164, it depends on how fast Claude answers), MinerU `standard` 265, `advanced` 1,223.
 
+**Lines of text letter for letter,** counted without an AI: 46,207 printed lines of the 72 papers, looked for in each file. Not found exactly as printed: paper2ai without an AI 666 (98.6% exact), with Claude Sonnet 667, MinerU `flash` 1,298 (97.2%), Marker `fast` 2,617 (94.3%), MinerU `advanced` 2,627 (94.3%), `standard` 2,777 (94.0%), `basic` 2,848 (93.8%), MarkItDown with its plugin 6,964 (84.9%), MarkItDown 7,098 (84.6%). This is not lost text: most of these lines are there, but written differently, often a formula in LaTeX or an accent.
+
+**paper2ai without an AI against the others** on the 20 papers, in points (95%, papers drawn again). Haiku: the PDFs +4.3 (−3.5 to 11.9), MinerU `standard` +9.4 (0.0 to 19.7), `advanced` +10.3 (1.7 to 19.3), MarkItDown +29.1 (15.5 to 42.2), Marker +34.2 (22.0 to 47.0). Sonnet: +0.9 (−1.7 to 3.6), +2.6 (0.0 to 7.9), −0.9 (−2.6 to 0.0), +45.3, +46.2. On all 72 papers with Haiku (first table) it lies between the PDFs and MinerU, close to both.
+
 **Begun and not finished, so without a number:** questions from the files of MinerU `flash` and `basic` and of MarkItDown with its plugin (answered, not marked); MarkItDown's plugin with an AI, Marker's AI feature and its modes `balanced` and `vllm`; Gemini and ChatGPT as the AI that asks; all files as text alone, without pictures.
 
 ## 27 Dec 2026: the benchmark, 60 new papers, seven ways, seven needs of a researcher
