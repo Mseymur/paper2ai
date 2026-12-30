@@ -100,7 +100,7 @@ Models, options, privacy and costs: [user guide](docs/USAGE.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/files-dark.svg">
-  <img src="docs/images/files-light.svg" alt="Two bar charts. Facts of figures right in the file: paper2ai 98.8%, MinerU advanced 45.3%, Marker 29.9%, MinerU standard 23.3%. Questions Claude Sonnet answers right: paper2ai 98.3%, MinerU advanced 98.3%, the plain PDFs 96.6%, MinerU standard 94.9%, MarkItDown 52.1%, Marker 51.3%">
+  <img src="docs/images/files-light.svg" alt="Two bar charts. Facts of figures right in the file: paper2ai 98.8%, MinerU advanced 45.3%, Marker 29.9%, MinerU standard 23.3%. Questions about figures that the file alone can answer: paper2ai 98.6%, MinerU advanced 43.2%, Marker 12.2%, MinerU standard 10.8%">
 </picture>
 
 **The line-up.** 20 papers, 420 pages, December 2026. Every program ran unchanged, as its maker offers it, on the same laptop:
@@ -122,12 +122,13 @@ We listed the facts of 24 figures and 17 tables from the printed page and looked
 | **Figures:** right, of 331 facts | **98.8%** | 45.3% | 29.9% | 23.3% |
 | Figures: wrong | **0** | 7.9% | 0 | 0 |
 | Tables: right, of 237 facts | 100% | 99.6% | 99.6% | 99.6% |
+| **Questions about figures that the file alone can answer,** of 74 | **98.6%** | 43.2% | 12.2% | 10.8% |
 
 Clean tables and running text: everybody gets them. **Figures are where papers get lost.** MinerU also saves them as pictures, for an AI that can open pictures.
 
 ### 2. Does your AI answer better?
 
-117 questions about these papers, from "find this value" to "does the figure support the claim?":
+117 questions about these papers, from "find this value" to "does the figure support the claim?". Here the AI had more than the file: it could also open the pictures of the figures that a program saves, and the pages of a PDF.
 
 | The AI reads | **Claude Sonnet, high:** right | Tokens | Seconds | **Claude Haiku, low:** right | Tokens | Seconds |
 |---|---|---|---|---|---|---|
@@ -136,12 +137,13 @@ Clean tables and running text: everybody gets them. **Figures are where papers g
 | *paper2ai without any AI, free* | 97.4% | 84,000 | 10.2 | 78.6% | 74,000 | 7.2 |
 | The plain PDFs \* | 96.6% | 116,000 | 14.6 | 74.4% | 94,000 | 11.2 |
 | MinerU, standard | 94.9% | 104,000 | 11.8 | 69.2% | 97,000 | 8.5 |
-| MarkItDown | 52.1% | 83,000 | 9.6 | 49.6% | 81,000 | 7.3 |
-| Marker | 51.3% | 80,000 | 10.3 | 44.4% | 90,000 | 6.9 |
+| MarkItDown (saves no pictures) | 52.1% | 83,000 | 9.6 | 49.6% | 81,000 | 7.3 |
+| Marker (saves no pictures) | 51.3% | 80,000 | 10.3 | 44.4% | 90,000 | 6.9 |
 
 Tokens and seconds are for one question.
 
-- **With a strong AI you get the same quality for less.** Sonnet makes up for a poor file by opening the pictures itself, so paper2ai, MinerU and the PDFs are about as right. From our files it needs some 40% fewer tokens and answers sooner.
+- **MinerU's 98% are Sonnet's eyes, not MinerU's file.** For 79 of the 82 questions about figures Sonnet had opened pictures and looked for itself; with paper2ai for 36. Marker and MarkItDown save no pictures, and there Sonnet drops to about half.
+- **With paper2ai the answer already stands in the text.** So Sonnet is as right, with some 40% fewer tokens, and sooner.
 - **With a small, cheap AI the file decides:** 17 points ahead of the PDFs (95% interval 10 to 24), 22 ahead of MinerU (14 to 31).
 
 ### Even without any AI
@@ -156,7 +158,7 @@ Tokens and seconds are for one question.
 | MarkItDown | 52.1% | 49.6% | 84.6% | no | **23 s** |
 | Marker | 51.3% | 44.4% | 94.3% | no | 48 s |
 
-Figures then stay pictures beside the file, and tables are lined up as printed but not checked. With Haiku the lead is 9 to 10 points over MinerU (0 to 20) and about 30 over the other two. In a larger test with 72 papers we were level with MinerU (74% against 70 and 71%).
+Figures then stay pictures beside the file, so Sonnet looks at them itself, as it does with MinerU; tables are lined up as printed but not checked. With Haiku the lead is 9 to 10 points over MinerU (0 to 20) and about 30 over the other two. In a larger test with 72 papers we were level with MinerU (74% against 70 and 71%).
 
 ¹ 46,207 printed lines of 72 papers, compared letter for letter without an AI. Most of the others are there too, but written differently, often a formula or an accent.
 
@@ -190,7 +192,7 @@ List prices. With a subscription you pay nothing extra, but it uses up part of y
 
 - **One quick question about one paper?** Just give your AI the PDF.
 - **Free, private, no account, Word files, other languages?** [MinerU](https://github.com/opendatalab/MinerU) is better. In a hurry? [Marker](https://github.com/datalab-to/marker) and MarkItDown are faster.
-- **With a strong AI** the lead in right answers is small or none.
+- **With a strong AI that may open pictures** the lead in right answers is small or none.
 - **How to read these numbers.** 82 of the 117 questions are about figures, our strength. Ten of the 20 papers helped us to improve paper2ai; on the ten it had never seen, 98.4% of the figure facts were right, and Haiku answered 55 of 58 questions (PDFs and MinerU 43). The tests are small. Claude converted, answered and judged, without knowing whose file it was. No person has tested paper2ai in a study yet. We build it, so check us.
 
 [All numbers, also from larger tests](evaluation/RESULTS.md) · [an earlier benchmark, planned before it ran](evaluation/BENCHMARK-RESULTS.md) · [comparison with other tools](docs/COMPARISON.md) · [paper](docs/paper/paper.pdf)

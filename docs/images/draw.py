@@ -136,15 +136,14 @@ def tables():
     picture("tables", 1200, 460, "Share of right tables for six ways of reading them, in two tests", "\n".join(body))
 
 
-FILES = (("paper2ai", 98.8, 98.3), ("MinerU, advanced", 45.3, 98.3), ("The plain PDFs *", "no converter", 96.6), ("MinerU, standard", 23.3, 94.9),
-         ("MarkItDown", "not measured", 52.1), ("Marker, fast", 29.9, 51.3))
+FILES = (("paper2ai", 98.8, 98.6), ("MinerU, advanced", 45.3, 43.2), ("Marker, fast", 29.9, 12.2), ("MinerU, standard", 23.3, 10.8))
 
 
 def files():
-    """What a file holds of the figures, and what a strong AI makes of it: evaluation/RESULTS.md, 29 December 2026."""
-    body = [text(20, 40, "Can your AI see the charts?", 32, weight=800)]
-    for x, name, about in ((300, "In the file", "facts of figures that are right, of 331"),
-                           (760, "In the answers", "questions Claude Sonnet gets right, of 117")):
+    """What a file holds of the figures, and which questions it can answer: evaluation/RESULTS.md, 29 December 2026."""
+    body = [text(20, 40, "How much of a chart arrives in the file?", 32, weight=800)]
+    for x, name, about in ((300, "Facts", "values, labels and arrows that are right, of 331"),
+                           (760, "Answers", "questions the file alone can answer, of 74")):
         body += [text(x, 92, name, 22, weight=800), text(x, 118, about, 17, "soft")]
     for i, (name, *shares) in enumerate(FILES):
         y, ours = 138 + 50 * i, name == "paper2ai"
@@ -155,10 +154,9 @@ def files():
                 body.append(text(x, y + 24, share, 17, "soft"))
             else:
                 body += [field(x, y, round(share * 3.3, 1), 36, "ours" if ours else "other"), text(x + share * 3.3 + 10, y + 25, f"{share}%", 19, weight=weight)]
-    body.append(text(20, 474, "20 papers. Claude Sonnet 5.6, high effort. It may open the pictures that a program saves; Marker and MarkItDown save none.", 16, "soft"))
-    body.append(text(20, 500, "* Plain PDF: the PDF is given straight to the AI, without converting it first.", 16, "soft"))
-    picture("files", 1200, 518, "Facts of figures right in the file: paper2ai 98.8%, MinerU advanced 45.3%, Marker 29.9%, MinerU standard 23.3%. Questions Claude "
-            "Sonnet answers right: paper2ai and MinerU advanced 98.3%, the PDFs 96.6%, MinerU standard 94.9%, MarkItDown 52.1%, Marker 51.3%", "\n".join(body))
+    body.append(text(20, 372, "20 papers, 24 figures, compared with the printed page. The text of each file alone, without the pictures that some programs save.", 16, "soft"))
+    picture("files", 1200, 390, "Facts of figures right in the file: paper2ai 98.8%, MinerU advanced 45.3%, Marker 29.9%, MinerU standard 23.3%. Questions the "
+            "file alone can answer: paper2ai 98.6%, MinerU advanced 43.2%, Marker 12.2%, MinerU standard 10.8%", "\n".join(body))
 
 
 DRAFTS = (("paper2ai", 365, 134, "start", -12), ("paper2ai with search, first version", 198, 131, "start", 28), ("The PDFs", 461, 131, "start", 6),
