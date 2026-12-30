@@ -20,6 +20,7 @@ from . import __version__, library
 
 BY_ICON = "PAPER2AI_BY_ICON"         # set by the icon: there is no terminal to read a message in
 USUAL = ("/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin")
+APPLICATIONS = Path("/Applications")           # of a Mac; who may not write there gets the icon in the one of their home
 OURS = ("PAPER2AI_HOME", "PAPER2AI_CACHE")
 WAIT = 3                             # seconds for an answer of the page that may be open
 SHORTCUT = ("$shell = New-Object -ComObject WScript.Shell; "
@@ -88,11 +89,12 @@ def _picture():
 
 
 def _on_a_mac():
-    app = Path.home() / "Applications" / "paper2ai.app"
-    if app.exists():                                  # only ever our own: made anew, so that nothing old stays in it
-        if not (app / "Contents/MacOS/paper2ai").is_file():
-            raise OSError(f"{app} is something else, so it was left alone")
-        shutil.rmtree(app)
+    at_home = Path.home() / "Applications" / "paper2ai.app"
+    app = APPLICATIONS / "paper2ai.app" if os.access(APPLICATIONS, os.W_OK) else at_home
+    for old in filter(Path.exists, {app, at_home}):         # only ever our own: made anew, and never two of them
+        if not (old / "Contents/MacOS/paper2ai").is_file():
+            raise OSError(f"{old} is something else, so it was left alone")
+        shutil.rmtree(old)
     _write_program(app / "Contents/MacOS/paper2ai", _script())
     (app / "Contents/Resources").mkdir()
     _picture().save(app / "Contents/Resources/icon.icns")

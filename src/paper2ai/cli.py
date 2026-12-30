@@ -289,9 +289,13 @@ def _tell_reader(reader, server):
         print(SENT.format(getattr(reader, "company", server)), file=sys.stderr)
 
 
+HOW_TO_OPEN = {"darwin": "Double-click it in the folder Applications, or press Command and Space, type paper2ai and press Return",
+               "linux": "Look for paper2ai among your programs"}
+
+
 def _make_icon():
     icon = launcher.make_icon()
-    print(f"{icon}\nDouble-click it to open the page of paper2ai, without a terminal.")
+    print(f"The icon is here: {icon}\n{HOW_TO_OPEN.get(sys.platform, 'Double-click it')} to open paper2ai, without a terminal.")
     show(icon)
 
 

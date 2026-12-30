@@ -18,7 +18,7 @@ main() {
     [ -x "$program/env/bin/python" ] || "$program/uv" venv --quiet --python 3.12 "$program/env"
     "$program/uv" pip install --quiet --python "$program/env/bin/python" --upgrade --reinstall-package paper2ai "paper2ai @ $source"
     "$program/env/bin/paper2ai" icon
-    echo "paper2ai is installed. Its page opens now; next time, double-click the icon."
+    echo "paper2ai is installed. Its page opens now."
     PAPER2AI_BY_ICON=1 nohup "$program/env/bin/paper2ai" app >/dev/null 2>&1 &
 }
 

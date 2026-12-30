@@ -15,6 +15,7 @@ from paper2ai import app, cli, launcher, library
 @pytest.fixture
 def home(tmp_path, monkeypatch):
     monkeypatch.setattr(launcher.Path, "home", classmethod(lambda cls: cls(tmp_path)))
+    monkeypatch.setattr(launcher, "APPLICATIONS", tmp_path / "of all")          # never the folder of this computer
     monkeypatch.setattr(cli, "show", lambda path: True)
     return tmp_path
 
@@ -37,7 +38,10 @@ def test_the_icon_of_a_mac_starts_the_page_and_finds_the_ai_apps(home, monkeypat
     assert (icon / "MacOS/paper2ai").stat().st_mode & stat.S_IXUSR and (icon / "Resources/icon.icns").stat().st_size > 1000
     assert plistlib.loads((icon / "Info.plist").read_bytes())["CFBundleExecutable"] == "paper2ai"
     assert subprocess.run(["/bin/sh", "-n", icon / "MacOS/paper2ai"], check=False).returncode == 0
-    assert cli.main(["icon"]) == 0                                 # once more, for an update
+    (home / "of all").mkdir()
+    assert cli.main(["icon"]) == 0                                 # once more: now where all apps are, and only there
+    assert (home / "of all/paper2ai.app").exists() and not (home / "Applications/paper2ai.app").exists()
+    assert cli.main(["icon"]) == 0
 
 
 def test_an_app_of_somebody_else_is_left_alone(home, monkeypatch, capsys):

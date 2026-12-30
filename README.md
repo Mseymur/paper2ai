@@ -81,7 +81,14 @@ No plan? Use an API key, a free model on your own computer, or no AI at all.
 curl -fsSL https://raw.githubusercontent.com/Mseymur/paper2ai/main/install.sh | sh
 ```
 
-It takes a minute or two and brings everything along, also Python. Then the page of paper2ai opens, and there is an **icon to double-click**: on a Mac in the folder Applications in your home folder, on Linux among your programs. You will not need the terminal again. "Quit" at the top of the page closes the program. Paste the line once more to update.
+It takes a minute or two and brings everything along, also Python. Then the page of paper2ai opens, and you do not need the terminal again.
+
+**To open paper2ai every time after that:**
+
+- **Mac:** double-click **paper2ai** in the folder Applications, like any other app. Or press Command and Space, type `paper2ai`, and press Return. Drag it into the Dock to have it always at hand.
+- **Linux:** look for paper2ai among your programs.
+
+Closed the tab by accident? Open it the same way: your page comes back. "Quit" at the top of the page closes the program. Paste the line once more to update.
 
 **3. Go.** Connect your AI, drop your papers, and say in which folder they should be saved. That is all.
 
