@@ -9,7 +9,7 @@ import threading
 
 import pytest
 
-from paper2ai import app, cli, launcher, library
+from paper2ai import app, cli, desktop, launcher, library
 
 
 @pytest.fixture
@@ -91,3 +91,12 @@ def test_quit_ends_the_program_and_removes_its_note(opened, monkeypatch):
     link = launcher.http.client.HTTPConnection("127.0.0.1", note["port"], timeout=5)
     link.request("POST", f"/{note['key']}/api/quit", headers={"X-Paper2AI": "1"})
     assert link.getresponse().status == 200 and done.wait(10) and not launcher._note().exists()
+
+
+def test_an_app_is_shown_in_its_folder_and_not_started(tmp_path, monkeypatch):
+    ran = []
+    monkeypatch.setattr(launcher.sys, "platform", "darwin")
+    monkeypatch.setattr(desktop.subprocess, "run", lambda command, **_: ran.append(command) or subprocess.CompletedProcess(command, 0))
+    (tmp_path / "paper2ai.app").mkdir()
+    assert desktop.show(tmp_path / "paper2ai.app") and desktop.show(tmp_path)
+    assert ran == [["open", "-R", str(tmp_path / "paper2ai.app")], ["open", str(tmp_path)]]

@@ -17,9 +17,13 @@ main() {
     export UV_PYTHON_INSTALL_DIR="$program/python" UV_PYTHON_PREFERENCE=only-managed
     [ -x "$program/env/bin/python" ] || "$program/uv" venv --quiet --python 3.12 "$program/env"
     "$program/uv" pip install --quiet --python "$program/env/bin/python" --upgrade --reinstall-package paper2ai "paper2ai @ $source"
-    "$program/env/bin/paper2ai" icon
     echo "paper2ai is installed. Its page opens now."
     PAPER2AI_BY_ICON=1 nohup "$program/env/bin/paper2ai" app >/dev/null 2>&1 &
+    sleep 4                                  # the page first, so that the icon and how to use it are the last thing seen
+    echo
+    echo "HOW TO OPEN IT NEXT TIME"
+    "$program/env/bin/paper2ai" icon
+    echo "You can close this window."
 }
 
 main          # at the end, so that a download that breaks off runs nothing

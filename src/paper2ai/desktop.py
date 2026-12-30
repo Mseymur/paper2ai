@@ -55,7 +55,8 @@ def show(path):
     """Open the folder of a file with the file marked, or a folder. True when the computer took the request."""
     path = Path(path)
     if sys.platform == "darwin":
-        command = ["open", "-R", str(path)] if path.is_file() else ["open", str(path)]
+        marked = path.is_file() or path.suffix == ".app"   # an app is a folder, and opening it would start it
+        command = ["open", "-R", str(path)] if marked else ["open", str(path)]
     elif os.name == "nt":                                  # explorer ends with 1 even when it worked
         command = ["explorer", f"/select,{path}"] if path.is_file() else ["explorer", str(path)]
     else:
