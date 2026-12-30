@@ -7,7 +7,7 @@ has a link to the page that states it. Where another tool is better, it says so.
 
 **Three measures, never to be mixed:** (1) *Converting*: what it takes to make the file from the PDF, in price, tokens and time, once for each paper. (2) *Correctness of the file*: whether its text, tables and figures are the same as on the printed page; no question is asked. (3) *Asking*: what a question to an AI about the finished file takes, in tokens, price and time, and whether the answer is right. A right answer does not prove a right file, because an AI may open pictures or see through a mistake.
 
-**Correctness of the file, 29 December, 16 papers, facts compared with the page:** figures 98.7% right in our file, 58.0% in that of MinerU's advanced mode, 38.2% in Marker's and 24.1% in that of MinerU's standard mode. In clean tables all are level (98 to 100%). [All numbers of that day](../evaluation/RESULTS.md).
+**Correctness of the file, 29 December, 16 papers, facts compared with the page:** figures 98.7% right in our file, 58.0% in that of MinerU's advanced mode, 38.2% in Marker's and 24.1% in that of MinerU's standard mode. In clean tables all are level (98 to 100%). **Asking, 30 December, 20 papers, one Markdown file alone:** Claude Sonnet answered 94% of 117 questions right from our file, 64% from MinerU's `advanced`, 53% from MarkItDown's, 52% from Marker's and 47% from MinerU's `standard`; Claude Opus 98%, 65%, not asked, 52% and 46%. [All numbers of that day](../evaluation/RESULTS.md).
 
 The other points come from the benchmark of 27 December: 60 new papers, MinerU 4.5.5, Marker 2.2.1, MarkItDown 0.1.10 and the plain PDFs. [All its numbers](../evaluation/BENCHMARK-RESULTS.md).
 

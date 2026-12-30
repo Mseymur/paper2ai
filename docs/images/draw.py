@@ -136,26 +136,23 @@ def tables():
     picture("tables", 1200, 460, "Share of right tables for six ways of reading them, in two tests", "\n".join(body))
 
 
-FILES = (("paper2ai", 98.8, 65, ""), ("MinerU, standard", 23.3, 104, ""), ("MinerU, advanced", 45.3, 105, ""), ("The plain PDF", None, 116, ""),
-         ("Marker, fast", 29.9, 80, " *"))
+FILES = (("paper2ai", 98.8, 94.0), ("MinerU, advanced", 45.3, 64.1), ("MarkItDown", None, 53.0), ("Marker, fast", 29.9, 52.1), ("MinerU, standard", 23.3, 47.0))
 
 
 def files():
-    """Two measurements that must not be mixed: what stands in the file, and what a question takes. evaluation/RESULTS.md, 29 December 2026."""
+    """Two measurements that must not be mixed: what stands in the file, and what an AI answers from it. evaluation/RESULTS.md, 30 December 2026."""
     body = [text(300, 40, "Correctness of the file", 28, weight=800), text(300, 68, "facts of figures that are right; no question asked", 17, "soft"),
-            text(760, 40, "Asking", 28, weight=800), text(760, 68, "tokens for one question, with Claude Sonnet", 17, "soft")]
-    for i, (name, share, tokens, note) in enumerate(FILES):
+            text(760, 40, "Asking", 28, weight=800), text(760, 68, "right answers of Claude Sonnet from this one file alone", 17, "soft")]
+    for i, (name, *shares) in enumerate(FILES):
         y, ours = 90 + 50 * i, name == "paper2ai"
         weight, fill = (700, "ours") if ours else (400, "other")
         body.append(text(282, y + 24, name, 19, weight=weight, anchor="end"))
-        body += [text(300, y + 24, "not converted", 17, "soft")] if share is None else [
-            field(300, y, round(share * 3.3, 1), 36, fill), text(300 + share * 3.3 + 10, y + 25, f"{share}%", 19, weight=weight)]
-        end = 760 + tokens * 2.4
-        body += [field(760, y, round(tokens * 2.4, 1), 36, fill), text(end + 10, y + 25, f"{tokens},000{note}", 19, weight=weight)]
-    body.append(text(20, 372, "20 papers. Left: longer is better, 331 facts. Right: shorter is better, 117 questions. What converting costs is a third thing: see the table.", 16, "soft"))
-    body.append(text(20, 398, "* With Marker's files about half of the answers were wrong or missing.", 16, "soft"))
-    picture("files", 1200, 416, "Correctness of the file, facts of figures that are right: paper2ai 98.8%, MinerU advanced 45.3%, Marker 29.9%, MinerU standard 23.3%. "
-            "Asking, tokens for one question: paper2ai 65,000, MinerU 104,000 and 105,000, the plain PDF 116,000, Marker 80,000 with half of the answers wrong", "\n".join(body))
+        for x, share in zip((300, 760), shares):
+            body += [text(x, y + 24, "not measured", 17, "soft")] if share is None else [
+                field(x, y, round(share * 3.3, 1), 36, fill), text(x + share * 3.3 + 10, y + 25, f"{share}%", 19, weight=weight)]
+    body.append(text(20, 372, "The same 20 papers. Left: 331 facts of 24 figures. Right: 117 questions, high effort, one Markdown file at hand and no pictures.", 16, "soft"))
+    picture("files", 1200, 390, "Correctness of the file, facts of figures that are right: paper2ai 98.8%, MinerU advanced 45.3%, Marker 29.9%, MinerU standard 23.3%. "
+            "Asking, right answers from the one file alone: paper2ai 94.0%, MinerU advanced 64.1%, MarkItDown 53.0%, Marker 52.1%, MinerU standard 47.0%", "\n".join(body))
 
 
 DRAFTS = (("paper2ai", 365, 134, "start", -12), ("paper2ai with search, first version", 198, 131, "start", 28), ("The PDFs", 461, 131, "start", 6),

@@ -29,8 +29,8 @@ Give an AI a PDF, and it has to fight through columns, broken tables and charts 
 
 | Correctness of the file | Asking: right answers | Asking: tokens | Asking: price |
 |---|---|---|---|
-| **99%** | **98% and 99%** | **40% fewer** | **30% cheaper** |
-| of the facts in figures are right in our file. The best other converter: 45% | of the questions answered right from our files by Claude Sonnet (high effort) and Claude Opus | for a question with Sonnet than with the plain PDF \* | for a research task with Sonnet than with the plain PDF \* |
+| **99%** | **94% and 98%** | **40% fewer** | **30% cheaper** |
+| of the facts in figures are right in our file. The best other converter: 45% | of the questions answered right by Claude Sonnet (high effort) and Claude Opus, from our one file alone. The best other converter: 64% and 65% | for a question with Sonnet in a folder of papers than with the plain PDF \* | for a research task with Sonnet than with the plain PDF \* |
 
 Converting costs $0.28 to $0.80 for a paper, once, or nothing without an AI.<br>
 \* Plain PDF: you give the PDF straight to the AI and ask your questions, without converting it first.<br>
@@ -110,7 +110,7 @@ Models, options, privacy and costs: [user guide](docs/USAGE.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/files-dark.svg">
-  <img src="docs/images/files-light.svg" alt="Two separate measurements. Correctness of the file, facts of figures that are right: paper2ai 98.8%, MinerU advanced 45.3%, Marker 29.9%, MinerU standard 23.3%. Asking, tokens for one question with Claude Sonnet: paper2ai 65,000, MinerU standard 104,000, MinerU advanced 105,000, the plain PDF 116,000; Marker 80,000, but with half of the answers wrong">
+  <img src="docs/images/files-light.svg" alt="Two separate measurements. Correctness of the file, facts of figures that are right: paper2ai 98.8%, MinerU advanced 45.3%, Marker 29.9%, MinerU standard 23.3%, MarkItDown not measured. Asking, right answers of Claude Sonnet from the one file alone: paper2ai 94.0%, MinerU advanced 64.1%, MarkItDown 53.0%, Marker 52.1%, MinerU standard 47.0%">
 </picture>
 
 ### 1. Converting: what it takes to make the file
@@ -157,30 +157,40 @@ Clean tables come through with every converter. **Figures are where papers get l
 
 *Every time you work. The files are finished; converting is not counted here. The AIs that ask are the ones researchers use: Claude Sonnet 5.6 at high effort and Claude Opus 5.6 at medium effort.*
 
-**One question about a paper,** with a folder of papers at hand (117 questions, 20 papers):
+**One Markdown file, nothing else.** The AI gets the one converted file of a paper: no pictures, no PDF, no other papers. 117 questions about 20 papers, 82 of them about figures:
 
-| Claude Sonnet, high, reads | Right answers | Looked at pictures itself ³ | Tokens | Price | Seconds |
-|---|---|---|---|---|---|
-| **the file of paper2ai** | **98.3%** | **36 of 82** | **65,000** | **$0.052** | **8.1** |
-| the file of MinerU, advanced | 98.3% | 79 of 82 | 105,000 | $0.061 | 11.8 |
-| the plain PDF \* | 96.6% | 80 of 82 | 116,000 | $0.062 | 14.6 |
-| the file of MinerU, standard | 94.9% | 79 of 82 | 104,000 | $0.062 | 11.8 |
-| the file of MarkItDown | 52.1% | none saved | 83,000 | $0.055 | 9.6 |
-| the file of Marker | 51.3% | none saved | 80,000 | $0.054 | 10.3 |
+| Right answers from the file of | Claude Sonnet, high | Claude Opus, medium | of these about figures, Sonnet / Opus |
+|---|---|---|---|
+| **paper2ai** | **94.0%** | **98.3%** | **75 / 80** of 82 |
+| MinerU, advanced | 64.1% | 65.0% | 40 / 41 |
+| MarkItDown | 53.0% | not asked | 27 |
+| Marker | 52.1% | 52.1% | 26 / 26 |
+| MinerU, standard | 47.0% | 46.2% | 20 / 19 |
 
-| Claude Opus, medium, reads | Right answers | Tokens | Price | Seconds |
+**30 points ahead of the best other converter with Sonnet** (95% interval: 19 to 41), 33 with Opus (22 to 46). The 35 questions about tables and text were answered right from every file. The figures make the difference.
+
+What one such question took:
+
+| The file of | Sonnet: tokens | Price | Seconds | Opus: tokens | Price | Seconds |
+|---|---|---|---|---|---|---|
+| **paper2ai** | **49,000** | $0.045 | **7.4** | 41,000 | $0.056 | 5.8 |
+| MinerU, advanced | 55,000 | $0.050 | 9.7 | 47,000 | $0.065 | 7.1 |
+| MarkItDown | 53,000 | **$0.041** | 8.4 | | | |
+| Marker | 60,000 | $0.049 | 9.0 | 51,000 | $0.069 | 6.7 |
+| MinerU, standard | 56,000 | $0.049 | 9.0 | 50,000 | $0.069 | 6.5 |
+
+**A folder of papers, with pictures at hand.** The same questions in Claude Code: the AI first has to find the paper, and may open the pictures that a program saves, or the pages of the PDF.
+
+| Claude Sonnet, high, reads | Tokens | Price | Seconds | Looked at pictures itself ³ |
 |---|---|---|---|---|
-| **the file of paper2ai** ⁴ | **99.1%** | 79,000 | $0.089 | **8.1** |
-| the file of MinerU, advanced | 99.1% | 91,000 | $0.097 | 10.3 |
-| the plain PDF \* | 98.3% | 86,000 | $0.101 | 14.1 |
-| the file of MinerU, standard | 97.4% | 85,000 | $0.093 | 10.5 |
-| the file of MarkItDown | 51.3% | 72,000 | $0.085 | 8.2 |
-| the file of Marker | 51.3% | 77,000 | $0.090 | 8.3 |
+| **the files of paper2ai** | **65,000** | **$0.052** | **8.1** | **36 of 82** |
+| the files of MinerU, standard | 104,000 | $0.062 | 11.8 | 79 of 82 |
+| the files of MinerU, advanced | 105,000 | $0.061 | 11.8 | 79 of 82 |
+| the plain PDFs \* | 116,000 | $0.062 | 14.6 | 80 of 82 |
 
-**Same right answers, much less work.** MinerU's file holds less than half of the figures (section 2), so the AI opened the pictures beside it and read the charts itself. With paper2ai the answer already stands in the text.
+Here the AI makes up for what is missing in a file by reading the charts itself, and pays for it in tokens and time. So 95 to 98% of the answers were right with all four.
 
-³ Of the 82 questions about figures: the AI had opened a picture or a page for this question or earlier in the conversation.<br>
-⁴ Files of 28 December, before the new search; Opus has not been asked with the newest version.
+³ Of the 82 questions about figures: the AI had opened a picture or a page for this question or earlier in the conversation.
 
 **One research task:** compare studies, review a paper, write with sources (12 tasks worth 102 points, six other papers):
 
@@ -199,7 +209,7 @@ Clean tables come through with every converter. **Figures are where papers get l
 | the files of MinerU, standard | 189 | 456,000 | $0.37 | 54 |
 | the files of Marker | 163 | 430,000 | $0.43 | 66 |
 
-Claude Opus judged all 190 right with paper2ai ⁴, MinerU and the PDFs, and 164 with Marker.
+Claude Opus judged all 190 right with paper2ai (version of 28 December), MinerU and the PDFs, and 164 with Marker.
 
 **Does converting pay back?** The six papers of the research tasks cost $4.80 to convert, once. Asking then saves about $0.14 a task against the plain PDFs, so it is paid back after about 35 tasks.
 
@@ -208,7 +218,7 @@ Claude Opus judged all 190 right with paper2ai ⁴, MinerU and the PDFs, and 164
 - **One quick question about one paper?** Just give your AI the PDF.
 - **Free, private, no account, Word files, other languages?** [MinerU](https://github.com/opendatalab/MinerU) is better. In a hurry? [Marker](https://github.com/datalab-to/marker) and MarkItDown are faster.
 - **Asking, right answers:** a strong AI that may open pictures can look at a chart itself. MinerU saves the figures as pictures, and with them, or with the PDF, Sonnet and Opus answer about as many questions right as with ours; drafts came out slightly better with the PDFs. They read more tokens for it. [Numbers](evaluation/RESULTS.md)
-- **How to read these numbers.** Ten of the 20 papers helped us to improve paper2ai; on the ten it had never seen, 98.4% of the figure facts were right in the file. Every program ran unchanged, as its maker offers it. The tests are small. Claude converted, answered and judged, without knowing whose file it was. No person has tested paper2ai in a study yet. We build it, so check us.
+- **How to read these numbers.** Ten of the 20 papers helped us to improve paper2ai; on the ten it had never seen, 98.4% of the figure facts were right in the file, and from that one file Sonnet answered 91% and Opus 98% of the questions right (MinerU, advanced: 64% and 66%). Every program ran unchanged, as its maker offers it. The tests are small. Claude converted, answered and judged, without knowing whose file it was. No person has tested paper2ai in a study yet. We build it, so check us.
 
 [All numbers, also from larger tests](evaluation/RESULTS.md) · [an earlier benchmark, planned before it ran](evaluation/BENCHMARK-RESULTS.md) · [comparison with other tools](docs/COMPARISON.md) · [paper](docs/paper/paper.pdf)
 

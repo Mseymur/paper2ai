@@ -5,6 +5,24 @@
 Newest first. AI in all runs unless noted: Antigravity with `gemini-helium-low`, one run per file. Machine: a Mac laptop with 24 GB
 of memory. "Old" is the pipeline before the rebuild, run with the same AI. Its scripts are not in this repository.
 
+## 30 Dec 2026: asking, with one Markdown file and nothing else
+
+**What is measured: asking.** The AI gets one converted file, called `paper.md`, in an otherwise empty folder: no pictures, no PDF, no other papers. It answers all questions about this paper, one after the other. The same 20 papers and 117 questions as on 29 December (82 on figures, 23 on tables, 12 on text), files of the new version. Two AI judges (Claude Opus and Sonnet) marked the answers without knowing the program; right means that both said so. One run.
+
+| Right answers, of 117 | Sonnet 5.6, high | figures, 82 | used / new papers, 59 / 58 | tokens | cents | seconds | Opus 5.6, medium | figures, 82 | used / new | tokens | cents | seconds |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **paper2ai** | **110 (94.0%)** | 75 | 57 / 53 | 48,937 | 4.5 | 7.4 | **115 (98.3%)** | 80 | 58 / 57 | 40,679 | 5.6 | 5.8 |
+| MinerU `advanced` | 75 (64.1%) | 40 | 38 / 37 | 55,408 | 5.0 | 9.7 | 76 (65.0%) | 41 | 38 / 38 | 46,603 | 6.5 | 7.1 |
+| MarkItDown | 62 (53.0%) | 27 | 38 / 24 | 52,546 | 4.1 | 8.4 | not asked | | | | | |
+| Marker `fast` | 61 (52.1%) | 26 | 33 / 28 | 59,884 | 4.9 | 9.0 | 61 (52.1%) | 26 | 33 / 28 | 51,436 | 6.9 | 6.7 |
+| MinerU `standard` | 55 (47.0%) | 20 | 31 / 24 | 56,186 | 4.9 | 9.0 | 54 (46.2%) | 19 | 31 / 23 | 50,134 | 6.9 | 6.5 |
+
+- **Lead of paper2ai in points** (95%, papers drawn again). Sonnet: MinerU `advanced` 29.9 (18.6 to 41.0), MarkItDown 41.0 (28.6 to 52.9), Marker 41.9 (30.3 to 53.0), MinerU `standard` 47.0 (36.0 to 56.9). Opus: 33.3 (22.0 to 45.6), Marker 46.2 (33.6 to 57.8), MinerU `standard` 52.1 (40.5 to 62.4).
+- All 35 questions about tables and text were answered right from every file. Most of the others' misses are "not found".
+- Our seven misses with Sonnet: the judges differed on five (one of them said right each time), two were partly right. None was called wrong by both. With Opus two were partly right.
+- With pictures or the PDF at hand the same AIs make up for a file: see the 117 questions of 29 December.
+- The plain PDF was not asked in this way. The 180 conversations took $58 at list prices.
+
 ## 29 Dec 2026: faster, a new search, a guide for each folder
 
 **What changed in the program:** several papers of a folder are converted at once; the search finds the paper first and shows whole passages; it comes on by itself from 20 papers; every folder with 2 or more papers has a guide (`CLAUDE.md`, `AGENTS.md`); in save mode figures go to the strong model at once.
