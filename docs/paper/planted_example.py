@@ -36,7 +36,9 @@ def main():
         if "1.149" not in at:
             continue
         swap = lambda a, b: {at[a]: b, at[b]: a}        # noqa: E731
-        for change in ({}, {at["4.16 (0.77)"]: "4.18 (0.77)"}, swap("2.93 (0.31)", "2.91 (0.35)"), {at["224.5"]: "−224.5"}, {at["0.89"]: ""}):
+        changes = ({}, {at["4.16 (0.77)"]: "4.18 (0.77)"}, swap("2.93 (0.31)", "2.91 (0.35)"),
+                   {at["224.5"]: "−224.5"}, {at["0.89"]: ""})
+        for change in changes:
             result = check.verify(edit(table, change), *printed)
             print(change or "nothing changed", f"{result.faults} faults", result.feedback(), sep="\n", end="\n\n")
         return

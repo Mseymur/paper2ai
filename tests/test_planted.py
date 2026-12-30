@@ -3,6 +3,7 @@ from then on this test keeps it out."""
 import random
 from collections import Counter
 
+import ablate_check
 import attack_checker
 import pytest
 
@@ -48,3 +49,14 @@ def test_no_known_mistake_gets_through():
             missed[name] += not attack_checker.is_noticed(verdict) and not attack_checker.is_repaired(name, right, verdict.table)
     assert len(planted) >= 20, planted
     assert not +missed
+
+
+@pytest.mark.parametrize("part", [None, *ablate_check.OFF])
+def test_each_part_of_the_check_finds_errors_that_no_other_part_finds(part):
+    rnd, missed = random.Random(3), Counter()
+    for grid in TABLES:
+        for name, wrong in (e for _ in range(6) for e in attack_checker.errors(table(grid), rnd)):
+            verdict = ablate_check.verdict_without(part, wrong, printed(grid), Counter(), None)
+            missed[ablate_check.KIND_OF[name]] += not attack_checker.is_noticed(verdict) \
+                and not attack_checker.is_repaired(name, table(grid), verdict.table)
+    assert bool(+missed) == (part is not None), missed

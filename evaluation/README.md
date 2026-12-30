@@ -4,6 +4,7 @@
 |---|---|
 | `olmocr_bench.py` | How do we do on tables, columns and headers of papers chosen and marked by others? |
 | `attack_checker.py` | Does the table checker notice errors planted on purpose? |
+| `ablate_check.py` | What does each part of the table check find? The same errors, with one part switched off at a time; asks no AI |
 | `completeness.py` | Is every line that a person sees on the page in our file? No AI |
 | `poppler_lines.py` | The same, asked of another program (Poppler), so that a fault of our own PDF reading shows |
 | `compare_tools.py` | How do several programs do on the same benchmark pages, and how sure is the difference? |

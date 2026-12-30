@@ -1,0 +1,27 @@
+<!-- page 10 -->
+
+TABLE 5 Layer-by-layer configuration of the proposed Mango-YOLO architecture.
+
+| Layer | From | Module | Arguments | Purpose |
+| --- | --- | --- | --- | --- |
+| 0 | -1 | Conv | [64, 3, 2] | Initial downsampling and low-level feature extraction. |
+| 1 | -1 | Conv | [128, 3, 2] | Second downsampling stage for early spatial features. |
+…
+| 16 | [13, 14, 15] | Detect | [3] | Three-class detection head for air freight, sea freight and reject fruit. |
+
+$$
+k = N_{total}/N_{sampled} \tag{18}
+$$
+
+and the scaled count of each category c is obtained as shown in Equation 19:
+…
+For each category c, the system used a mean fruit weight �_c and a standard deviation �_c as conversion parameters.
+…
+> ![Figure](<files/10-3389-fpls-2026-1943711/page-010-figure-1.png>)
+>
+> **Flowchart (block diagram of a channel and spatial attention module).** The diagram shows an attention module that refines a feature map in two sequential stages, read left to right across five boxes: …
+>
+> Connections:
+> - Input Feature Map F ∈ ℝ^(C×H×W) -> Channel Attention M_c(F)
+> - Channel Attention M_c(F) -> Refined Feature F′ = M_c ⊗ F: through a ⊗ (element-wise multiplication symbol)
+> …

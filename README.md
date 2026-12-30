@@ -283,7 +283,7 @@ Claude Opus judged all 190 right with paper2ai (version of 28 December), MinerU 
 - **Asking, right answers:** a strong AI that may open pictures can look at a chart itself. MinerU saves the figures as pictures, and with them, or with the PDF, Sonnet and Opus answer about as many questions right as with ours; drafts came out slightly better with the PDFs. They read more tokens for it. [Numbers](evaluation/RESULTS.md)
 - **How to read these numbers.** Ten of the 20 papers were used to improve this version; on the other ten 98.4% of the figure facts were right in the file, and from that one file Sonnet answered 91% and Opus 98% of the questions right (MinerU, advanced: 64% and 66%). An earlier repair of how figures are found had been checked on all 20. Every program ran unchanged, as its maker offers it. The tests are small. Claude converted, answered and judged, without knowing whose file it was. No person has tested paper2ai in a study yet. We build it, so check us.
 
-[All numbers, also from larger tests](evaluation/RESULTS.md) · [an earlier benchmark, planned before it ran](evaluation/BENCHMARK-RESULTS.md) · [comparison with other tools](docs/COMPARISON.md) · [paper, light version](docs/paper/paper.pdf)
+[All numbers, also from larger tests](evaluation/RESULTS.md) · [an earlier benchmark, planned before it ran](evaluation/BENCHMARK-RESULTS.md) · [comparison with other tools](docs/COMPARISON.md) · [technical report: how it works, with algorithms and tests of every part](docs/paper/paper.pdf)
 
 ## What we worked on last
 

@@ -5,6 +5,27 @@
 Newest first. AI in all runs unless noted: Antigravity with `gemini-helium-low`, one run per file. Machine: a Mac laptop with 24 GB
 of memory. "Old" is the pipeline before the rebuild, run with the same AI. Its scripts are not in this repository.
 
+## 30 Dec 2026: what each part of the table check finds (no AI)
+
+**What is measured: correctness of the file,** or rather the check that guards it. `ablate_check.py` replayed the 72 papers (1,431 pages) from the kept answers of Claude Sonnet 5.6 (low). Of 385 tables 374 ended as verified, 9 doubtful, 2 unchecked; 365 were verified at the first answer. In these, up to two errors of each kind were planted: 9,710. Then one part of the check was switched off at a time.
+
+| Errors that passed unnoticed | value changed, 2,700 | lost or added, 2,754 | wrong place, 2,190 | merged rows or columns, 2,066 | all, 9,710 |
+|---|---|---|---|---|---|
+| **All parts on** | 9 | 13 | 6 | 45 | **73 (0.8%)** |
+| without looking for lost words | 22 | 1,826 | 6 | 46 | 1,900 |
+| without looking for added text | 532 | 13 | 6 | 45 | 596 |
+| without comparing disputed words | 803 | 13 | 6 | 45 | 867 |
+| without the test of the place | 9 | 13 | 2,130 | 48 | 2,200 |
+| without lone dashes and powers | 9 | 131 | 6 | 47 | 193 |
+| without the test for merged rows and columns | 9 | 13 | 6 | 1,704 | 1,732 |
+| simple test: is every number printed somewhere in the area? | 1,263 | 2,626 | 2,090 | 1,976 | 7,955 (81.9%) |
+
+With all parts on, 5,989 were refused, 2,399 only asked about, and in 1,249 the check itself put back what the PDF holds (mostly a dash or a raised digit). The simple test also refused 17 of the 365 tables as they were. Some of these papers had been used to improve the program, and the tables are ones the check had accepted, so new papers may fare worse.
+
+**Converting:** the 72 papers took 1,182 answers of the AI, 0.83 a page, with 1,662 output tokens on average.
+
+**Numbers of the paper that stand nowhere else here.** Descriptions of figures (quote lines) are 28.0% of the characters of these 72 files, tables 4.6%; in the library of 107 papers it had been 15% and 6%. Asking: a step of Claude Code began with about 17,000 tokens; the two judges of 30 December agreed on 1,156 of 1,170 answers; without the note "check image before quoting" pictures opened at nine first questions fell from 5 to 0; told to read a paper in one piece, single tasks with Haiku rose from 2 to 17 cents; with the pictures inside the question and a short prompt, converting took 55% fewer tokens, cost 11% more, and one table came out shifted.
+
 ## 30 Dec 2026: asking, with one Markdown file and nothing else
 
 **What is measured: asking.** The AI gets one converted file, called `paper.md`, in an otherwise empty folder: no pictures, no PDF, no other papers. It answers all questions about this paper, one after the other. The same 20 papers and 117 questions as on 29 December (82 on figures, 23 on tables, 12 on text), files of the new version. Two AI judges (Claude Opus and Sonnet) marked the answers without knowing the program; right means that both said so. One run.
