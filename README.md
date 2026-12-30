@@ -44,7 +44,7 @@ Tested against MinerU, Marker, MarkItDown and the plain PDFs. [What each number 
 - **Pages you can cite:** the page number printed in the journal stands before the text of each page.
 - **A folder that explains itself:** a guide tells your AI what is there and how to use and cite it. From 20 papers on, it can search them too.
 
-It uses the AI you already have: Claude, Gemini or ChatGPT through their own apps and your subscription. An API key works too, or a free model on your own computer. [Even without any AI](#2-correctness-of-the-file-is-it-the-same-as-on-the-page) it is free, private and holds up against the other converters.
+**It uses the AI you already pay for.** Sign in once with your Claude, ChatGPT or Google account, and there is no API key and no bill for each paper. An API key works too, or a free model on your own computer. [Even without any AI](#2-correctness-of-the-file-is-it-the-same-as-on-the-page) it is free, private and holds up against the other converters.
 
 ## Built for how researchers work
 
@@ -64,7 +64,18 @@ A wrong number in a review is worse than a missing one. So paper2ai marks what i
 
 ## Quick start
 
-You need Python 3.10 or newer ([python.org](https://www.python.org/downloads/)).
+**1. An AI you are signed in to.** paper2ai works through the terminal app of the AI you have, under your own account. One of them is enough:
+
+| Your AI | Its terminal app | Plan you need |
+|---|---|---|
+| Claude | [Claude Code](https://claude.com/claude-code) | a paid one, such as Pro or Max; the free plan does not include it |
+| ChatGPT | [Codex](https://github.com/openai/codex) | a paid one, such as Plus or Pro |
+| Gemini | [Antigravity](https://antigravity.google) | a free Google account works; paid plans allow more |
+
+Install the app of your AI. Then press "Sign in" on the page of paper2ai: the company's own page opens, you log in as always, and that is all. No key to create, to copy or to pay for. What paper2ai reads counts towards the usage limits of your plan.
+No plan? Use an API key, a free model on your own computer, or no AI at all.
+
+**2. paper2ai.** You need Python 3.10 or newer ([python.org](https://www.python.org/downloads/)).
 
 ```bash
 python3 -m venv paper2ai-env
@@ -72,7 +83,7 @@ source paper2ai-env/bin/activate
 pip install https://github.com/Mseymur/paper2ai/archive/refs/heads/main.zip
 ```
 
-In your browser, on a page that runs only on your computer. Connect an AI once, drop your papers, and say in which folder they should be saved. All papers you made stay listed there, also next time:
+**3. Go.** In your browser, on a page that runs only on your computer. Connect an AI once, drop your papers, and say in which folder they should be saved. All papers you made stay listed there, also next time:
 
 ```bash
 paper2ai app
@@ -123,6 +134,8 @@ Models, options, privacy and costs: [user guide](docs/USAGE.md).
 | Tokens for a question | **49,000** | 55,000 | 56,000 | 60,000 | 53,000 |
 | Time for an answer | **7.4 s** | 9.7 s | 9.0 s | 9.0 s | 8.4 s |
 
+**Why dollars, if you pay nothing extra?** They only show how much of an AI's work something takes. Tokens alone do not say that: a token of Claude Haiku costs about a twentieth of one of Claude Sonnet, and a token read again about a tenth of a new one. So we give what the same work costs at the list prices of the API. **With a subscription no money is taken**; fewer dollars mean that your plan lasts longer. Only with an API key do you really pay this amount.
+
 – not measured. Time, correctness and answers: paper2ai in its standard mode ($0.57 to $0.80); save mode costs $0.28 to $0.51. Figures and tables: facts, such as a value or a label. An answer that is not right is mostly "not found", which is why wrong answers are few everywhere.
 
 <picture>
@@ -164,11 +177,12 @@ Clean tables come through with every converter. **Figures are where papers get l
 | Free converters | **paper2ai without AI** | MinerU, advanced | Marker | MinerU, standard | MarkItDown |
 |---|---|---|---|---|---|
 | **Text:** lines exactly as printed ¹ | **98.6%** | 94.3% | 94.3% | 94.0% | 84.6% |
+| **Tables:** facts right ² | 100% | 100% | 100% | 100% | not measured |
 | **Figures:** facts right ² | 38.3% | **38.9%** | 28.9% | 26.8% | not measured |
 | Printed page number, to cite | **yes** | no | no | no | no |
 
 ¹ 46,207 printed lines of 72 papers, compared letter for letter. Most of the others are there too, but written differently, often a formula or an accent.<br>
-² 149 facts in ten of the 20 papers. Without an AI figures stay pictures; what counts here is what their captions, labels and the text say.
+² 112 facts of eight tables and 149 facts of figures in ten of the 20 papers. Without an AI tables are lined up as printed: the values are right, but nothing is checked, headings over several columns can lose their place, and a table that is only a picture stays one. Figures stay pictures; what counts here is what their captions, labels and the text say.
 
 ### 3. Asking: is the answer right, and what does it take?
 

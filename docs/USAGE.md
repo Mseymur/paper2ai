@@ -8,7 +8,7 @@ To read tables, figures, formulas and scans, paper2ai uses an AI you already hav
 
 | AI | What you need | Where parts of the paper go |
 |---|---|---|
-| [Antigravity](https://antigravity.google) (Gemini), [Claude Code](https://claude.com/claude-code) or [Codex](https://github.com/openai/codex) | the command-line app, installed and signed in | that company, under your own account |
+| [Antigravity](https://antigravity.google) (Gemini), [Claude Code](https://claude.com/claude-code) or [Codex](https://github.com/openai/codex) | the command-line app, installed and signed in. Claude Code needs a paid Claude plan (Pro, Max or higher), Codex a paid ChatGPT plan such as Plus; Antigravity also works with a free Google account | that company, under your own account |
 | Claude, Gemini or an OpenAI model with an API key | a key; you pay the company for each paper. Add it on the page of `paper2ai app`, or set `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` or `OPENAI_API_KEY` | that company |
 | Ollama, LM Studio or llama.cpp on your computer, or any server with an OpenAI-style API | a model that can see pictures; those on your computer are found by the page and by `paper2ai models` | that server; with a local one, nothing leaves your computer |
 | none | nothing | nowhere |
