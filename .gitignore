@@ -2,7 +2,8 @@
 /private/
 /converted/
 *.pdf
-!/docs/paper/paper.pdf
+# The paper is not released yet
+/docs/paper/
 
 # Python
 __pycache__/

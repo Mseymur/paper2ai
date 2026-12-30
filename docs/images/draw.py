@@ -1,7 +1,7 @@
 """Draws the pictures of the README and the paper, each for light and dark pages: python docs/images/draw.py
 
 Every number stands in evaluation/RESULTS.md. The table in the picture of the check is Table 3 of Pini et al. 2023 (CC BY 4.0), cropped;
-its boxes are the words and places its PDF stores, and the message is the program's own (docs/paper/planted_example.py).
+its boxes are the words and places its PDF stores, and the message is the program's own.
 The colours are those of the app. Its typeface is drawn as outlines (letters.json, from take_letters.py): GitHub loads no fonts."""
 import base64
 import json
@@ -10,6 +10,7 @@ from html import escape
 from pathlib import Path
 
 HERE = Path(__file__).parent
+PAPER_FIGURES = HERE.parent / "paper" / "figures"
 MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
 GREEN, TOMATO, PINK, SKY, BUTTER, BLACK = "#00573f", "#ff5638", "#ffb5d5", "#92cfff", "#ffd836", "#121212"
 THEMES = {"light": {"ink": BLACK, "soft": "#565656", "field": "#f1f1f1", "line": "#d4d4d4", "ours": GREEN, "other": "#c6c6c6"},
@@ -64,6 +65,8 @@ def picture(name, width, height, title, body):
         for colour, value in colours.items():             # not as CSS variables, which Typst does not know
             drawn = drawn.replace(f"var(--{colour})", value)
         (HERE / f"{name}-{theme}.svg").write_text(drawn, "utf-8")
+        if theme == "light" and name in {"check", "pipeline"} and PAPER_FIGURES.is_dir():     # the paper keeps its own copy
+            (PAPER_FIGURES / f"{name}-{theme}.svg").write_text(drawn, "utf-8")
 
 
 def wordmark():

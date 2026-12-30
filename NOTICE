@@ -18,7 +18,7 @@ Schibsted Grotesk (typeface), The Schibsted-Grotesk Project Authors, SIL Open Fo
 The Codex, Claude Code and Antigravity apps are separate products of OpenAI, Anthropic and Google. paper2ai is not
 affiliated with them; it starts the copy you installed, under your own account and its terms.
 
-Two published papers are quoted and shown in part, cropped, in docs/paper, docs/images and src/paper2ai/web, both under CC BY 4.0
+Two published papers are quoted and shown in part, cropped, in docs/images and src/paper2ai/web, both under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/):
   Pini, Orso, Pluchino, Gamberini: Augmented grocery shopping. Virtual Reality 27 (2023). https://doi.org/10.1007/s10055-023-00792-1
   Wolniak, Stecula, Aydin: Digital Transformation of Grocery In-Store Shopping. Foods 13 (2024) 2948. https://doi.org/10.3390/foods13182948
