@@ -227,14 +227,14 @@ ChatGPT (`gpt-6.1-terra`) had 188 of 190 right with the plain PDFs. Pictures wer
 
 ## 27 Dec 2026: the benchmark, 60 new papers, seven ways, seven needs of a researcher
 
-Everything stands in [BENCHMARK-RESULTS.md](BENCHMARK-RESULTS.md); the plan, written before: [BENCHMARK.md](BENCHMARK.md). In short: tables right in the file 99.4% (MinerU 4.5.5 82.8%, Marker 56.9%, MarkItDown 24.1%); right page to cite 91% (PDFs 76%, MinerU 40 to 78%);
+Everything stands in BENCHMARK-RESULTS.md; the plan, written before: BENCHMARK.md. In short: tables right in the file 99.4% (MinerU 4.5.5 82.8%, Marker 56.9%, MarkItDown 24.1%); right page to cite 91% (PDFs 76%, MinerU 40 to 78%);
 one file and nothing else 115 of 116 (PDF 111, MinerU 86); a draft checked by Haiku 134 of 134 (PDFs 131, MinerU 126 to 128), by Sonnet level. No difference shown in copying difficult tables and in finding all studies that fit. Without an AI as judge our tables are level with MinerU's.
 
 ## 26 Dec 2026: is the converted library easy for an AI to use, and does it help somebody who writes?
 
-> **Corrected on 27 December 2026: the numbers of the PDFs for time, tokens, dollars and figures are void here.** The AI could not open pictures of pages it had saved in the computer's temporary folder. That cost the PDFs time, tokens and answers about figures. Right answers to the PDFs are a lower bound. The sound comparison: [BENCHMARK-RESULTS.md](BENCHMARK-RESULTS.md).
+> **Corrected on 27 December 2026: the numbers of the PDFs for time, tokens, dollars and figures are void here.** The AI could not open pictures of pages it had saved in the computer's temporary folder. That cost the PDFs time, tokens and answers about figures. Right answers to the PDFs are a lower bound. The sound comparison: BENCHMARK-RESULTS.md.
 
-Plan, written before: [PLAN-writing.md](PLAN-writing.md). Script: `ask_paragraphs.py`. 16 paragraphs of 5 sentences, each citing another paper of the library of 107; 33 of the 80 sentences were made false in one point. One chat for each paragraph.
+Plan, written before: PLAN-writing.md. Script: `ask_paragraphs.py`. 16 paragraphs of 5 sentences, each citing another paper of the library of 107; 33 of the 80 sentences were made false in one point. One chat for each paragraph.
 
 | For each paragraph | Right verdicts, 80 | False ones caught, 33 | rightly corrected | Right page, 54 | Tokens read | Seconds | Dollars |
 |---|---|---|---|---|---|---|---|
@@ -288,7 +288,7 @@ An agent told to break the changes then found six faults, among them false page 
 
 ## 26 Dec 2026: does an AI pass on that a value is uncertain?
 
-Plan, written before: [PLAN-doubts.md](PLAN-doubts.md). Script: `ask_doubts.py`. A doubt was put on one right value in each of 40 converted papers of the tests on new papers, as the program writes it; then the value was asked for without a hint. Judged by Opus 5.6.
+Plan, written before: PLAN-doubts.md. Script: `ask_doubts.py`. A doubt was put on one right value in each of 40 converted papers of the tests on new papers, as the program writes it; then the value was asked for without a hint. Judged by Opus 5.6.
 
 | The answer tells the user of the doubt | Sonnet 5.6 low | Haiku 5.5 low |
 |---|---|---|
@@ -308,7 +308,7 @@ tables: +8.5 points (0.5 to 17.1), by content +6.5 (−1.1 to 14.6). On the 173 
 
 ## 26 Dec 2026: scanned pages, and an AI that says where it is not sure
 
-Plan and its changes: [PLAN-scans.md](PLAN-scans.md). Reader: Claude Sonnet 5.6 (low) unless named. Scripts: `make_scans.py`, `scan_errors.py`, `score_scans.py`.
+Plan and its changes: PLAN-scans.md. Reader: Claude Sonnet 5.6 (low) unless named. Scripts: `make_scans.py`, `scan_errors.py`, `score_scans.py`.
 The counter found 1,120 of 1,120 planted mistakes and none in identical texts.
 
 **Real scans.**
@@ -377,7 +377,7 @@ The marks break no right table. The 11 lost header tests lie on three first page
 
 ## 24 Dec 2026: 120 new papers in two tests, 349 tables, six ways of reading them
 
-Plan, written before, and every change to it: [PLAN-new-papers.md](PLAN-new-papers.md). For each test the program was frozen before anybody opened a paper. arXiv papers from 15 fields; the truth is the authors' LaTeX and the printed page.
+Plan, written before, and every change to it: PLAN-new-papers.md. For each test the program was frozen before anybody opened a paper. arXiv papers from 15 fields; the truth is the authors' LaTeX and the printed page.
 "Right" means that nothing in the table would mislead. Judged by Claude Opus 5.6 without names, then by eye by blind agents, whose verdict counts (216 and 224 verdicts). The program was repaired between the tests, so they are not two runs of one version.
 
 | Right | First test: 176 tables, 59 papers | Second test: 173 tables, 60 papers |
@@ -505,7 +505,7 @@ that page or the next to it, nor in the list of what was left out.
 
 On the other two sets of pages (known for long) all table tests come out as before. Three other tests are lost and one is won: a space between a raised "2" and "Department" is gone, and two footnotes of a paper that the benchmark calls page headers stand in the file, as they should.
 
-**Planted errors with the final code:** 6,239 in 261 tables of the library, 40 missed (0.6%; 60 of 6,192 before); 4,127 in the tables of new papers, 11 missed (0.3%; 25 of 3,993 before). Table by kind: [COMPARISON](../docs/COMPARISON.md). A new kind, two rows written as one under a label that is printed
+**Planted errors with the final code:** 6,239 in 261 tables of the library, 40 missed (0.6%; 60 of 6,192 before); 4,127 in the tables of new papers, 11 missed (0.3%; 25 of 3,993 before). Table by kind: COMPARISON. A new kind, two rows written as one under a label that is printed
 once, fits only 2 of the library's tables and passed in both; in the larger set of kept answers it passed in 3 of 6, so this gap is only half closed. The other new kind, a gap moved inside a number, fits no table of the library; its 0 of 36 comes from the kept answers alone.
 
 ## 24 Dec 2026: Qwen on this computer, no account and nothing sent away
@@ -570,9 +570,9 @@ same cell, and "12" accepted as "½". All closed before the second test, each wi
 
 ## 24 Dec 2026: 107 papers and 165 questions, our files against the PDFs, Marker and MarkItDown
 
-> **Corrected on 27 December 2026: the numbers of the PDFs for time, tokens, dollars and figures are void here.** The AI could not open pictures of pages it had saved in the computer's temporary folder. That cost the PDFs time, tokens and answers about figures. Right answers to the PDFs are a lower bound. The sound comparison: [BENCHMARK-RESULTS.md](BENCHMARK-RESULTS.md).
+> **Corrected on 27 December 2026: the numbers of the PDFs for time, tokens, dollars and figures are void here.** The AI could not open pictures of pages it had saved in the computer's temporary folder. That cost the PDFs time, tokens and answers about figures. Right answers to the PDFs are a lower bound. The sound comparison: BENCHMARK-RESULTS.md.
 
-Plan, written before: [PLAN-library.md](PLAN-library.md). 107 papers of one research library in one folder, one question per new Claude Code session, no hint where to look. Right answers after
+Plan, written before: PLAN-library.md. 107 papers of one research library in one folder, one question per new Claude Code session, no hint where to look. Right answers after
 a look by eye at every answer marked wrong:
 
 | 165 questions | Sonnet 5.6 low | Haiku 5.5 low |
@@ -622,7 +622,7 @@ on average, 19 for the middle one, and $43.27 at list prices with Sonnet 5.6, $0
 
 ## 24 Dec 2026: the same 118 pages with MinerU and Marker
 
-All in [docs/COMPARISON.md](../docs/COMPARISON.md). Tables: ours 89.4%, MinerU 79.7%, Marker 69.1%. Reading order: ours 88.0%, MinerU 84.0%, Marker 76.7%. Headers and footers left out: ours 80.7%, both others 97.7%.
+All in docs/COMPARISON.md. Tables: ours 89.4%, MinerU 79.7%, Marker 69.1%. Reading order: ours 88.0%, MinerU 84.0%, Marker 76.7%. Headers and footers left out: ours 80.7%, both others 97.7%.
 **What we built after reading their code did not raise this benchmark's score:** headers stay at 85 of 94 on the dev half and 74 of 79 on the held-out half, tables and columns are unchanged too (known pages, same
 replies of the AI). What it changed shows in whole papers, which the benchmark's single pages cannot show: running heads found by their repetition, and tables that go on over the page.
 
@@ -682,7 +682,7 @@ reworded so that they no longer name a table or section. Claude Code could open 
 
 Everything here uses papers and pages that were studied before, so it shows repairs and comparisons, not how well new papers go.
 
-**The weak points** (question 6 in [PLAN.md](PLAN.md)), six real papers, old code against new:
+**The weak points** (question 6 in PLAN.md), six real papers, old code against new:
 
 | Weak point | Before | After |
 |---|---|---|
@@ -773,7 +773,7 @@ The answers do not tell the formats apart; the size does. Flattening saves 2% bu
 
 ## 23 Dec 2026: the final run on pages never used before
 
-118 olmOCR-bench pages that nobody had looked at, code frozen first (`fe7024fc5958`), rules fixed in [PLAN.md](PLAN.md).
+118 olmOCR-bench pages that nobody had looked at, code frozen first (`fe7024fc5958`), rules fixed in PLAN.md.
 
 | Tests passed | Sonnet 5.6 low, as written | by content | Haiku 5.5 low, as written | by content |
 |---|---|---|---|---|
@@ -826,7 +826,7 @@ in the four tables; chart estimates fit the numbers in the text (which the AI ha
 
 ## 23 Dec 2026: the PDF itself, our file, or plain text?
 
-The plan is in [PLAN.md](PLAN.md), question 4. The same 48 questions as in the section below, answered by two Claude models. Each got
+The plan is in PLAN.md, question 4. The same 48 questions as in the section below, answered by two Claude models. Each got
 the paper in one of three forms. For the PDF, Claude Code opened it and could look at the pages, which is not the same as an upload
 in a chat window. Opus 5.6 graded without knowing where an answer came from.
 

@@ -16,20 +16,20 @@ pip install -e . pytest pytest-cov ruff
 pytest && ruff check src tests evaluation
 ```
 
-[AGENTS.md](AGENTS.md) has the map of the code and the rules, for people and AI tools alike.
+[AGENTS.md](../AGENTS.md) has the map of the code and the rules, for people and AI tools alike.
 
 ## What a change needs
 
 - **It is general.** A rule must help, or leave alone, at least three different papers. Say how many papers you tried and what changed in them.
 - **A test** that fails without it.
 - **No silent errors.** A wrong value that looks right is worse than a gap that is named. Changes to the table check are tried with `evaluation/attack_checker.py`.
-- **Numbers, good or bad**, go to [evaluation/RESULTS.md](evaluation/RESULTS.md), with what was not checked.
+- **Numbers, good or bad**, go to [evaluation/RESULTS.md](../evaluation/RESULTS.md), with what was not checked.
 - Taking a rule out is as welcome as adding one, if the numbers stay.
 
 ## Where help is most useful
 
 - Trying it on Linux and Windows
 - Papers from fields and publishers we did not test, and tests with real reviewers and students
-- A small open model for academic papers ("What comes next" in the [README](README.md#what-comes-next)). Its training data must not contain output of Claude, Gemini, Marker or Surya, whose terms forbid it
+- A small open model for academic papers ("What comes next" in the [README](../README.md#what-comes-next)). Its training data must not contain output of Claude, Gemini, Marker or Surya, whose terms forbid it
 
 AI tools may help you write a contribution. Say so, and check the result yourself.

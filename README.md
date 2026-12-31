@@ -283,13 +283,13 @@ Claude Opus judged all 190 right with paper2ai (version of 28 December), MinerU 
 - **Asking, right answers:** a strong AI that may open pictures can look at a chart itself. MinerU saves the figures as pictures, and with them, or with the PDF, Sonnet and Opus answer about as many questions right as with ours; drafts came out slightly better with the PDFs. They read more tokens for it. [Numbers](evaluation/RESULTS.md)
 - **How to read these numbers.** Ten of the 20 papers were used to improve this version; on the other ten 98.4% of the figure facts were right in the file, and from that one file Sonnet answered 91% and Opus 98% of the questions right (MinerU, advanced: 64% and 66%). An earlier repair of how figures are found had been checked on all 20. Every program ran unchanged, as its maker offers it. The tests are small. Claude converted, answered and judged, without knowing whose file it was. No person has tested paper2ai in a study yet. We build it, so check us.
 
-[All numbers, also from larger tests](evaluation/RESULTS.md) · [an earlier benchmark, planned before it ran](evaluation/BENCHMARK-RESULTS.md) · [comparison with other tools](docs/COMPARISON.md) · paper: coming soon
+[All numbers, also from larger tests](evaluation/RESULTS.md) · paper: coming soon
 
 ## What we worked on last
 
 - **Correctness: figures are read whole.** Large figures and those with many parts are no longer cut or missed.
 - **Asking: a new search** finds the right paper first and hands your AI whole passages, tables and figure descriptions in one step.
-- **Asking: a guide in every folder** that Claude Code and Codex read by themselves. With Sonnet a task costs 17% less with it.
+- **Asking: a guide in every folder** that Claude Code and Codex read by themselves. With Sonnet a task costs about 15% less with it.
 - **Converting is faster:** ten papers take 140 seconds instead of 335, with the same files byte for byte.
 - **Converting for less:** save mode gives the figures to the strong model at once. It is a third to a half cheaper than the standard, with as many facts right in the file.
 
@@ -307,7 +307,7 @@ An AI can slip on a digit, and a wrong digit looks like any other. So each table
   <img src="docs/images/check-light.svg" alt="A table on the page with a box around each stored word, the AI's reading with one wrong digit, the message of the check, and the corrected rows">
 </picture>
 
-Of 9,129 errors we planted in 399 tables, 80 got past this check (0.9%).
+We planted 9,710 errors in tables of 72 papers: 0.8% got past this check. Only looking whether each number is printed somewhere would have missed 82%.
 
 ## Good to know
 
@@ -320,11 +320,11 @@ Of 9,129 errors we planted in 399 tables, 80 got past this check (0.9%).
 
 A small open model of our own, trained to read academic papers for AIs: on your computer, without an account, with fewer errors and few tokens. Help is welcome.
 
-**The paper is coming soon.** We are still working on it. It will explain how paper2ai works and how each part was tested. Until then, the methods and all numbers are in the [results](evaluation/RESULTS.md), and the reasons behind the design in the [decisions](docs/DECISIONS.md).
+**The paper is coming soon.** We are still working on it. It will explain how paper2ai works and how each part was tested. Until then, the methods and all numbers are in the [results](evaluation/RESULTS.md).
 
 ## Contribute
 
-[CONTRIBUTING.md](CONTRIBUTING.md) says how to set up the project and what a change needs. A paper that comes out wrong is the most useful thing you can send: open an issue with a link to the paper, the page, and what the file says.
+[CONTRIBUTING.md](.github/CONTRIBUTING.md) says how to set up the project and what a change needs. A paper that comes out wrong is the most useful thing you can send: open an issue with a link to the paper, the page, and what the file says.
 
 ## Cite
 

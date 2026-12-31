@@ -9,14 +9,9 @@ Turns academic PDFs into Markdown files that an AI can analyse, review and write
 | Change the search or the guide an AI gets | `index.py` keeps the index, `passages.py` picks what is shown, `commands.py` holds `find`, `read` and `survey`; the guide's words stand in `prompts.py`, its files are written by `overview.py` |
 | Change how a table is checked | `check.py` compares the AI's table with the printed words, `merged.py` looks for two rows or columns in one, `continued.py` joins a table that goes on over the page, `visuals.py` asks the AI and writes the notes |
 | Find out why a paper came out wrong | convert it again with `--log` and read `log.md`: every question, answer, check and change. The kept answers make it the same run |
-| Know why it is built this way | [docs/DECISIONS.md](docs/DECISIONS.md) |
-| Change a picture of the README | [docs/images/draw.py](docs/images/draw.py), the opening film [draw_film.py](docs/images/draw_film.py), and [draw_hero.py](docs/images/draw_hero.py) for readers who want no motion and for the paper; the icon of the app and its browser tab, and the picture for GitHub [draw_icon.py](docs/images/draw_icon.py); their letters are outlines, made by [take_letters.py](docs/images/take_letters.py) |
 | Use it as an AI agent | [docs/FOR-AI-AGENTS.md](docs/FOR-AI-AGENTS.md) |
 | Change the page of `paper2ai app` | [src/paper2ai/web/](src/paper2ai/web/): `page.js` what is shared, `steps.js` the three boxes, `papers.js` the papers, `below.js` the rest. Served by `app.py`; the list of papers is `library.py`, folder windows `desktop.py`, the icon and the second double-click `launcher.py` (the easy install is [install.sh](install.sh)), API keys `keys.py` and `companies.py` |
-| See what was read and measured before building | [docs/RESEARCH.md](docs/RESEARCH.md) |
 | Measure a change, or see current scores | [evaluation/README.md](evaluation/README.md), [evaluation/RESULTS.md](evaluation/RESULTS.md) |
-| Know how it compares with MinerU, Marker and others | [docs/COMPARISON.md](docs/COMPARISON.md) |
-| Find test papers | they are copyrighted and not in this repository; [evaluation/README.md](evaluation/README.md) says how to get your own |
 
 ## Rules
 
@@ -32,7 +27,7 @@ Turns academic PDFs into Markdown files that an AI can analyse, review and write
 4. **Never loosen a check or silence a warning to get a better number.** Prove a checker with `evaluation/attack_checker.py`.
 5. Changing a prompt in `prompts.py` means every paper is read again: kept replies belong to the exact prompt.
 6. **Every number says what it measures**, in every text, table, picture and on the page of the app: **converting** (making the file: price, tokens, time, once), **correctness of the file** (the same as on the printed page, no question asked) or **asking** (a question about the finished file: tokens, price, time, right answers). They stand in tables of their own; an overview may show them together only in groups with these three names. Beside it stand the AI that did it, how many papers, and "compared with what". "Saves 40% tokens" alone is not a statement.
-7. Nothing copyrighted goes into git: no papers, no converted text of papers, no answers taken from them.
+7. Nothing copyrighted goes into git (bring your own test papers): no papers, no converted text of papers, no answers taken from them.
 
 ## Before you say it works
 
@@ -40,5 +35,4 @@ Turns academic PDFs into Markdown files that an AI can analyse, review and write
 pytest && ruff check src tests evaluation
 ```
 
-Then convert at least three different papers, compare the new files with the old ones (`diff`), run the dev half of the
-benchmark, and write the numbers into `evaluation/RESULTS.md`. Report what you did not check.
+Then convert at least three different papers, compare the new files with the old ones (`diff`), and write the numbers into `evaluation/RESULTS.md`. Report what you did not check.
