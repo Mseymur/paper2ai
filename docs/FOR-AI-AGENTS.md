@@ -3,6 +3,26 @@
 You are an AI agent, and somebody asked you to use paper2ai. It turns academic PDFs into Markdown files made for you: exact text, checked tables, described figures, printed page numbers.
 Everything works without a browser and never asks a question while it runs.
 
+## Install the app for a person
+
+For somebody who wants the app with its icon and its page. If they only want you to convert papers, go to step 1.
+
+1. **Ask first**, in one message and in plain words:
+   - May I install it? It takes about 400 MB with its page-layout model. The program stays out of sight in `.paper2ai` in their home folder.
+   - It makes a folder `paper2ai` in Documents, with the icon and "My papers" in it. Is that fine for the papers, or do you want them in another folder?
+   - Would you like an icon on the desktop too?
+   - Which of your AIs should read tables and figures: Claude, ChatGPT, Gemini, or none? Pictures of them go to that company; with none, nothing leaves the computer.
+2. **Install.** You may read the script first; it is short. It does not matter in which folder you run it, and the same line updates it later.
+   - Mac and Linux: `curl -fsSL https://raw.githubusercontent.com/Mseymur/paper2ai/main/install.sh | sh`
+   - Windows, in PowerShell: `irm https://raw.githubusercontent.com/Mseymur/paper2ai/main/install.ps1 | iex`
+
+   The page opens in their browser, and a window shows the folder. A Mac may ask them whether Documents and Desktop may be used.
+3. **The program** is `~/.paper2ai/program/env/bin/paper2ai`, on Windows `~\.paper2ai\program\env\Scripts\paper2ai.exe`. Use it in the steps below instead of installing it again.
+4. **Desktop.** The first install puts an icon there, except on Linux. If they said no, remove only that: on a Mac `~/Desktop/paper2ai`, after you have checked that it is a link (`test -L`), on Windows `paper2ai.lnk` on the desktop.
+5. **Another folder for the papers?** They press "Change" in the third box of the page.
+6. **Check it.** `paper2ai models` says whether the AI they chose is ready, and what to do if not. They sign in themselves; never ask for a password or a key in the chat.
+7. **Tell them, in two or three lines:** where the icon and "My papers" are, and that searching for `paper2ai` (Command and Space on a Mac, the Windows key on Windows) opens it too.
+
 ## 1. Install, once
 
 ```bash

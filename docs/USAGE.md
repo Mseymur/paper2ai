@@ -4,10 +4,10 @@ How to install it stands in the [README](../README.md#quick-start).
 
 ## Without a terminal
 
-`paper2ai icon`, or "Put an icon on this computer" at the bottom of the page, makes an icon that opens the page with a double-click: `paper2ai.app` in the folder Applications on a Mac (in the one of your home folder if you may not write there), an entry among your programs on Linux, a shortcut on the desktop on Windows (not tried there yet). The easy install of the README makes it by itself. The icon is made on your computer, so no system warns about it.
+`paper2ai icon`, or "Put an icon on this computer" at the bottom of the page, makes an icon that opens the page with a double-click: in the folder `Documents/paper2ai`, beside your papers, and among your programs (Applications on a Mac, the start menu on Windows); on Linux only the latter. `paper2ai icon desktop` and the button put one on the desktop too. The easy install of the README makes them by itself. Windows was not tried by a person yet. The icon is made on your computer, so no system warns about it.
 
 - Double-click it again to get back to the page. The program goes on in the background until you press "Quit" at the top, also when you close the tab.
-- The easy install keeps everything in `~/.paper2ai/program` (about 220 MB, with a Python of its own). To remove paper2ai, quit it, then delete that folder and the icon. Your papers are not in there.
+- The easy install keeps everything in `~/.paper2ai/program` (about 220 MB, with a Python of its own). To remove paper2ai, quit it, then delete that folder and the icons. Your papers are not in there, but in `Documents/paper2ai/My papers` or the folder you chose.
 - An icon does not see API keys that you set in a terminal; add them on the page.
 - If nothing opens, look into `~/.paper2ai/app.log`.
 
@@ -39,9 +39,9 @@ In your browser: this opens a page on your own computer with three steps.
 
 1. **Which AI converts.** An AI app you have, an API key, a model on your own computer, or no AI. The page helps you sign in, lets you pick the model, and tries it on a small test table. A key is kept in the key store of your computer (Keychain, Credential Manager or Secret Service), not in a file.
 2. **Which papers.** Drop PDFs or whole folders, or choose them.
-3. **Where they go.** You are asked once, while the first paper is read. Each paper is then saved there by itself, and so are later ones.
+3. **Where they go.** Into `Documents/paper2ai/My papers`, unless you press "Change" and choose another folder. Each paper is saved there by itself as soon as it is converted.
 
-Below, all papers stay listed by folder, also the next time, with those you or an AI agent converted in the terminal. The × takes a paper off the page only; its files stay in your folder. A paper without a folder yet waits in `~/.paper2ai/unsaved`, also when you close the program; if you take such a one off the page, it is deleted at the next start.
+Below, all papers stay listed by folder, also the next time, with those you or an AI agent converted in the terminal. The × takes a paper off the page only; its files stay in your folder. Only where that folder could not be made are you asked for one; until then a paper waits in `~/.paper2ai/unsaved`, also when you close the program; if you take such a one off the page, it is deleted at the next start.
 When a folder was moved or renamed, the page asks where it is.
 
 ```bash

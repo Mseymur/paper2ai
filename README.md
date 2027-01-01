@@ -76,25 +76,79 @@ A wrong number in a review is worse than a missing one. So paper2ai marks what i
 Install the app of your AI. Then press "Sign in" on the page of paper2ai: the company's own page opens, you log in as always, and that is all. No key to create, to copy or to pay for. What paper2ai reads counts towards the usage limits of your plan.
 No plan? Use an API key, a free model on your own computer, or no AI at all.
 
-**2. paper2ai, the easy way (Mac and Linux).** Open the app "Terminal" once, paste this line, and press Return:
+**2. paper2ai.** Which computer do you have?
+
+<details open>
+<summary><b>Mac</b></summary>
+
+1. Press Command and Space, type `Terminal`, and press Return.
+2. Paste this line and press Return:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Mseymur/paper2ai/main/install.sh | sh
 ```
 
-It takes a minute or two and brings everything along, also Python. Then the page of paper2ai opens, and at the end a window shows you the app. You do not need the terminal again.
+If your Mac asks whether Terminal or paper2ai may use your Documents or Desktop folder, allow it: your papers are saved there.
 
-**To open paper2ai every time after that:**
+</details>
 
-- **Mac:** double-click **paper2ai** in the folder Applications, like any other app. Or press Command and Space, type `paper2ai`, and press Return. Drag it into the Dock to have it always at hand.
-- **Linux:** look for paper2ai among your programs.
+<details>
+<summary><b>Windows</b> (new, no person has tried it yet)</summary>
+
+1. Press the Windows key, type `PowerShell`, and press Enter.
+2. Paste this line and press Enter:
+
+```powershell
+irm https://raw.githubusercontent.com/Mseymur/paper2ai/main/install.ps1 | iex
+```
+
+</details>
+
+<details>
+<summary><b>Linux</b></summary>
+
+Paste this line into a terminal:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Mseymur/paper2ai/main/install.sh | sh
+```
+
+</details>
+
+<details>
+<summary><b>Let your AI install it</b></summary>
+
+Paste this into Claude Code, Codex or Antigravity. It asks you what it needs to know, and shows you the app at the end:
+
+```text
+Install paper2ai on this computer for me. Read https://github.com/Mseymur/paper2ai/blob/main/docs/FOR-AI-AGENTS.md and follow "Install the app for a person". Ask me before you start, and show me at the end how to open it.
+```
+
+</details>
+
+<details>
+<summary><b>You downloaded the ZIP?</b></summary>
+
+Unpack it and double-click **Start on Mac** or **Start on Windows**. Your computer may warn you, because the file comes from the internet and we have not paid Apple or Microsoft to be known there. On a Mac, open System Settings, Privacy & Security, and press "Open Anyway"; on Windows, press "More info", then "Run anyway". The line above avoids this.
+
+</details>
+
+After a minute or two the page of paper2ai opens, and so does your new folder:
+
+```text
+Documents / paper2ai
+   paper2ai        double-click it to open the app
+   My papers       everything you convert
+```
+
+**To open paper2ai every time after that,** double-click **paper2ai** in that folder or on your desktop. Or search for it: Command and Space on a Mac, the Windows key on Windows, then type `paper2ai`. On Linux it stands among your programs.
 
 Closed the tab by accident? Open it the same way: your page comes back. "Quit" at the top of the page closes the program. To update, quit it and paste the line once more.
 
-**3. Go.** Connect your AI, drop your papers, and say in which folder they should be saved. That is all.
+**3. Go.** Connect your AI and drop your papers. They are saved in **My papers**, or in any other folder you choose on the page.
 
 <details>
-<summary><b>With Python, for people who like the terminal, and for Windows</b></summary>
+<summary><b>With Python, for people who like the terminal</b></summary>
 
 You need Python 3.10 or newer ([python.org](https://www.python.org/downloads/)).
 
@@ -126,7 +180,7 @@ Then open the folder `converted` with your AI, or give it a single file. The fir
 To try it without any AI, and without anything leaving your computer, add `--reader none`: tables and figures then stay pictures, with their printed text below.
 Models, options, privacy and costs: [user guide](docs/USAGE.md).
 
-**Or let your AI do all of it.** An agent such as Claude Code can install and use paper2ai by itself. Tell it:
+**Or let your AI convert them too.** An agent such as Claude Code can use paper2ai by itself. Tell it:
 
 > Use paper2ai to turn my PDFs into files you can read. Follow https://github.com/Mseymur/paper2ai/blob/main/docs/FOR-AI-AGENTS.md
 
@@ -314,7 +368,7 @@ We planted 9,710 errors in tables of 72 papers: 0.8% got past this check. Only l
 - **Save mode:** `paper2ai my-papers/ --reader claude --first claude-haiku-5-5:low`, or "Save mode" on the page. `--no-figures` also saves about half, but the figures then stay pictures.
 - **Speed:** about half a minute for one paper. Ten papers took a little over two minutes together, in the terminal with Claude Sonnet.
 - **Privacy:** pictures of tables, figures, formulas and scans go to the AI you choose, with their text. Other paragraphs stay on your computer. With a local model nothing leaves it.
-- **Limits:** made for English papers and used on macOS; its tests also pass on Linux, Windows is untested. Look at a figure before you quote its values. Very blurred scans are read with mistakes. [All limits](docs/USAGE.md#limits)
+- **Limits:** made for English papers and used on macOS; its tests also pass on Linux; on Windows no person has tried it yet. Look at a figure before you quote its values. Very blurred scans are read with mistakes. [All limits](docs/USAGE.md#limits)
 
 ## What comes next
 

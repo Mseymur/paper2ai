@@ -23,11 +23,15 @@ USUAL = ("/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin",
 APPLICATIONS = Path("/Applications")           # of a Mac; who may not write there gets the icon in the one of their home
 OURS = ("PAPER2AI_HOME", "PAPER2AI_CACHE")
 WAIT = 3                             # seconds for an answer of the page that may be open
-SHORTCUT = ("$shell = New-Object -ComObject WScript.Shell; "
-            "$place = Join-Path ([Environment]::GetFolderPath('Desktop')) 'paper2ai.lnk'; "
+# In the start menu, in our folder, and on the desktop when asked for. Windows knows where its own two are
+SHORTCUT = ("[Console]::OutputEncoding = [Text.Encoding]::UTF8; $ErrorActionPreference = 'Stop'; "
+            "$shell = New-Object -ComObject WScript.Shell; "
+            "$places = @([Environment]::GetFolderPath('Programs'), $env:PAPER2AI_OURS); "
+            "if ($env:PAPER2AI_DESKTOP) { $places += [Environment]::GetFolderPath('Desktop') }; "
+            "foreach ($folder in $places) { $place = Join-Path $folder 'paper2ai.lnk'; "
             "$link = $shell.CreateShortcut($place); $link.TargetPath = $env:PAPER2AI_PROGRAM; "
             "$link.Arguments = '-m paper2ai app'; "
-            "$link.WorkingDirectory = $env:PAPER2AI_FOLDER; $link.IconLocation = $env:PAPER2AI_PICTURE; $link.Save(); $place")
+            "$link.WorkingDirectory = $env:PAPER2AI_FOLDER; $link.IconLocation = $env:PAPER2AI_PICTURE; $link.Save(); $place }")
 
 
 # ---- The page that is open ----
@@ -116,21 +120,41 @@ def _on_linux():
     return entry
 
 
-def _on_windows():
+def _on_windows(on_desktop):
     picture, python = library.home() / "icon.ico", Path(sys.executable).with_name("pythonw.exe")
     picture.parent.mkdir(parents=True, exist_ok=True)
+    library.folder().mkdir(parents=True, exist_ok=True)
     _picture().save(picture)
-    done = subprocess.run(["powershell", "-NoProfile", "-Command", SHORTCUT], capture_output=True, text=True, check=False, env={
-        **os.environ, "PAPER2AI_PROGRAM": str(python), "PAPER2AI_FOLDER": str(Path.home()), "PAPER2AI_PICTURE": str(picture)})
+    done = subprocess.run(["powershell", "-NoProfile", "-Command", SHORTCUT], capture_output=True, check=False, env={
+        **os.environ, "PAPER2AI_PROGRAM": str(python), "PAPER2AI_FOLDER": str(Path.home()), "PAPER2AI_PICTURE": str(picture),
+        "PAPER2AI_OURS": str(library.folder()), "PAPER2AI_DESKTOP": "1" * on_desktop})
     if done.returncode or not done.stdout.strip():
         raise OSError("The icon could not be made")
-    return Path(done.stdout.strip())
+    return [Path(line) for line in done.stdout.decode("utf-8", "replace").splitlines() if line.strip()]
 
 
-def make_icon():
-    """Put an icon on this computer that starts the page. Returns where it is."""
+def make_icon(on_desktop=False):
+    """Put an icon among the programs of this computer that starts the page, one in our folder beside the papers, and one on
+    the desktop if wanted. Returns where they are. On Linux only the first: a desktop there does not trust such files."""
     library.home().mkdir(parents=True, exist_ok=True)
-    return _on_a_mac() if sys.platform == "darwin" else _on_windows() if os.name == "nt" else _on_linux()
+    if os.name == "nt":
+        return _on_windows(on_desktop)
+    if sys.platform != "darwin":
+        return [_on_linux()]
+    app, places = _on_a_mac(), [library.folder(), *[Path.home() / "Desktop"] * on_desktop]
+    return [app, *(folder / "paper2ai" for folder in places if _lead_to(app, folder / "paper2ai"))]
+
+
+def _lead_to(app, link):
+    """An icon that leads to the app. False when that was not possible; the app works anyway."""
+    try:
+        link.parent.mkdir(parents=True, exist_ok=True)
+        if link.is_symlink() and link.readlink().name == app.name:         # an older one of ours
+            link.unlink()
+        link.symlink_to(app)
+    except OSError:                                         # something else has that name, or the Mac does not allow it
+        return False
+    return True
 
 
 def alert(message):

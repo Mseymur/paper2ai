@@ -5,6 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)       # else Windows shows a black one for each program we start
 PROMPT = "Save your papers in"
 CANCELLED = "-128"            # what a Mac says when somebody presses Cancel
 WINDOWS_CHOOSE = ("[Console]::OutputEncoding = [Text.Encoding]::UTF8; Add-Type -AssemblyName System.Windows.Forms; "
@@ -39,7 +40,7 @@ def choose_folder(start=None):
     start = next(folder for folder in (start, Path.home() / "Documents", Path.home()) if folder and Path(folder).is_dir())
     command, settings = _choosing(start)
     try:
-        done = subprocess.run(command, env=settings, capture_output=True, check=False)
+        done = subprocess.run(command, env=settings, capture_output=True, check=False, creationflags=NO_WINDOW)
     except OSError as error:
         raise NoWindow("The window for choosing a folder could not be opened") from error
     path = done.stdout.decode("utf-8", "replace").strip()
