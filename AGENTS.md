@@ -10,7 +10,7 @@ Turns academic PDFs into Markdown files that an AI can analyse, review and write
 | Change how a table is checked | `check.py` compares the AI's table with the printed words, `merged.py` looks for two rows or columns in one, `continued.py` joins a table that goes on over the page, `visuals.py` asks the AI and writes the notes |
 | Find out why a paper came out wrong | convert it again with `--log` and read `log.md`: every question, answer, check and change. The kept answers make it the same run |
 | Use it as an AI agent | [docs/FOR-AI-AGENTS.md](docs/FOR-AI-AGENTS.md) |
-| Change the page of `paper2ai app` | [src/paper2ai/web/](src/paper2ai/web/): `page.js` what is shared, `steps.js` the three boxes, `papers.js` the papers, `below.js` the rest. Served by `app.py`; the list of papers is `library.py`, folder windows `desktop.py`, the icon and the second double-click `launcher.py` (the easy install is [install.sh](install.sh)), API keys `keys.py` and `companies.py` |
+| Change the page of `paper2ai app` | [src/paper2ai/web/](src/paper2ai/web/): `page.js` what is shared, `steps.js` the three boxes, `papers.js` the papers, `below.js` the rest. Served by `app.py`; the list of papers is `library.py`, folder windows `desktop.py`, the icon and the second double-click `launcher.py` (the easy install is [install.sh](install.sh), on Windows [install.ps1](install.ps1); the two "Start on" files are for people who download the ZIP), API keys `keys.py` and `companies.py` |
 | Measure a change, or see current scores | [evaluation/README.md](evaluation/README.md), [evaluation/RESULTS.md](evaluation/RESULTS.md) |
 
 ## Rules

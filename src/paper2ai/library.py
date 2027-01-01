@@ -32,9 +32,14 @@ def unsaved():
     return home() / "unsaved"
 
 
-def suggested():
+def folder():
+    """The one folder people look into: the icon lies there, and their papers."""
     documents = Path.home() / "Documents"
     return (documents if documents.is_dir() else Path.home()) / "paper2ai"
+
+
+def suggested():
+    return folder() / "My papers"
 
 
 def label(path):
@@ -244,6 +249,16 @@ def settle(folder):
         _change(lambda kept: {**kept, "place": str(folder)})
         list_all(folder)
     return len(moved)
+
+
+def settle_first():
+    """Nobody has to choose a folder before the first paper, and none waits where nobody finds it. The page shows the folder and
+    can change it. Where it cannot be made, the page asks."""
+    if not _read()["place"]:
+        try:
+            settle(suggested())
+        except OSError:
+            return
 
 
 # ---- Search ----

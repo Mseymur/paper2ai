@@ -5,7 +5,7 @@ import itertools
 import pytest
 from PIL import Image
 
-from paper2ai import companies, keys, layout, readers, servers
+from paper2ai import companies, keys, layout, library, readers, servers
 
 WIDTH, HEIGHT = 600, 800
 ALL_SPACES = ("/CIDInit /ProcSet findresource begin 12 dict begin begincmap 1 begincodespacerange <00> <FF> endcodespacerange "
@@ -77,6 +77,7 @@ class FakeReader(readers.Reader):
 def own_cache(tmp_path, monkeypatch):
     monkeypatch.setenv("PAPER2AI_CACHE", str(tmp_path / "cache"))
     monkeypatch.setenv("PAPER2AI_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(library, "folder", lambda: tmp_path / "Documents of nobody" / "paper2ai")     # never the real one
     monkeypatch.setattr(servers, "PATIENCE", (0, 0, 0))
     monkeypatch.setattr(keys, "_until_the_end", {})
     kept = {}                                                    # never the key store of this computer

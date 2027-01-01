@@ -1,0 +1,4 @@
+# Windows reads this one only with its own line ends, also in the ZIP
+*.bat -text
+*.command text eol=lf
+*.sh text eol=lf

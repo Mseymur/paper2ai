@@ -448,8 +448,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(HTTPStatus.OK, {"first": self.server.first})
 
     def _icon(self):
-        icon = launcher.make_icon()
-        desktop.show(icon)
+        icon = launcher.make_icon(on_desktop=True)[-1]
+        desktop.show(icon.parent)
         return self._send(HTTPStatus.OK, {"label": library.label(icon)})
 
     def _quit(self):
@@ -521,6 +521,7 @@ def serve(port):
             server, jobs, address = make_server(folder, 0, PAPERS_AT_ONCE)       # nobody is there to choose another one
         launcher.remember(server.server_address[1], address.split("/")[3])
         library.tidy()
+        library.settle_first()
         for name in ("SIGTERM", "SIGHUP"):                          # so that the uploaded papers are removed then too
             if hasattr(signal, name):                               # Windows has no SIGHUP, a closed terminal
                 signal.signal(getattr(signal, name), lambda *_: sys.exit())

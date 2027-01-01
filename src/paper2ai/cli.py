@@ -31,7 +31,8 @@ def _parser():
         prog="paper2ai", description="Turn academic papers (PDF) into files an AI can read instead of the PDF.",
         epilog="`paper2ai app` opens a page in your browser instead. `paper2ai models` lists the AIs you can use and what "
                "each still needs. `paper2ai papers` lists the papers converted so far, with their files. `paper2ai icon` puts "
-               "an icon on this computer that opens the page without a terminal.")
+               "an icon on this computer that opens the page without a terminal; `paper2ai icon desktop` puts one on the "
+               "desktop too.")
     parser.add_argument("papers", nargs="+", metavar="PDF",
                         help="PDF files, or folders with PDF files; or the word `app`, `models`, `papers` or `icon`")
     parser.add_argument("-o", "--output", default="converted", help="folder for the results (default: %(default)s)")
@@ -289,21 +290,27 @@ def _tell_reader(reader, server):
         print(SENT.format(getattr(reader, "company", server)), file=sys.stderr)
 
 
-HOW_TO_OPEN = {"darwin": "Double-click it in the folder Applications, or press Command and Space, type paper2ai and press Return",
-               "linux": "Look for paper2ai among your programs"}
+HOW_TO_OPEN = {"darwin": "Double-click any of them, or press Command and Space, type paper2ai and press Return.",
+               "win32": "Double-click any of them, or press the Windows key, type paper2ai and press Enter.",
+               "linux": "Look for paper2ai among your programs."}
 
 
-def _make_icon():
-    icon = launcher.make_icon()
-    print(f"The icon is here: {icon}\n{HOW_TO_OPEN.get(sys.platform, 'Double-click it')} to open paper2ai, without a terminal.")
-    show(icon)
+def _make_icon(on_desktop=False):
+    icons = launcher.make_icon(on_desktop)
+    print("\n".join(["paper2ai is here:", *(f"  {library.label(icon.parent)}" for icon in icons)]))
+    print(HOW_TO_OPEN.get(sys.platform, HOW_TO_OPEN["linux"]))
+    print(f"Your papers are saved in {library.label(library.place() or library.suggested())}, unless you choose another folder.")
+    show(library.folder() if library.folder().is_dir() else icons[0])
 
 
-LISTS = {"models": _list_models, "papers": _list_papers, "icon": _make_icon}
+LISTS = {"models": _list_models, "papers": _list_papers, "icon": _make_icon,
+         "icon desktop": partial(_make_icon, on_desktop=True)}
 
 
 def main(arguments=None):
     given = sys.argv[1:] if arguments is None else list(arguments)
+    if sys.stderr is None:                                          # started by the icon on Windows, which has no window
+        os.environ[launcher.BY_ICON] = "1"
     options = None if given and given[0] in commands.HANDLERS and not Path(given[0]).exists() else _parser().parse_args(given)
     try:
         if options is None:
@@ -314,8 +321,8 @@ def main(arguments=None):
             from .app import serve
             serve(options.port)
             return 0
-        (word, *others) = options.papers
-        if word in LISTS and not others and not Path(word).exists():
+        word = " ".join(options.papers)
+        if word in LISTS and not Path(options.papers[0]).exists():
             LISTS[word]()
             return 0
         papers = find_papers(options.papers)

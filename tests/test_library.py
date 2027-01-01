@@ -8,6 +8,8 @@ import pytest
 
 from paper2ai import library
 
+FOLDER = library.folder               # the real one, which the other tests never see
+
 
 def paper(folder, name="One", sha256="a", **about):
     """A converted paper as `convert.save` leaves it."""
@@ -115,9 +117,24 @@ def test_a_damaged_report_hides_only_its_own_paper(tmp_path):
 def test_folders_are_named_as_people_see_them(monkeypatch, tmp_path):
     monkeypatch.setattr(library.Path, "home", classmethod(lambda cls: tmp_path))
     assert library.label(tmp_path / "Documents" / "Thesis") == "Documents / Thesis"
-    assert library.suggested() == tmp_path / "paper2ai"
+    assert FOLDER() == tmp_path / "paper2ai"
     (tmp_path / "Documents").mkdir()
-    assert library.suggested() == tmp_path / "Documents" / "paper2ai"
+    assert FOLDER() == tmp_path / "Documents" / "paper2ai"
+
+
+def test_papers_never_wait_in_a_hidden_folder_when_ours_can_be_made(tmp_path):
+    paper(library.unsaved(), "One")
+    library.settle_first()
+    assert library.place() == library.suggested() and (library.suggested() / "One.md").exists()
+    library.settle(tmp_path / "Mine")
+    library.settle_first()                                         # what somebody chose stays
+    assert library.place() == tmp_path / "Mine"
+
+
+def test_where_our_folder_cannot_be_made_the_page_asks(tmp_path):
+    library.folder().parent.write_text("a file, where the folder should be")
+    library.settle_first()
+    assert library.place() is None
 
 
 def test_a_move_that_stops_halfway_loses_no_paper_from_the_page(tmp_path, monkeypatch):

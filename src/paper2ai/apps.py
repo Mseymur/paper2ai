@@ -13,6 +13,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from .desktop import NO_WINDOW
 from .reader import LAST_WORDS, MAX_REPLY, USED, Cancelled, Reader, ReaderError, explain
 
 TIMEOUT = 240            # seconds
@@ -74,7 +75,7 @@ class App(Reader):
         """(did it work, its output) of a short question to the app itself, such as whether you are signed in."""
         try:
             done = subprocess.run([cls.find(), *arguments], stdin=subprocess.DEVNULL, capture_output=True, check=False,
-                                  timeout=QUESTION_TIMEOUT, env=_clean_environment())
+                                  timeout=QUESTION_TIMEOUT, env=_clean_environment(), creationflags=NO_WINDOW)
         except (OSError, subprocess.TimeoutExpired):
             return False, ""
         return done.returncode == 0, done.stdout.decode("utf-8", "replace")
@@ -114,7 +115,7 @@ class App(Reader):
                 open(root / "err.txt", "w+b") as err:
             try:
                 process = subprocess.Popen(command, cwd=root, env=_clean_environment(), stdin=asked, stdout=out,
-                                           stderr=err, start_new_session=True)
+                                           stderr=err, start_new_session=True, creationflags=NO_WINDOW)
             except OSError as error:
                 raise ReaderError(f"The {self.program} app could not be started", stop=True) from error
             try:

@@ -53,7 +53,7 @@ def test_an_app_of_somebody_else_is_left_alone(home, monkeypatch, capsys):
 def test_the_icon_on_linux(home, monkeypatch):
     monkeypatch.setattr(launcher.sys, "platform", "linux")
     monkeypatch.delenv("XDG_DATA_HOME", raising=False)
-    entry = launcher.make_icon()
+    [entry] = launcher.make_icon()
     assert entry == home / ".local/share/applications/paper2ai.desktop" and "Terminal=false" in entry.read_text("utf-8")
     assert (library.home() / "start.sh").stat().st_mode & stat.S_IXUSR
 
@@ -100,3 +100,24 @@ def test_an_app_is_shown_in_its_folder_and_not_started(tmp_path, monkeypatch):
     (tmp_path / "paper2ai.app").mkdir()
     assert desktop.show(tmp_path / "paper2ai.app") and desktop.show(tmp_path)
     assert ran == [["open", "-R", str(tmp_path / "paper2ai.app")], ["open", str(tmp_path)]]
+
+
+def test_the_icon_lies_beside_the_papers_and_on_the_desktop_when_asked_for(home, monkeypatch, capsys):
+    monkeypatch.setattr(launcher.sys, "platform", "darwin")
+    (home / "Desktop").mkdir()
+    link, ours = home / "Desktop/paper2ai", library.folder() / "paper2ai"
+    assert cli.main(["icon"]) == 0 and not link.is_symlink()       # an update does not bring back what somebody removed
+    assert (ours / "Contents/MacOS/paper2ai").is_file()
+    assert cli.main(["icon", "desktop"]) == 0 and "  Desktop\n" in capsys.readouterr().out
+    assert (link / "Contents/MacOS/paper2ai").is_file()
+    (home / "of all").mkdir()
+    assert cli.main(["icon", "desktop"]) == 0                      # the app moved: the icons follow
+    assert link.readlink() == ours.readlink() == home / "of all/paper2ai.app"
+
+
+def test_a_folder_of_that_name_on_the_desktop_is_left_alone(home, monkeypatch, capsys):
+    monkeypatch.setattr(launcher.sys, "platform", "darwin")
+    (home / "Desktop/paper2ai").mkdir(parents=True)
+    (home / "Desktop/paper2ai/mine.md").write_text("mine")
+    assert cli.main(["icon", "desktop"]) == 0 and "  Desktop\n" not in capsys.readouterr().out
+    assert (home / "Desktop/paper2ai/mine.md").read_text() == "mine"
