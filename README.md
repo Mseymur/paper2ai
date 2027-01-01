@@ -93,7 +93,7 @@ If your Mac asks whether Terminal or paper2ai may use your Documents or Desktop 
 </details>
 
 <details>
-<summary><b>Windows</b> (new, no person has tried it yet)</summary>
+<summary><b>Windows</b></summary>
 
 1. Press the Windows key, type `PowerShell`, and press Enter.
 2. Paste this line and press Enter:
@@ -368,7 +368,7 @@ We planted 9,710 errors in tables of 72 papers: 0.8% got past this check. Only l
 - **Save mode:** `paper2ai my-papers/ --reader claude --first claude-haiku-5-5:low`, or "Save mode" on the page. `--no-figures` also saves about half, but the figures then stay pictures.
 - **Speed:** about half a minute for one paper. Ten papers took a little over two minutes together, in the terminal with Claude Sonnet.
 - **Privacy:** pictures of tables, figures, formulas and scans go to the AI you choose, with their text. Other paragraphs stay on your computer. With a local model nothing leaves it.
-- **Limits:** made for English papers and used on macOS; its tests also pass on Linux; on Windows no person has tried it yet. Look at a figure before you quote its values. Very blurred scans are read with mistakes. [All limits](docs/USAGE.md#limits)
+- **Limits:** made for English papers and used on macOS; its tests also pass on Linux. Look at a figure before you quote its values. Very blurred scans are read with mistakes. [All limits](docs/USAGE.md#limits)
 
 ## What comes next
 
