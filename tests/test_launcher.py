@@ -8,6 +8,7 @@ import sys
 import threading
 
 import pytest
+from conftest import not_on_windows
 
 from paper2ai import app, cli, desktop, launcher, library
 
@@ -27,6 +28,7 @@ def opened(monkeypatch):
     return seen
 
 
+@not_on_windows
 def test_the_icon_of_a_mac_starts_the_page_and_finds_the_ai_apps(home, monkeypatch, capsys):
     monkeypatch.setattr(launcher.sys, "platform", "darwin")
     monkeypatch.setenv("PATH", f"/tools of mine{os.pathsep}relative")
@@ -44,12 +46,14 @@ def test_the_icon_of_a_mac_starts_the_page_and_finds_the_ai_apps(home, monkeypat
     assert cli.main(["icon"]) == 0
 
 
+@not_on_windows
 def test_an_app_of_somebody_else_is_left_alone(home, monkeypatch, capsys):
     monkeypatch.setattr(launcher.sys, "platform", "darwin")
     (home / "Applications/paper2ai.app").mkdir(parents=True)
     assert cli.main(["icon"]) == 2 and "left alone" in capsys.readouterr().err
 
 
+@not_on_windows
 def test_the_icon_on_linux(home, monkeypatch):
     monkeypatch.setattr(launcher.sys, "platform", "linux")
     monkeypatch.delenv("XDG_DATA_HOME", raising=False)
@@ -102,6 +106,7 @@ def test_an_app_is_shown_in_its_folder_and_not_started(tmp_path, monkeypatch):
     assert ran == [["open", "-R", str(tmp_path / "paper2ai.app")], ["open", str(tmp_path)]]
 
 
+@not_on_windows
 def test_the_icon_lies_beside_the_papers_and_on_the_desktop_when_asked_for(home, monkeypatch, capsys):
     monkeypatch.setattr(launcher.sys, "platform", "darwin")
     (home / "Desktop").mkdir()
@@ -115,6 +120,7 @@ def test_the_icon_lies_beside_the_papers_and_on_the_desktop_when_asked_for(home,
     assert link.readlink() == ours.readlink() == home / "of all/paper2ai.app"
 
 
+@not_on_windows
 def test_a_folder_of_that_name_on_the_desktop_is_left_alone(home, monkeypatch, capsys):
     monkeypatch.setattr(launcher.sys, "platform", "darwin")
     (home / "Desktop/paper2ai").mkdir(parents=True)

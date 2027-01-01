@@ -3,6 +3,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from conftest import not_on_windows
 
 from paper2ai import desktop
 
@@ -22,6 +23,7 @@ def ran(monkeypatch):
     return calls
 
 
+@not_on_windows
 @pytest.mark.parametrize(("platform", "answer", "expected"), [
     ("darwin", (0, "/a/Thesis ü/\n".encode(), b""), Path("/a/Thesis ü")), ("darwin", (1, b"", b"User canceled. (-128)"), None),
     ("linux", (0, b"/a/b\n", b""), Path("/a/b")), ("linux", (1, b"", b""), None)])
@@ -33,6 +35,7 @@ def test_a_folder_is_chosen_or_not(ran, monkeypatch, tmp_path, platform, answer,
     assert ran[0][0] == ("osascript" if platform == "darwin" else "zenity")
 
 
+@not_on_windows
 def test_a_window_that_does_not_open_is_said(ran, monkeypatch):
     monkeypatch.setattr(desktop.sys, "platform", "darwin")
     ran.answer = (1, b"", b"not allowed")
@@ -44,6 +47,7 @@ def test_a_window_that_does_not_open_is_said(ran, monkeypatch):
         desktop.choose_folder()
 
 
+@not_on_windows
 def test_a_file_is_shown_marked_in_its_folder(ran, monkeypatch, tmp_path):
     paper = tmp_path / "a.md"
     paper.touch()

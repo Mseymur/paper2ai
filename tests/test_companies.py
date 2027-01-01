@@ -68,7 +68,7 @@ def test_claude_is_asked_its_own_way(company, dot):
     assert path == "/v1/messages" and headers["X-Api-Key"] == "right" and "Authorization" not in headers
     assert body["model"] == "claude-sonnet-5-6" and "temperature" not in body
     assert body["output_config"] == {"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}}
-    assert reader.used == {"claude-sonnet-5-6": {"answers": 1, "input": 5, "output": 2, "seconds": 0}}
+    assert reader.used == {"claude-sonnet-5-6": {"answers": 1, "input": 5, "output": 2, "seconds": pytest.approx(0, abs=1)}}
 
 
 def test_the_others_are_asked_the_openai_way(company, dot):

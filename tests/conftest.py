@@ -1,6 +1,7 @@
 """Small PDFs written by hand, a layout that is told what is where, and an AI with prepared answers. The tests need no
 network, no AI and no real paper."""
 import itertools
+import os
 
 import pytest
 from PIL import Image
@@ -8,6 +9,7 @@ from PIL import Image
 from paper2ai import companies, keys, layout, library, readers, servers
 
 WIDTH, HEIGHT = 600, 800
+not_on_windows = pytest.mark.skipif(os.name == "nt", reason="about a Mac or Linux, or names and rights Windows does not have")
 ALL_SPACES = ("/CIDInit /ProcSet findresource begin 12 dict begin begincmap 1 begincodespacerange <00> <FF> endcodespacerange "
               "1 beginbfrange <41> <7A> [" + "<0020> " * 58 + "] endbfrange endcmap end end")
 

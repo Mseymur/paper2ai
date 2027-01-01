@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
-from conftest import FakeLayout, FakeReader, pdf_bytes, put
+from conftest import FakeLayout, FakeReader, not_on_windows, pdf_bytes, put
 from test_checker_and_ai import verify, word
 from test_planted import printed, table
 
@@ -198,6 +198,7 @@ def test_23_a_table_that_never_ends_is_refused():
         tables.parse("<table>" + "<tr>" + "<td colspan=200>a</td>" * 300 + "</tr></table>")
 
 
+@not_on_windows
 def test_23_signs_in_a_name_do_not_break_the_links(make_pdf, tmp_path):
     result = convert.convert(make_pdf(put("Hello", 50, 100)), None, FakeLayout([("image", (100, 200, 300, 400))]))
     text = convert.save(result, tmp_path, "Study #2 of 5?").read_text("utf-8")
