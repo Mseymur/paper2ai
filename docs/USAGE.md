@@ -4,7 +4,7 @@ How to install it stands in the [README](../README.md#quick-start).
 
 ## Without a terminal
 
-`paper2ai icon`, or "Put an icon on this computer" at the bottom of the page, makes an icon that opens the page with a double-click: in the folder `Documents/paper2ai`, beside your papers, and among your programs (Applications on a Mac, the start menu on Windows); on Linux only the latter. `paper2ai icon desktop` and the button put one on the desktop too. The easy install of the README makes them by itself. Windows was not tried by a person yet. The icon is made on your computer, so no system warns about it.
+`paper2ai icon`, or "Put an icon on this computer" at the bottom of the page, makes an icon that opens the page with a double-click: in the folder `Documents/paper2ai`, beside your papers, and among your programs (Applications on a Mac, the start menu on Windows); on Linux only the latter. `paper2ai icon desktop` and the button put one on the desktop too. The easy install of the README makes them by itself. The icon is made on your computer, so no system warns about it.
 
 - Double-click it again to get back to the page. The program goes on in the background until you press "Quit" at the top, also when you close the tab.
 - The easy install keeps everything in `~/.paper2ai/program` (about 220 MB, with a Python of its own). To remove paper2ai, quit it, then delete that folder and the icons. Your papers are not in there, but in `Documents/paper2ai/My papers` or the folder you chose.
