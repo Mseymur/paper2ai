@@ -433,7 +433,8 @@ class Handler(BaseHTTPRequestHandler):
         """New papers go to the folder named, by its path or as one of the list, and what waited goes there now."""
         wanted = self._body()
         folder = library.folder_of(wanted) or (Path(os.path.expanduser(wanted)) if wanted else library.suggested())
-        if not folder.is_absolute() or (folder := Path(os.path.abspath(folder))).is_relative_to(library.home()):
+        is_of_others = re.match(r"~[^/\\]", wanted)          # Windows makes up a home for anybody
+        if is_of_others or not folder.is_absolute() or (folder := Path(os.path.abspath(folder))).is_relative_to(library.home()):
             return self._refuse(HTTPStatus.BAD_REQUEST, "Give the whole path of a folder, such as /Users/you/Documents/Papers")
         return self._send(HTTPStatus.OK, {"moved": library.settle(folder), "label": library.label(folder)})
 
@@ -500,10 +501,14 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(HTTPStatus.CREATED, {"id": key})
 
 
+class _Server(ThreadingHTTPServer):
+    allow_reuse_address = os.name != "nt"                 # there it would let two programs share one port, and one be never heard
+
+
 def make_server(folder, port, at_once=1):
     """The server, its jobs, and the address of the page."""
     jobs, key = Jobs(folder, at_once), secrets.token_urlsafe(16)
-    server = ThreadingHTTPServer(("127.0.0.1", port), partial(Handler, jobs, key))
+    server = _Server(("127.0.0.1", port), partial(Handler, jobs, key))
     server.first = secrets.token_urlsafe(16)
     return server, jobs, f"http://127.0.0.1:{server.server_address[1]}/{key}/"
 

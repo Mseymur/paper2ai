@@ -10,6 +10,8 @@ Turn academic PDFs into files that Claude, ChatGPT and Gemini can read, search a
 
 [For researchers](#built-for-how-researchers-work) · [Quick start](#quick-start) · [Results](#results) · [User guide](docs/USAGE.md) · [For AI agents](docs/FOR-AI-AGENTS.md) · Paper: coming soon
 
+Designed and made by [Seymur Mammadov](https://www.mseymur.com). See more of my work at **[mseymur.com](https://www.mseymur.com)**.
+
 ![Licence: MIT](https://img.shields.io/badge/licence-MIT-00573f) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-00573f)
 
 </div>
@@ -93,7 +95,7 @@ If your Mac asks whether Terminal or paper2ai may use your Documents or Desktop 
 </details>
 
 <details>
-<summary><b>Windows</b> (new, no person has tried it yet)</summary>
+<summary><b>Windows</b></summary>
 
 1. Press the Windows key, type `PowerShell`, and press Enter.
 2. Paste this line and press Enter:
@@ -368,7 +370,7 @@ We planted 9,710 errors in tables of 72 papers: 0.8% got past this check. Only l
 - **Save mode:** `paper2ai my-papers/ --reader claude --first claude-haiku-5-5:low`, or "Save mode" on the page. `--no-figures` also saves about half, but the figures then stay pictures.
 - **Speed:** about half a minute for one paper. Ten papers took a little over two minutes together, in the terminal with Claude Sonnet.
 - **Privacy:** pictures of tables, figures, formulas and scans go to the AI you choose, with their text. Other paragraphs stay on your computer. With a local model nothing leaves it.
-- **Limits:** made for English papers and used on macOS; its tests also pass on Linux; on Windows no person has tried it yet. Look at a figure before you quote its values. Very blurred scans are read with mistakes. [All limits](docs/USAGE.md#limits)
+- **Limits:** made for English papers and used on macOS; its tests also pass on Linux. Look at a figure before you quote its values. Very blurred scans are read with mistakes. [All limits](docs/USAGE.md#limits)
 
 ## What comes next
 

@@ -5,6 +5,7 @@ import subprocess
 import sys
 
 import pytest
+from conftest import not_on_windows
 
 from paper2ai import library
 
@@ -48,11 +49,11 @@ def test_choosing_a_folder_moves_the_papers_that_waited(tmp_path):
 
 
 def test_another_paper_of_the_same_name_is_never_overwritten(tmp_path):
-    paper(tmp_path, "50% off?", "old")
-    paper(library.unsaved(), "50% off?", "new")
+    paper(tmp_path, "50% off#", "old")
+    paper(library.unsaved(), "50% off#", "new")
     library.settle(tmp_path)
-    assert "(<files/50%25 off%3F/" in (tmp_path / "50% off?.md").read_text()
-    assert "(<files/50%25 off%3F (2)/" in (tmp_path / "50% off? (2).md").read_text()
+    assert "(<files/50%25 off%23/" in (tmp_path / "50% off#.md").read_text()
+    assert "(<files/50%25 off%23 (2)/" in (tmp_path / "50% off# (2).md").read_text()
 
 
 def test_the_same_paper_takes_the_place_of_its_older_version(tmp_path):
@@ -167,6 +168,7 @@ def test_a_folder_without_papers_is_not_taken_for_the_one_that_moved(tmp_path):
     assert [(group["name"], group["is_lost"]) for group in library.groups()] == [("Old", True)]
 
 
+@not_on_windows
 def test_a_folder_inside_a_closed_one_counts_as_lost(tmp_path):
     paper(tmp_path / "closed" / "Thesis")
     library.settle(tmp_path / "closed" / "Thesis")

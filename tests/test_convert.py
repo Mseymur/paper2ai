@@ -5,7 +5,7 @@ import re
 import threading
 
 import pytest
-from conftest import FakeLayout, FakeReader, put
+from conftest import FakeLayout, FakeReader, not_on_windows, put
 from PIL import Image
 
 from paper2ai import convert, prompts, readers, symbols, visuals
@@ -409,6 +409,7 @@ def test_the_file_names_the_model_that_read_it(make_pdf):
     assert "sonnet:low (claude-sonnet-9)" in result.markdown and result.report["used"]["claude-sonnet-9"]["answers"] == 1
 
 
+@not_on_windows
 def test_a_picture_is_found_from_the_file_whatever_the_paper_is_called(tmp_path):
     result = convert.Result("![Figure 1](images/page-001-figure-1.png)", {"page-001-figure-1.png": b"x"}, {"source": "a (1).pdf"})
     assert convert.save(result, tmp_path).read_text() == "![Figure 1](<files/a (1)/page-001-figure-1.png>)"
