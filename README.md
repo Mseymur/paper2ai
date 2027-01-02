@@ -10,7 +10,7 @@ Turn academic PDFs into files that Claude, ChatGPT and Gemini can read, search a
 
 [For researchers](#built-for-how-researchers-work) · [Quick start](#quick-start) · [Results](#results) · [User guide](docs/USAGE.md) · [For AI agents](docs/FOR-AI-AGENTS.md) · Paper: coming soon
 
-Designed and made by [Seymur Mammadov](https://www.mseymur.com). See more of my work at **[mseymur.com](https://www.mseymur.com)**.
+**[Read the story behind paper2ai](https://www.mseymur.com/projects/paper2ai)** on my website. Designed and made by [Seymur Mammadov](https://www.mseymur.com).
 
 ![Licence: MIT](https://img.shields.io/badge/licence-MIT-00573f) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-00573f)
 
